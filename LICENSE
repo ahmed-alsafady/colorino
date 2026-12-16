@@ -1,0 +1,9 @@
+Copyright (c) 2026 Ahmed Nasr. All rights reserved.
+
+This repository and everything in it, including source code, specifications,
+illustrations and documentation, is proprietary and confidential. No part of
+it may be copied, modified, distributed or used without prior written
+permission from the copyright holder.
+
+Third-party components keep their own licenses, listed in
+docs/TECHNICAL_ARCHITECTURE.md and in each package's dependency metadata.
