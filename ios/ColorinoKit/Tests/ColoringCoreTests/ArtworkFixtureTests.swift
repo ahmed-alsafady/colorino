@@ -12,8 +12,8 @@ struct ArtworkFixtureTests {
 
     @Test("valid files load and round-trip unchanged, unknown fields included", arguments: validFiles)
     func validRoundTrip(file: String) throws {
-        let original = try Fixtures.json(file)
-        let artwork = try ArtworkCodec.decode(Fixtures.data(file))
+        let original = try Fixtures.json("artwork/" + file)
+        let artwork = try ArtworkCodec.decode(Fixtures.data("artwork/" + file))
         #expect(artwork.toJSON() == original)
         let rewritten = try JSONValue.parse(ArtworkCodec.encode(artwork))
         #expect(rewritten == original)
@@ -21,7 +21,7 @@ struct ArtworkFixtureTests {
 
     @Test("invalid files are rejected with the expected code", arguments: invalidFiles)
     func invalid(file: String, code: String) throws {
-        let data = try Fixtures.data(file)
+        let data = try Fixtures.data("artwork/" + file)
         do {
             _ = try ArtworkCodec.decode(data)
             Issue.record("\(file) was accepted")
@@ -34,20 +34,20 @@ struct ArtworkFixtureTests {
 
     @Test("corrupt files are unreadable", arguments: corruptFiles)
     func corrupt(file: String) throws {
-        let data = try Fixtures.data(file)
+        let data = try Fixtures.data("artwork/" + file)
         #expect(throws: ArtworkReadError.unreadable) { try ArtworkCodec.decode(data) }
     }
 
     @Test("newer schema versions are refused", arguments: futureFiles)
     func future(file: String) throws {
-        let data = try Fixtures.data(file)
+        let data = try Fixtures.data("artwork/" + file)
         #expect(throws: ArtworkReadError.newerSchema(2)) { try ArtworkCodec.decode(data) }
     }
 
     @Test("unknown fields survive at every level")
     func unknownFields() throws {
         let file = Self.expectations["unknown_fields_must_round_trip"]!.stringValue!
-        let artwork = try ArtworkCodec.decode(Fixtures.data(file))
+        let artwork = try ArtworkCodec.decode(Fixtures.data("artwork/" + file))
         #expect(artwork.extra["future_feature"] != nil)
         #expect(artwork.strokes[0].extra["pressure"] != nil)
     }
