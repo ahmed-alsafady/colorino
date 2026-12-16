@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorino.app/schemas/stroke-v1.schema.json",
+  "title": "Colorino stroke v1",
+  "description": "One brush or eraser stroke, clipped to the region it started in. Normative text: spec/artwork-format-v1.md.",
+  "type": "object",
+  "required": ["id", "tool", "region_id", "color", "width", "points"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "tool": { "enum": ["brush", "eraser"] },
+    "region_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$" },
+    "color": {
+      "type": ["string", "null"],
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "Brush color; null for the eraser, which paints the region's current fill."
+    },
+    "width": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Stroke width in SVG units."
+    },
+    "points": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 8000,
+      "description": "Flat [x0, y0, x1, y1, ...] in SVG units; even length; at most 4,000 points."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "tool": { "const": "eraser" } } },
+      "then": { "properties": { "color": { "type": "null" } } },
+      "else": { "properties": { "color": { "type": "string" } } }
+    }
+  ]
+}
