@@ -50,4 +50,9 @@ jobs:
         run: xcodebuild -version && swift --version
       - name: Test ColorinoKit (engine, against spec/fixtures)
         run: swift test --package-path ios/ColorinoKit
-      # M01a step 1 adds: xcodebuild build/test for the app target on an iOS 17 simulator.
+      - name: Build the app for the iOS Simulator
+        run: |
+          xcodebuild -project ios/Colorino.xcodeproj -scheme Colorino \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          exit "${PIPESTATUS[0]}"
