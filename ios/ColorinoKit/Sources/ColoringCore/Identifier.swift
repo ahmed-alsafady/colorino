@@ -12,7 +12,9 @@ public enum Identifier {
 
     private static func matches(_ text: String, maxLength: Int) -> Bool {
         let scalars = Array(text.unicodeScalars)
-        guard let first = scalars.first, scalars.count <= maxLength, ("a"..."z").contains(first) else { return false }
-        return scalars.dropFirst().allSatisfy { ("a"..."z").contains($0) || ("0"..."9").contains($0) || $0 == "_" }
+        func lower(_ c: Unicode.Scalar) -> Bool { c.value >= 0x61 && c.value <= 0x7A }
+        func digit(_ c: Unicode.Scalar) -> Bool { c.value >= 0x30 && c.value <= 0x39 }
+        guard let first = scalars.first, scalars.count <= maxLength, lower(first) else { return false }
+        return scalars.dropFirst().allSatisfy { lower($0) || digit($0) || $0 == "_" }
     }
 }

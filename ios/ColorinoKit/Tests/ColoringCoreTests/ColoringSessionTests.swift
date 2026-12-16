@@ -12,8 +12,10 @@ struct ColoringSessionTests {
 
     @Test func fillThenUndoRedo() {
         var s = ColoringSession()
-        #expect(s.fill(region: "body", with: mint))
-        #expect(s.fill(region: "body", with: lavender))
+        let r1 = s.fill(region: "body", with: mint)
+        #expect(r1)
+        let r2 = s.fill(region: "body", with: lavender)
+        #expect(r2)
         #expect(s.state.fills["body"] == lavender)
         s.undo()
         #expect(s.state.fills["body"] == mint)
@@ -29,15 +31,18 @@ struct ColoringSessionTests {
     @Test func sameColorRecordsNothing() {
         var s = ColoringSession()
         s.fill(region: "head", with: mint)
-        #expect(!s.fill(region: "head", with: mint))
+        let r3 = s.fill(region: "head", with: mint)
+        #expect(!r3)
         #expect(s.undoStack.count == 1)
     }
 
     @Test func eraserTapClearsAndIsUndoable() {
         var s = ColoringSession()
-        #expect(!s.clearFill(region: "tail"))
+        let r4 = s.clearFill(region: "tail")
+        #expect(!r4)
         s.fill(region: "tail", with: mint)
-        #expect(s.clearFill(region: "tail"))
+        let r5 = s.clearFill(region: "tail")
+        #expect(r5)
         #expect(s.state.fills["tail"] == nil)
         s.undo()
         #expect(s.state.fills["tail"] == mint)
@@ -48,9 +53,11 @@ struct ColoringSessionTests {
         s.fill(region: "body", with: mint)
         s.add(stroke("body"))
         let before = s.state
-        #expect(s.reset())
+        let r6 = s.reset()
+        #expect(r6)
         #expect(s.state == .empty)
-        #expect(!s.reset())
+        let r7 = s.reset()
+        #expect(!r7)
         s.undo()
         #expect(s.state == before)
     }
