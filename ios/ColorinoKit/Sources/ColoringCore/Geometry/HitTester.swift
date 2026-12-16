@@ -1,0 +1,48 @@
+import Foundation
+
+/// A fillable region prepared for hit-testing.
+public struct HitRegion: Sendable {
+    public let id: String
+    public let fillRule: FillRule
+    public let polygons: [[Point]]
+    public let bounds: Rect
+
+    public init(id: String, fillRule: FillRule, subpaths: [Subpath]) {
+        self.id = id
+        self.fillRule = fillRule
+        polygons = subpaths.map { Flattener.polygon($0) }
+        bounds = Polygons.bounds(polygons)
+    }
+}
+
+/// Region picking (spec/svg-profile-v1.md §8). Regions are in file (paint) order.
+public struct HitTester: Sendable {
+    public let regions: [HitRegion]
+
+    public init(regions: [HitRegion]) {
+        self.regions = regions
+    }
+
+    /// The top-most region containing `p` (SVG units), or nil.
+    public func exactRegion(at p: Point) -> String? {
+        for region in regions.reversed() where region.bounds.contains(p) {
+            if Polygons.contains(region.polygons, rule: region.fillRule, p) { return region.id }
+        }
+        return nil
+    }
+
+    /// Exact hit, else the region with the nearest edge within `tolerance` SVG units (ties: top-most).
+    public func region(at p: Point, tolerance: Double) -> String? {
+        if let exact = exactRegion(at: p) { return exact }
+        var best: String?
+        var bestDistance = Double.infinity
+        for region in regions.reversed() where region.bounds.insetBy(-tolerance).contains(p) {
+            let d = Polygons.boundaryDistance(region.polygons, p)
+            if d <= tolerance, d < bestDistance {
+                best = region.id
+                bestDistance = d
+            }
+        }
+        return best
+    }
+}
