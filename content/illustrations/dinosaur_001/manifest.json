@@ -1,0 +1,80 @@
+{
+  "illustration_id": "dinosaur_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "dinosaur_001.svg",
+  "svg_sha256": "4276f1fff985bd86ee72c28da08e1f73d8441ec28f484f46312508637894f95a",
+  "title": {
+    "en": "Friendly Dinosaur",
+    "ar": "الديناصور اللطيف"
+  },
+  "regions": [
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "belly",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Belly",
+        "ar": "البطن"
+      }
+    },
+    {
+      "id": "spots",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Spots",
+        "ar": "البقع"
+      }
+    },
+    {
+      "id": "feet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Feet",
+        "ar": "الأقدام"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العيون"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-samples.ts."
+  }
+}
