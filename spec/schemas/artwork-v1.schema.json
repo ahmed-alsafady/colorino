@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorino.app/schemas/artwork-v1.schema.json",
+  "title": "Colorino saved artwork v1",
+  "description": "One child's coloring of one illustration. Unknown properties are allowed and must be preserved by readers and writers. Normative text: spec/artwork-format-v1.md.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artwork_id",
+    "illustration_id",
+    "illustration_version",
+    "view_box",
+    "created_at",
+    "updated_at",
+    "fills",
+    "strokes",
+    "orphaned"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "artwork_id": { "type": "string", "format": "uuid" },
+    "illustration_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "illustration_version": { "type": "integer", "minimum": 1 },
+    "view_box": {
+      "type": "array",
+      "prefixItems": [{ "const": 0 }, { "const": 0 }, { "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }],
+      "items": false,
+      "minItems": 4,
+      "description": "viewBox of the illustration version the strokes were drawn on."
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "fills": { "$ref": "#/$defs/fills" },
+    "strokes": {
+      "type": "array",
+      "items": { "$ref": "stroke-v1.schema.json" }
+    },
+    "orphaned": {
+      "type": "object",
+      "required": ["fills", "strokes"],
+      "properties": {
+        "fills": { "$ref": "#/$defs/fills" },
+        "strokes": { "type": "array", "items": { "$ref": "stroke-v1.schema.json" } }
+      }
+    },
+    "strokes_need_review": {
+      "type": "boolean",
+      "description": "True when the illustration's geometry changed in a way not marked compatible; the app hides strokes until resolved."
+    }
+  },
+  "$defs": {
+    "fills": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,47}$" },
+      "additionalProperties": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+    }
+  }
+}

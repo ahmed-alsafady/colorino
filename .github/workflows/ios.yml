@@ -1,0 +1,58 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'spec/**'
+      - 'content/**'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'spec/**'
+      - 'content/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # macOS minutes are expensive on private repositories, so a cheap Linux job
+  # checks first whether there is an iOS project to build (there is none until M01a).
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      has_project: ${{ steps.check.outputs.has_project }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        run: |
+          if [ -f ios/ColorinoKit/Package.swift ]; then
+            echo "has_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_project=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No iOS project yet (arrives in Milestone 01a); skipping the macOS build."
+          fi
+
+  build-and-test:
+    needs: detect
+    if: needs.detect.outputs.has_project == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show toolchain
+        run: xcodebuild -version && swift --version
+      - name: Test ColorinoKit (engine, against spec/fixtures)
+        run: swift test --package-path ios/ColorinoKit
+      - name: Build the app for the iOS Simulator
+        run: |
+          xcodebuild -project ios/Colorino.xcodeproj -scheme Colorino \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          exit "${PIPESTATUS[0]}"

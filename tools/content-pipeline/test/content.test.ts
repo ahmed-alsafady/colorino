@@ -1,0 +1,103 @@
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CONTENT_DIR } from '../src/paths.js';
+import { findIllustrationDirs, validateIllustrationDir } from '../src/validate-illustration.js';
+
+const copy = (id: string) => {
+  const dir = path.join(mkdtempSync(path.join(os.tmpdir(), 'colorino-')), id);
+  cpSync(path.join(CONTENT_DIR, id), dir, { recursive: true });
+  return dir;
+};
+const editManifest = (dir: string, edit: (m: any) => void) => {
+  const file = path.join(dir, 'manifest.json');
+  const m = JSON.parse(readFileSync(file, 'utf8'));
+  edit(m);
+  writeFileSync(file, JSON.stringify(m));
+};
+const codes = (dir: string, previous?: string) => validateIllustrationDir(dir, previous).issues.errors.map((e) => e.code);
+
+describe('content/illustrations', () => {
+  const dirs = findIllustrationDirs(CONTENT_DIR);
+
+  it('contains the dinosaur and the stress page', () => {
+    expect(dirs.map((d) => path.basename(d))).toEqual(['dinosaur_001', 'stress_001']);
+  });
+
+  it.each(dirs.map((d) => [path.basename(d), d]))('%s passes validation', (_name, dir) => {
+    expect(validateIllustrationDir(dir).issues.errors).toEqual([]);
+  });
+
+  it('dinosaur_001 has the regions Milestone 01 asks for, plus belly and spots', () => {
+    const report = validateIllustrationDir(path.join(CONTENT_DIR, 'dinosaur_001'));
+    expect(report.document?.regions.map((r) => r.id)).toEqual(['tail', 'body', 'belly', 'spots', 'feet', 'head', 'eyes']);
+    expect(report.document?.regions.find((r) => r.id === 'body')?.subpaths).toHaveLength(3);
+  });
+
+  it('stress_001 triggers the tiny and thin warnings', () => {
+    const warnings = validateIllustrationDir(path.join(CONTENT_DIR, 'stress_001')).issues.warnings;
+    expect(warnings.filter((w) => w.code === 'region.tiny').map((w) => w.where)).toEqual(['tiny', 'thin']);
+    expect(warnings.filter((w) => w.code === 'region.thin').map((w) => w.where)).toEqual(['tiny', 'thin']);
+  });
+});
+
+describe('manifest cross-checks', () => {
+  it('detects a changed SVG through the hash', () => {
+    const dir = copy('dinosaur_001');
+    const svg = path.join(dir, 'dinosaur_001.svg');
+    writeFileSync(svg, readFileSync(svg, 'utf8').replace('<title>Friendly Dinosaur</title>', '<title>Changed</title>'));
+    expect(codes(dir)).toContain('manifest.sha256_mismatch');
+  });
+
+  it('detects id, version and viewBox mismatches', () => {
+    const dir = copy('dinosaur_001');
+    editManifest(dir, (m) => {
+      m.illustration_id = 'dinosaur_002';
+      m.version = 2;
+      m.view_box = [0, 0, 1200, 1700];
+    });
+    expect(codes(dir)).toEqual(expect.arrayContaining(['manifest.id_mismatch', 'manifest.version_mismatch', 'manifest.view_box_mismatch']));
+  });
+
+  it('detects regions missing on either side and duplicates', () => {
+    const dir = copy('dinosaur_001');
+    editManifest(dir, (m) => {
+      m.regions = m.regions.filter((r: any) => r.id !== 'tail');
+      m.regions.push({ ...m.regions[0], id: 'wings' }, { ...m.regions[0] });
+    });
+    expect(codes(dir)).toEqual(
+      expect.arrayContaining(['manifest.region_missing_in_manifest', 'manifest.region_missing_in_svg', 'manifest.duplicate_region']),
+    );
+  });
+
+  it('requires both English and Arabic labels', () => {
+    const dir = copy('dinosaur_001');
+    editManifest(dir, (m) => {
+      m.regions[0].label.ar = '';
+    });
+    expect(codes(dir)).toContain('manifest.schema');
+  });
+
+  it('flags a region that disappeared since the previous version', () => {
+    const previous = copy('dinosaur_001');
+    const dir = copy('dinosaur_001');
+    editManifest(previous, (m) => {
+      m.regions.push({ id: 'wings', default_color: '#FFFFFF', label: { en: 'Wings', ar: 'الأجنحة' } });
+    });
+    expect(codes(dir, path.join(previous, 'manifest.json'))).toContain('manifest.region_removed');
+    editManifest(dir, (m) => {
+      m.retired_regions = ['wings'];
+    });
+    expect(codes(dir, path.join(previous, 'manifest.json'))).not.toContain('manifest.region_removed');
+  });
+
+  it('requires a version bump when the SVG changes', () => {
+    const previous = copy('dinosaur_001');
+    editManifest(previous, (m) => {
+      m.svg_sha256 = '0'.repeat(64);
+    });
+    const dir = copy('dinosaur_001');
+    expect(codes(dir, path.join(previous, 'manifest.json'))).toContain('manifest.version_not_incremented');
+  });
+});

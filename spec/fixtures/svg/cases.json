@@ -1,0 +1,202 @@
+{
+  "description": "Each invalid SVG must be rejected, and the listed error code must be among the reported errors. Valid SVGs must produce no errors.",
+  "valid": [
+    "valid/minimal.svg",
+    "valid/with_title_and_xml_declaration.svg",
+    "valid/quadratic_and_empty_lineart.svg"
+  ],
+  "invalid": {
+    "invalid/doctype_entity.svg": {
+      "code": "xml.doctype",
+      "note": "entity declarations are a security risk"
+    },
+    "invalid/processing_instruction.svg": {
+      "code": "xml.processing_instruction",
+      "note": "stylesheet PI"
+    },
+    "invalid/malformed.svg": {
+      "code": "xml.malformed",
+      "note": "unclosed group"
+    },
+    "invalid/not_svg_root.svg": {
+      "code": "svg.root",
+      "note": "wrong root"
+    },
+    "invalid/missing_namespace.svg": {
+      "code": "svg.namespace",
+      "note": "no xmlns"
+    },
+    "invalid/missing_viewbox.svg": {
+      "code": "svg.viewbox_missing",
+      "note": "no viewBox"
+    },
+    "invalid/viewbox_not_at_origin.svg": {
+      "code": "svg.viewbox_invalid",
+      "note": "origin must be 0,0"
+    },
+    "invalid/missing_metadata.svg": {
+      "code": "svg.metadata_missing",
+      "note": "no version"
+    },
+    "invalid/bad_metadata.svg": {
+      "code": "svg.metadata_invalid",
+      "note": "id pattern"
+    },
+    "invalid/groups_swapped.svg": {
+      "code": "svg.structure",
+      "note": "lineart before regions"
+    },
+    "invalid/extra_top_level_path.svg": {
+      "code": "svg.structure",
+      "note": "only the two groups at top level"
+    },
+    "invalid/nested_group.svg": {
+      "code": "svg.structure",
+      "note": "groups are flat"
+    },
+    "invalid/circle_element.svg": {
+      "code": "svg.element_not_allowed",
+      "note": "shapes must be converted to paths"
+    },
+    "invalid/image_element.svg": {
+      "code": "svg.element_not_allowed",
+      "note": "no images"
+    },
+    "invalid/script_element.svg": {
+      "code": "svg.element_not_allowed",
+      "note": "no scripts"
+    },
+    "invalid/text_element.svg": {
+      "code": "svg.element_not_allowed",
+      "note": "no text"
+    },
+    "invalid/defs_gradient.svg": {
+      "code": "svg.element_not_allowed",
+      "note": "no defs or gradients"
+    },
+    "invalid/transform_attribute.svg": {
+      "code": "svg.transform_not_allowed",
+      "note": "flatten transforms"
+    },
+    "invalid/style_attribute.svg": {
+      "code": "svg.style_not_allowed",
+      "note": "no CSS"
+    },
+    "invalid/class_attribute.svg": {
+      "code": "svg.style_not_allowed",
+      "note": "no CSS classes"
+    },
+    "invalid/stroke_on_lineart.svg": {
+      "code": "svg.stroke_not_allowed",
+      "note": "expand strokes"
+    },
+    "invalid/fill_on_region.svg": {
+      "code": "svg.attribute_not_allowed",
+      "note": "regions carry no color"
+    },
+    "invalid/opacity.svg": {
+      "code": "svg.attribute_not_allowed",
+      "note": "no opacity"
+    },
+    "invalid/external_href.svg": {
+      "code": "svg.external_reference",
+      "note": "no references"
+    },
+    "invalid/region_without_id.svg": {
+      "code": "region.id_missing",
+      "note": "ids are mandatory"
+    },
+    "invalid/region_id_uppercase.svg": {
+      "code": "region.id_invalid",
+      "note": "lowercase ids"
+    },
+    "invalid/region_id_too_long.svg": {
+      "code": "region.id_invalid",
+      "note": "max 48 chars"
+    },
+    "invalid/duplicate_region_id.svg": {
+      "code": "svg.duplicate_id",
+      "note": "ids unique"
+    },
+    "invalid/region_id_regions.svg": {
+      "code": "svg.duplicate_id",
+      "note": "group ids are reserved"
+    },
+    "invalid/missing_fill_rule.svg": {
+      "code": "region.fill_rule_missing",
+      "note": "fill-rule must be explicit"
+    },
+    "invalid/bad_fill_rule.svg": {
+      "code": "svg.fill_rule_invalid",
+      "note": "only nonzero or evenodd"
+    },
+    "invalid/lineart_without_fill.svg": {
+      "code": "lineart.fill_missing",
+      "note": "line art color is explicit"
+    },
+    "invalid/lineart_named_color.svg": {
+      "code": "lineart.fill_invalid",
+      "note": "#RRGGBB only"
+    },
+    "invalid/relative_command.svg": {
+      "code": "path.command_not_allowed",
+      "note": "absolute only"
+    },
+    "invalid/h_command.svg": {
+      "code": "path.command_not_allowed",
+      "note": "H/V converted by the pipeline"
+    },
+    "invalid/arc_command.svg": {
+      "code": "path.command_not_allowed",
+      "note": "arcs converted to cubics"
+    },
+    "invalid/smooth_cubic.svg": {
+      "code": "path.command_not_allowed",
+      "note": "S converted to C"
+    },
+    "invalid/implicit_lineto.svg": {
+      "code": "path.implicit_command",
+      "note": "one command letter per segment"
+    },
+    "invalid/too_many_decimals.svg": {
+      "code": "path.precision",
+      "note": "max 3 decimals"
+    },
+    "invalid/exponent.svg": {
+      "code": "path.exponent",
+      "note": "plain decimals"
+    },
+    "invalid/unclosed_subpath.svg": {
+      "code": "path.unclosed_subpath",
+      "note": "regions must be closed"
+    },
+    "invalid/starts_with_lineto.svg": {
+      "code": "path.must_start_with_move",
+      "note": "start with M"
+    },
+    "invalid/command_after_close.svg": {
+      "code": "path.must_start_with_move",
+      "note": "M after Z"
+    },
+    "invalid/empty_path_data.svg": {
+      "code": "path.empty",
+      "note": "d required"
+    },
+    "invalid/zero_area.svg": {
+      "code": "geometry.zero_area",
+      "note": "degenerate region"
+    },
+    "invalid/outside_viewbox.svg": {
+      "code": "geometry.outside_viewbox",
+      "note": "geometry inside the viewBox"
+    },
+    "invalid/no_regions.svg": {
+      "code": "svg.no_regions",
+      "note": "at least one region"
+    },
+    "invalid/text_content.svg": {
+      "code": "svg.structure",
+      "note": "no character data"
+    }
+  }
+}

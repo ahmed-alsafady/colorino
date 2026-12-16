@@ -1,0 +1,322 @@
+{
+  "description": "Exact region hit-tests in SVG units (no tolerance). Points stay at least 1.5 SVG units from any region edge so curve flattening never changes the answer. expected null means no region.",
+  "illustration_id": "dinosaur_001",
+  "illustration_version": 1,
+  "cases": [
+    {
+      "id": "body_left",
+      "point": [
+        380,
+        880
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "body_right",
+      "point": [
+        820,
+        950
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "body_top",
+      "point": [
+        600,
+        760
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "body_lower_left",
+      "point": [
+        450,
+        1100
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "body_neck_middle",
+      "point": [
+        800,
+        680
+      ],
+      "expected": "body",
+      "note": "neck is a second subpath of the body (nonzero union)"
+    },
+    {
+      "id": "body_neck_near_head",
+      "point": [
+        820,
+        660
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "body_between_spots",
+      "point": [
+        545,
+        855
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "body_just_inside_top",
+      "point": [
+        600,
+        734
+      ],
+      "expected": "body",
+      "note": "4 units inside the body edge"
+    },
+    {
+      "id": "outside_just_above_body",
+      "point": [
+        450,
+        740
+      ],
+      "expected": null,
+      "note": "above the body edge, not on the neck"
+    },
+    {
+      "id": "head_centre",
+      "point": [
+        930,
+        575
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "head_right",
+      "point": [
+        1050,
+        560
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "head_under_smile",
+      "point": [
+        960,
+        585
+      ],
+      "expected": "head",
+      "note": "the smile is line art and never receives taps"
+    },
+    {
+      "id": "head_under_nostril",
+      "point": [
+        1060,
+        500
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "head_overlaps_neck",
+      "point": [
+        900,
+        600
+      ],
+      "expected": "head",
+      "note": "head is painted after the neck, so it wins"
+    },
+    {
+      "id": "eye_left_centre",
+      "point": [
+        875,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "eye_right_centre",
+      "point": [
+        995,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "eye_under_pupil",
+      "point": [
+        885,
+        491
+      ],
+      "expected": "eyes",
+      "note": "pupil is line art"
+    },
+    {
+      "id": "eye_near_edge",
+      "point": [
+        913,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "head_between_eyes",
+      "point": [
+        935,
+        485
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "belly_centre",
+      "point": [
+        620,
+        1010
+      ],
+      "expected": "belly"
+    },
+    {
+      "id": "belly_left",
+      "point": [
+        500,
+        1010
+      ],
+      "expected": "belly"
+    },
+    {
+      "id": "belly_top_edge",
+      "point": [
+        620,
+        905
+      ],
+      "expected": "belly",
+      "note": "inside the belly ring, where the body has its hole"
+    },
+    {
+      "id": "belly_overlap_with_hole_rim",
+      "point": [
+        620,
+        898
+      ],
+      "expected": "belly",
+      "note": "between the body hole (r 110) and the belly edge (r 114)"
+    },
+    {
+      "id": "spot_a",
+      "point": [
+        500,
+        850
+      ],
+      "expected": "spots"
+    },
+    {
+      "id": "spot_b",
+      "point": [
+        585,
+        860
+      ],
+      "expected": "spots"
+    },
+    {
+      "id": "spot_c",
+      "point": [
+        390,
+        960
+      ],
+      "expected": "spots"
+    },
+    {
+      "id": "tail_middle",
+      "point": [
+        150,
+        1000
+      ],
+      "expected": "tail"
+    },
+    {
+      "id": "tail_tip",
+      "point": [
+        100,
+        1000
+      ],
+      "expected": "tail"
+    },
+    {
+      "id": "tail_under_body",
+      "point": [
+        420,
+        1080
+      ],
+      "expected": "body",
+      "note": "the tail continues under the body, which is painted on top"
+    },
+    {
+      "id": "foot_left",
+      "point": [
+        470,
+        1250
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "foot_right",
+      "point": [
+        730,
+        1250
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "foot_left_bottom",
+      "point": [
+        470,
+        1320
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "foot_overlaps_body",
+      "point": [
+        470,
+        1140
+      ],
+      "expected": "feet",
+      "note": "feet are painted after the body"
+    },
+    {
+      "id": "between_feet",
+      "point": [
+        600,
+        1250
+      ],
+      "expected": null
+    },
+    {
+      "id": "on_ground_line",
+      "point": [
+        600,
+        1336
+      ],
+      "expected": null,
+      "note": "line art only"
+    },
+    {
+      "id": "blank_top_left",
+      "point": [
+        100,
+        200
+      ],
+      "expected": null
+    },
+    {
+      "id": "blank_bottom_right",
+      "point": [
+        1150,
+        1550
+      ],
+      "expected": null
+    },
+    {
+      "id": "viewbox_corner",
+      "point": [
+        0,
+        0
+      ],
+      "expected": null
+    }
+  ]
+}

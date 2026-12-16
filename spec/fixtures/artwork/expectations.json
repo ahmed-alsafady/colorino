@@ -1,0 +1,30 @@
+{
+  "description": "Expected outcome per artwork fixture. valid: load. invalid: reject with the listed code. corrupt: unreadable, fall back to artwork.prev.json. future: refuse to open or overwrite.",
+  "valid": [
+    "valid/dinosaur_basic.json",
+    "valid/dinosaur_empty.json",
+    "valid/dinosaur_unknown_fields.json",
+    "valid/dinosaur_with_orphans.json"
+  ],
+  "invalid": {
+    "invalid/bad_fill_color.json": "artwork.schema",
+    "invalid/eraser_with_color.json": "artwork.schema",
+    "invalid/brush_without_color.json": "artwork.schema",
+    "invalid/odd_point_count.json": "artwork.points_odd",
+    "invalid/missing_view_box.json": "artwork.schema",
+    "invalid/bad_region_id.json": "artwork.schema",
+    "invalid/duplicate_stroke_id.json": "artwork.duplicate_stroke_id",
+    "invalid/zero_width.json": "artwork.schema",
+    "invalid/not_a_uuid.json": "artwork.schema",
+    "invalid/bad_timestamp.json": "artwork.schema"
+  },
+  "corrupt": [
+    "corrupt/truncated.json",
+    "corrupt/empty.json",
+    "corrupt/not_json.json"
+  ],
+  "future": {
+    "future/schema_version_2.json": "artwork.newer_schema"
+  },
+  "unknown_fields_must_round_trip": "valid/dinosaur_unknown_fields.json"
+}

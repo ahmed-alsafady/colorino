@@ -1,0 +1,112 @@
+{
+  "illustration_id": "stress_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1000,
+    1000
+  ],
+  "svg_file": "stress_001.svg",
+  "svg_sha256": "f99b2409ed91894422cb5b9566e6cf0f40039ac0eecbde5a56f3611fb142f2a3",
+  "title": {
+    "en": "Engine stress page",
+    "ar": "صفحة اختبار المحرك"
+  },
+  "regions": [
+    {
+      "id": "tiny",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tiny dot",
+        "ar": "نقطة صغيرة"
+      }
+    },
+    {
+      "id": "thin",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Thin strip",
+        "ar": "شريط رفيع"
+      }
+    },
+    {
+      "id": "donut_evenodd",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ring",
+        "ar": "حلقة"
+      }
+    },
+    {
+      "id": "donut_center",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ring centre",
+        "ar": "مركز الحلقة"
+      }
+    },
+    {
+      "id": "square_nonzero_hole",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Square frame",
+        "ar": "إطار مربع"
+      }
+    },
+    {
+      "id": "nest_outer",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Outer square",
+        "ar": "المربع الخارجي"
+      }
+    },
+    {
+      "id": "nest_middle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Middle square",
+        "ar": "المربع الأوسط"
+      }
+    },
+    {
+      "id": "nest_inner",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Inner square",
+        "ar": "المربع الداخلي"
+      }
+    },
+    {
+      "id": "adjacent_left",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Left block",
+        "ar": "الكتلة اليسرى"
+      }
+    },
+    {
+      "id": "adjacent_right",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Right block",
+        "ar": "الكتلة اليمنى"
+      }
+    },
+    {
+      "id": "quad_leaf",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Leaf",
+        "ar": "ورقة"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-samples.ts."
+  }
+}

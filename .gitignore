@@ -1,0 +1,56 @@
+# --- Secrets and signing: never commit ---------------------------------
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.cer
+GoogleService-Info.plist
+google-services.json
+service-account*.json
+**/fastlane/report.xml
+keystore.properties
+local.properties
+
+# --- macOS / editors ----------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# --- Node (tools) ------------------------------------------------------
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- Xcode / Swift -----------------------------------------------------
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.build/
+.swiftpm/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# --- Android / Gradle --------------------------------------------------
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+
+# --- Firebase (Phase 5) ------------------------------------------------
+.firebase/
+firebase-debug.log*

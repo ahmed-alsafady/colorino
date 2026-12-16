@@ -1,0 +1,39 @@
+name: Content pipeline and spec
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'spec/**'
+      - 'content/**'
+      - 'tools/**'
+      - '.github/workflows/tools.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tools-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tools/content-pipeline
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: tools/content-pipeline/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests (reference implementation against spec/fixtures)
+        run: npm test
+      - name: Validate all illustrations
+        run: npm run validate:content

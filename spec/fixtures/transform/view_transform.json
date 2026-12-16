@@ -1,0 +1,384 @@
+{
+  "description": "View transform cases (spec/svg-profile-v1.md, \"Coordinates\"). Compare numbers within 1e-6. Matrices are [a, b, c, d, tx, ty] with x' = a·x + c·y + tx and y' = b·x + d·y + ty, mapping SVG units to canvas points.",
+  "zoom_min": 1,
+  "zoom_max": 6,
+  "min_visible_fraction": 0.25,
+  "fit": [
+    {
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "expected": {
+        "scale": 0.3,
+        "offset_x": 0,
+        "offset_y": 20
+      }
+    },
+    {
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "expected": {
+        "scale": 0.75,
+        "offset_x": 50,
+        "offset_y": 0
+      }
+    },
+    {
+      "canvas": {
+        "width": 800,
+        "height": 400
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "expected": {
+        "scale": 0.25,
+        "offset_x": 250,
+        "offset_y": 0
+      }
+    },
+    {
+      "canvas": {
+        "width": 500,
+        "height": 500
+      },
+      "view_box": {
+        "width": 1000,
+        "height": 1000
+      },
+      "expected": {
+        "scale": 0.5,
+        "offset_x": 0,
+        "offset_y": 0
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "id": "phone_fit",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "expected_matrix": [
+        0.3,
+        0,
+        0,
+        0.3,
+        0,
+        20
+      ]
+    },
+    {
+      "id": "phone_zoom_2_5",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 2.5,
+        "panX": -345,
+        "panY": -465
+      },
+      "expected_matrix": [
+        0.75,
+        0,
+        0,
+        0.75,
+        -345,
+        -415
+      ]
+    },
+    {
+      "id": "tablet_fit",
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "expected_matrix": [
+        0.75,
+        0,
+        0,
+        0.75,
+        50,
+        0
+      ]
+    },
+    {
+      "id": "tablet_zoom_6",
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 6,
+        "panX": -3985,
+        "panY": -1740
+      },
+      "expected_matrix": [
+        4.5,
+        0,
+        0,
+        4.5,
+        -3685,
+        -1740
+      ]
+    }
+  ],
+  "pinch": [
+    {
+      "id": "zoom_in_2x_centre",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "start": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "factor": 2,
+      "anchor": [
+        180,
+        260
+      ],
+      "expected": {
+        "zoom": 2,
+        "panX": -180,
+        "panY": -260
+      }
+    },
+    {
+      "id": "zoom_in_3x_top_left",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "start": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "factor": 3,
+      "anchor": [
+        0,
+        20
+      ],
+      "expected": {
+        "zoom": 3,
+        "panX": 0,
+        "panY": -40
+      }
+    },
+    {
+      "id": "zoom_clamped_to_6",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "start": {
+        "zoom": 4,
+        "panX": -500,
+        "panY": -600
+      },
+      "factor": 3,
+      "anchor": [
+        100,
+        100
+      ],
+      "expected": {
+        "zoom": 6,
+        "panX": -800,
+        "panY": -950
+      }
+    },
+    {
+      "id": "zoom_out_clamped_to_1",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "start": {
+        "zoom": 2,
+        "panX": -180,
+        "panY": -260
+      },
+      "factor": 0.25,
+      "anchor": [
+        180,
+        260
+      ],
+      "expected": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "zoom_then_pan_clamped",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "start": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "factor": 6,
+      "anchor": [
+        360,
+        520
+      ],
+      "expected": {
+        "zoom": 6,
+        "panX": -1620,
+        "panY": -2280
+      }
+    }
+  ],
+  "clamp": [
+    {
+      "id": "already_valid",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 2,
+        "panX": -180,
+        "panY": -260
+      },
+      "expected": {
+        "zoom": 2,
+        "panX": -180,
+        "panY": -260
+      }
+    },
+    {
+      "id": "dragged_far_left",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 2,
+        "panX": -2000,
+        "panY": -260
+      },
+      "expected": {
+        "zoom": 2,
+        "panX": -540,
+        "panY": -260
+      }
+    },
+    {
+      "id": "dragged_far_down_right",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 900,
+        "panY": 900
+      },
+      "expected": {
+        "zoom": 1,
+        "panX": 270,
+        "panY": 380
+      }
+    },
+    {
+      "id": "fit_cannot_move_far",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view_box": {
+        "width": 1200,
+        "height": 1600
+      },
+      "view": {
+        "zoom": 1,
+        "panX": -400,
+        "panY": 0
+      },
+      "expected": {
+        "zoom": 1,
+        "panX": -270,
+        "panY": 0
+      }
+    }
+  ]
+}
