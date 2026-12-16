@@ -29,11 +29,11 @@ public enum ProfileReader {
         let root: XMLElementNode
         do throws(XMLTreeError) {
             root = try XMLTreeBuilder.parse(data)
-        } catch let .security(code, message) {
-            error(code, message)
-            throw .invalid(issues)
-        } catch let .malformed(message) {
-            error("xml.malformed", "Not well-formed XML: \(message)")
+        } catch let failure {
+            switch failure {
+            case let .security(code, message): error(code, message)
+            case let .malformed(message): error("xml.malformed", "Not well-formed XML: \(message)")
+            }
             throw .invalid(issues)
         }
 
