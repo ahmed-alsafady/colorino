@@ -1,0 +1,17 @@
+# Architecture decision records
+
+Short records of significant decisions: context, decision, consequences. A decision changes only through a new ADR that supersedes the old one.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [001](001-svg-profile-and-native-rendering.md) | Colorino SVG Profile with native rendering, no SVG library | Accepted |
+| [002](002-minimum-os-versions.md) | iOS 17 and Android API 26 minimum; targetSdk tracks Google Play | Accepted |
+| [003](003-brush-clipped-to-starting-region.md) | Brush strokes clipped to the starting region; eraser semantics | Accepted |
+| [004](004-kids-category-age-band.md) | Apple Kids Category, 6–8 band, provisionally | Provisional |
+| [005](005-in-app-language-switch.md) | In-app English/Arabic switch with full RTL | Accepted |
+| [006](006-local-first-backend-staging.md) | Local-first, no Firebase SDK; backend staged to Phase 5 | Accepted |
+| [007](007-monorepo-and-git-workflow.md) | Private monorepo, pull-request workflow, secret scanning | Accepted |
+| [008](008-artwork-persistence.md) | Artwork as atomic JSON files, reconciled on open | Accepted |
+| [009](009-vector-pdf-export.md) | Vector PDF export through the shared renderer | Accepted |
+
+Template: [000-template.md](000-template.md).
