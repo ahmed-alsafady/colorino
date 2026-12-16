@@ -1,0 +1,474 @@
+{
+  "description": "Screen-space hit-tests for dinosaur_001. Each touch (canvas points) maps to expected_svg_point (compare within 0.01 SVG units); expected is the region after the 12 pt nearest-edge fallback (spec/svg-profile-v1.md, \"Region hit-testing\").",
+  "illustration_id": "dinosaur_001",
+  "illustration_version": 1,
+  "tap_tolerance_pt": 12,
+  "setups": [
+    {
+      "id": "phone_fit",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "phone_zoom_2_5",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view": {
+        "zoom": 2.5,
+        "panX": -345,
+        "panY": -465
+      }
+    },
+    {
+      "id": "tablet_fit",
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "tablet_zoom_6",
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view": {
+        "zoom": 6,
+        "panX": -3985,
+        "panY": -1740
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "phone_fit/head_centre",
+      "setup": "phone_fit",
+      "touch": [
+        279,
+        192.5
+      ],
+      "expected_svg_point": [
+        930,
+        575
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "phone_fit/eye_left_centre",
+      "setup": "phone_fit",
+      "touch": [
+        262.5,
+        165.5
+      ],
+      "expected_svg_point": [
+        875,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "phone_fit/belly_centre",
+      "setup": "phone_fit",
+      "touch": [
+        186,
+        323
+      ],
+      "expected_svg_point": [
+        620,
+        1010
+      ],
+      "expected": "belly"
+    },
+    {
+      "id": "phone_fit/foot_left",
+      "setup": "phone_fit",
+      "touch": [
+        141,
+        395
+      ],
+      "expected_svg_point": [
+        470,
+        1250
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "phone_fit/tail_middle",
+      "setup": "phone_fit",
+      "touch": [
+        45,
+        320
+      ],
+      "expected_svg_point": [
+        150,
+        1000
+      ],
+      "expected": "tail"
+    },
+    {
+      "id": "phone_fit/spot_b",
+      "setup": "phone_fit",
+      "touch": [
+        175.5,
+        278
+      ],
+      "expected_svg_point": [
+        585,
+        860
+      ],
+      "expected": "spots"
+    },
+    {
+      "id": "phone_fit/near_body_above",
+      "setup": "phone_fit",
+      "touch": [
+        135,
+        236.6
+      ],
+      "expected_svg_point": [
+        450,
+        722
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "phone_fit/below_body_between_feet",
+      "setup": "phone_fit",
+      "touch": [
+        180,
+        374
+      ],
+      "expected_svg_point": [
+        600,
+        1180
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "phone_fit/under_foot_on_ground",
+      "setup": "phone_fit",
+      "touch": [
+        141,
+        420.8
+      ],
+      "expected_svg_point": [
+        470,
+        1336
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "phone_fit/far_blank",
+      "setup": "phone_fit",
+      "touch": [
+        30,
+        80
+      ],
+      "expected_svg_point": [
+        100,
+        200
+      ],
+      "expected": null
+    },
+    {
+      "id": "phone_fit/just_above_head",
+      "setup": "phone_fit",
+      "touch": [
+        279,
+        137
+      ],
+      "expected_svg_point": [
+        930,
+        390
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "phone_fit/eye_right_centre",
+      "setup": "phone_fit",
+      "touch": [
+        298.5,
+        165.5
+      ],
+      "expected_svg_point": [
+        995,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "phone_zoom_2_5/head_centre",
+      "setup": "phone_zoom_2_5",
+      "touch": [
+        352.5,
+        16.25
+      ],
+      "expected_svg_point": [
+        930,
+        575
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "phone_zoom_2_5/belly_centre",
+      "setup": "phone_zoom_2_5",
+      "touch": [
+        120,
+        342.5
+      ],
+      "expected_svg_point": [
+        620,
+        1010
+      ],
+      "expected": "belly"
+    },
+    {
+      "id": "phone_zoom_2_5/spot_b",
+      "setup": "phone_zoom_2_5",
+      "touch": [
+        93.75,
+        230
+      ],
+      "expected_svg_point": [
+        585,
+        860
+      ],
+      "expected": "spots"
+    },
+    {
+      "id": "phone_zoom_2_5/below_body_between_feet",
+      "setup": "phone_zoom_2_5",
+      "touch": [
+        105,
+        470
+      ],
+      "expected_svg_point": [
+        600,
+        1180
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "tablet_fit/head_centre",
+      "setup": "tablet_fit",
+      "touch": [
+        747.5,
+        431.25
+      ],
+      "expected_svg_point": [
+        930,
+        575
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "tablet_fit/eye_left_centre",
+      "setup": "tablet_fit",
+      "touch": [
+        706.25,
+        363.75
+      ],
+      "expected_svg_point": [
+        875,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "tablet_fit/belly_centre",
+      "setup": "tablet_fit",
+      "touch": [
+        515,
+        757.5
+      ],
+      "expected_svg_point": [
+        620,
+        1010
+      ],
+      "expected": "belly"
+    },
+    {
+      "id": "tablet_fit/foot_left",
+      "setup": "tablet_fit",
+      "touch": [
+        402.5,
+        937.5
+      ],
+      "expected_svg_point": [
+        470,
+        1250
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "tablet_fit/tail_middle",
+      "setup": "tablet_fit",
+      "touch": [
+        162.5,
+        750
+      ],
+      "expected_svg_point": [
+        150,
+        1000
+      ],
+      "expected": "tail"
+    },
+    {
+      "id": "tablet_fit/spot_b",
+      "setup": "tablet_fit",
+      "touch": [
+        488.75,
+        645
+      ],
+      "expected_svg_point": [
+        585,
+        860
+      ],
+      "expected": "spots"
+    },
+    {
+      "id": "tablet_fit/near_body_above",
+      "setup": "tablet_fit",
+      "touch": [
+        387.5,
+        541.5
+      ],
+      "expected_svg_point": [
+        450,
+        722
+      ],
+      "expected": null
+    },
+    {
+      "id": "tablet_fit/below_body_between_feet",
+      "setup": "tablet_fit",
+      "touch": [
+        500,
+        885
+      ],
+      "expected_svg_point": [
+        600,
+        1180
+      ],
+      "expected": "body"
+    },
+    {
+      "id": "tablet_fit/under_foot_on_ground",
+      "setup": "tablet_fit",
+      "touch": [
+        402.5,
+        1002
+      ],
+      "expected_svg_point": [
+        470,
+        1336
+      ],
+      "expected": "feet"
+    },
+    {
+      "id": "tablet_fit/far_blank",
+      "setup": "tablet_fit",
+      "touch": [
+        125,
+        150
+      ],
+      "expected_svg_point": [
+        100,
+        200
+      ],
+      "expected": null
+    },
+    {
+      "id": "tablet_fit/just_above_head",
+      "setup": "tablet_fit",
+      "touch": [
+        747.5,
+        292.5
+      ],
+      "expected_svg_point": [
+        930,
+        390
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "tablet_fit/eye_right_centre",
+      "setup": "tablet_fit",
+      "touch": [
+        796.25,
+        363.75
+      ],
+      "expected_svg_point": [
+        995,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "tablet_zoom_6/head_centre",
+      "setup": "tablet_zoom_6",
+      "touch": [
+        500,
+        847.5
+      ],
+      "expected_svg_point": [
+        930,
+        575
+      ],
+      "expected": "head"
+    },
+    {
+      "id": "tablet_zoom_6/eye_left_centre",
+      "setup": "tablet_zoom_6",
+      "touch": [
+        252.5,
+        442.5
+      ],
+      "expected_svg_point": [
+        875,
+        485
+      ],
+      "expected": "eyes"
+    },
+    {
+      "id": "tablet_zoom_6/just_above_head",
+      "setup": "tablet_zoom_6",
+      "touch": [
+        500,
+        15
+      ],
+      "expected_svg_point": [
+        930,
+        390
+      ],
+      "expected": null
+    },
+    {
+      "id": "tablet_zoom_6/eye_right_centre",
+      "setup": "tablet_zoom_6",
+      "touch": [
+        792.5,
+        442.5
+      ],
+      "expected_svg_point": [
+        995,
+        485
+      ],
+      "expected": "eyes"
+    }
+  ]
+}

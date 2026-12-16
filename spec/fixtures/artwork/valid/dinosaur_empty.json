@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "artwork_id": "5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f",
+  "illustration_id": "dinosaur_001",
+  "illustration_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "created_at": "2026-12-16T12:00:00Z",
+  "updated_at": "2026-12-16T12:00:00Z",
+  "fills": {},
+  "strokes": [],
+  "orphaned": {
+    "fills": {},
+    "strokes": []
+  }
+}

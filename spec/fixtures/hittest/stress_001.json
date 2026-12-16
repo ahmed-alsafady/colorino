@@ -1,0 +1,172 @@
+{
+  "description": "Exact region hit-tests in SVG units (no tolerance). Points stay at least 1.5 SVG units from any region edge so curve flattening never changes the answer. expected null means no region.",
+  "illustration_id": "stress_001",
+  "illustration_version": 1,
+  "cases": [
+    {
+      "id": "tiny_centre",
+      "point": [
+        60,
+        60
+      ],
+      "expected": "tiny"
+    },
+    {
+      "id": "tiny_outside",
+      "point": [
+        70,
+        70
+      ],
+      "expected": null
+    },
+    {
+      "id": "thin_strip",
+      "point": [
+        500,
+        122
+      ],
+      "expected": "thin"
+    },
+    {
+      "id": "thin_just_below",
+      "point": [
+        500,
+        128
+      ],
+      "expected": null
+    },
+    {
+      "id": "donut_ring",
+      "point": [
+        340,
+        350
+      ],
+      "expected": "donut_evenodd"
+    },
+    {
+      "id": "donut_ring_left",
+      "point": [
+        160,
+        350
+      ],
+      "expected": "donut_evenodd"
+    },
+    {
+      "id": "donut_centre_region",
+      "point": [
+        250,
+        350
+      ],
+      "expected": "donut_center",
+      "note": "region nested inside an evenodd hole"
+    },
+    {
+      "id": "donut_gap",
+      "point": [
+        307.5,
+        350
+      ],
+      "expected": null,
+      "note": "between the hole edge (r 60) and the centre region (r 55)"
+    },
+    {
+      "id": "square_frame",
+      "point": [
+        540,
+        380
+      ],
+      "expected": "square_nonzero_hole"
+    },
+    {
+      "id": "square_hole",
+      "point": [
+        650,
+        380
+      ],
+      "expected": null,
+      "note": "counter-wound hole with nonzero"
+    },
+    {
+      "id": "nest_outer",
+      "point": [
+        120,
+        570
+      ],
+      "expected": "nest_outer"
+    },
+    {
+      "id": "nest_middle",
+      "point": [
+        170,
+        620
+      ],
+      "expected": "nest_middle"
+    },
+    {
+      "id": "nest_inner",
+      "point": [
+        250,
+        700
+      ],
+      "expected": "nest_inner"
+    },
+    {
+      "id": "adjacent_left",
+      "point": [
+        690,
+        700
+      ],
+      "expected": "adjacent_left"
+    },
+    {
+      "id": "adjacent_right",
+      "point": [
+        710,
+        700
+      ],
+      "expected": "adjacent_right"
+    },
+    {
+      "id": "leaf_centre",
+      "point": [
+        650,
+        900
+      ],
+      "expected": "quad_leaf"
+    },
+    {
+      "id": "leaf_inside_top",
+      "point": [
+        650,
+        865
+      ],
+      "expected": "quad_leaf",
+      "note": "upper Q curve reaches y 860 at x 650"
+    },
+    {
+      "id": "leaf_outside_top",
+      "point": [
+        650,
+        855
+      ],
+      "expected": null
+    },
+    {
+      "id": "on_frame",
+      "point": [
+        7,
+        500
+      ],
+      "expected": null,
+      "note": "line art only"
+    },
+    {
+      "id": "blank",
+      "point": [
+        950,
+        500
+      ],
+      "expected": null
+    }
+  ]
+}

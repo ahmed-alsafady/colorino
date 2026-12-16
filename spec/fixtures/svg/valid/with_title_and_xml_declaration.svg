@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-colorino-id="mini_001" data-colorino-version="1">
+  <title>Minimal</title>
+  <desc>Two regions.</desc>
+  <g id="regions">
+    <path id="square" fill-rule="nonzero" d="M 10 10 L 90 10 L 90 90 L 10 90 Z"/>
+    <path id="dot" fill-rule="evenodd" d="M 40 50 C 40 44.477 44.477 40 50 40 C 55.523 40 60 44.477 60 50 C 60 55.523 55.523 60 50 60 C 44.477 60 40 55.523 40 50 Z"/>
+  </g>
+  <g id="lineart">
+    <path fill="#3E3654" d="M 8 8 L 92 8 L 92 92 L 8 92 Z M 12 12 L 12 88 L 88 88 L 88 12 Z"/>
+  </g>
+</svg>
