@@ -1,0 +1,89 @@
+#if canImport(CoreGraphics)
+import ColoringCore
+import CoreGraphics
+
+/// The single draw function for screen, thumbnails and PDF
+/// (spec/svg-profile-v1.md §10, spec/artwork-format-v1.md §3.4–3.5).
+/// It draws in SVG units: callers set the context's transform first.
+public enum ColoringRenderer {
+    /// Draws the page: white background, each region's fill then its clipped
+    /// strokes, then line art on top.
+    public static func draw(_ scene: RenderScene, state: ArtworkState, liveStroke: Stroke? = nil, in context: CGContext) {
+        context.saveGState()
+        defer { context.restoreGState() }
+
+        context.setFillColor(RGBColor.white.cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: scene.viewBox.width, height: scene.viewBox.height))
+
+        var strokesByRegion: [String: [Stroke]] = [:]
+        for stroke in state.strokes { strokesByRegion[stroke.regionID, default: []].append(stroke) }
+        if let liveStroke { strokesByRegion[liveStroke.regionID, default: []].append(liveStroke) }
+
+        for region in scene.regions {
+            let fill = state.fills[region.id] ?? region.defaultColor
+            context.addPath(region.path)
+            context.setFillColor(fill.cgColor)
+            context.fillPath(using: region.fillRule)
+
+            guard let strokes = strokesByRegion[region.id], !strokes.isEmpty else { continue }
+            context.saveGState()
+            context.addPath(region.path)
+            context.clip(using: region.fillRule)
+            for stroke in strokes {
+                // An eraser stroke paints the region's current fill (spec §3.5).
+                draw(stroke, color: stroke.color ?? fill, in: context)
+            }
+            context.restoreGState()
+        }
+
+        for line in scene.lineArt {
+            context.addPath(line.path)
+            context.setFillColor(line.color.cgColor)
+            context.fillPath(using: line.fillRule)
+        }
+    }
+
+    /// The transform from SVG units to a canvas of `canvas` points, for the
+    /// given view (same matrix as ViewTransform, with y pointing down).
+    public static func transform(canvas: Size, viewBox: Size, view: ViewState = .reset) -> CGAffineTransform {
+        let m = ViewTransform(canvas: canvas, viewBox: viewBox).matrix(view)
+        return CGAffineTransform(a: m.a, b: m.b, c: m.c, d: m.d, tx: m.tx, ty: m.ty)
+    }
+
+    /// The path of a stroke's centre line (spec/artwork-format-v1.md §3.4).
+    public static func centerline(_ stroke: Stroke) -> CGPath {
+        let path = CGMutablePath()
+        let n = stroke.points.count / 2
+        guard n >= 2 else { return path }
+        func p(_ i: Int) -> CGPoint { CGPoint(x: stroke.points[2 * i], y: stroke.points[2 * i + 1]) }
+        path.move(to: p(0))
+        if n == 2 {
+            path.addLine(to: p(1))
+            return path
+        }
+        for i in 1 ... n - 2 {
+            let a = p(i), b = p(i + 1)
+            path.addQuadCurve(to: CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2), control: a)
+        }
+        path.addLine(to: p(n - 1))
+        return path
+    }
+
+    static func draw(_ stroke: Stroke, color: RGBColor, in context: CGContext) {
+        let n = stroke.points.count / 2
+        guard n >= 1 else { return }
+        context.setFillColor(color.cgColor)
+        context.setStrokeColor(color.cgColor)
+        if n == 1 {
+            let r = stroke.width / 2
+            context.fillEllipse(in: CGRect(x: stroke.points[0] - r, y: stroke.points[1] - r, width: 2 * r, height: 2 * r))
+            return
+        }
+        context.setLineWidth(stroke.width)
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+        context.addPath(centerline(stroke))
+        context.strokePath()
+    }
+}
+#endif

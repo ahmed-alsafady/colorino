@@ -13,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "ColoringCore", targets: ["ColoringCore"]),
         .library(name: "SVGProfile", targets: ["SVGProfile"]),
+        .library(name: "ColoringRender", targets: ["ColoringRender"]),
     ],
     targets: [
         // Pure Swift (Foundation only): artwork model, commands, undo history,
@@ -23,6 +24,9 @@ let package = Package(
         // built on Foundation's XMLParser. Not a general SVG engine.
         .target(name: "SVGProfile", dependencies: ["ColoringCore"]),
         .testTarget(name: "SVGProfileTests", dependencies: ["SVGProfile", "ColoringCore"]),
+        // CoreGraphics renderer: one draw function for screen, thumbnails and PDF.
+        .target(name: "ColoringRender", dependencies: ["ColoringCore", "SVGProfile"]),
+        .testTarget(name: "ColoringRenderTests", dependencies: ["ColoringRender", "SVGProfile", "ColoringCore"]),
     ],
     swiftLanguageModes: [.v6]
 )
