@@ -33,10 +33,10 @@ struct ColorinoMark: View {
         .accessibilityHidden(true)
     }
 
-    static let regionCenters = [CGPoint(x: 38, y: 40), CGPoint(x: 82, y: 40), CGPoint(x: 38, y: 82)]
+    nonisolated static let regionCenters = [CGPoint(x: 38, y: 40), CGPoint(x: 82, y: 40), CGPoint(x: 38, y: 82)]
 
     /// A quarter of the r = 46 circle around (60, 60), from `degrees` clockwise on screen.
-    private static func quarter(_ path: inout Path, from degrees: Double) {
+    nonisolated private static func quarter(_ path: inout Path, from degrees: Double) {
         let k = 0.5522847498 * 46
         let a = degrees * .pi / 180, b = (degrees + 90) * .pi / 180
         let p0 = CGPoint(x: 60 + 46 * cos(a), y: 60 + 46 * sin(a))
@@ -49,7 +49,7 @@ struct ColorinoMark: View {
     }
 
     /// Regions in logo order: grape (top left), tangerine (top right), sunny (bottom left), blank (bottom right).
-    static func region(_ index: Int) -> Path {
+    nonisolated static func region(_ index: Int) -> Path {
         var p = Path()
         switch index {
         case 0:
@@ -77,7 +77,7 @@ struct ColorinoMark: View {
         return p
     }
 
-    static var sparklePath: Path {
+    nonisolated static var sparklePath: Path {
         var p = Path()
         let pts: [(Double, Double)] = [(100, 10), (103, 18), (111, 21), (103, 24), (100, 32), (97, 24), (89, 21), (97, 18)]
         p.move(to: CGPoint(x: pts[0].0, y: pts[0].1))
