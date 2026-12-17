@@ -72,15 +72,17 @@ Schema: [`schemas/stroke-v1.schema.json`](schemas/stroke-v1.schema.json).
 - Points are converted to SVG units as they arrive. iOS also reads coalesced touches.
 - Width is chosen on screen and stored in SVG units: `width = screenWidthPt / (s·zoom)`. Zooming in therefore gives finer strokes.
 - Provisional brush sizes: small 8 pt, medium 16 pt, large 28 pt (tuned during M01 testing).
-- A stroke holds at most 4,000 points. A longer drag ends that stroke and continues as a new stroke with the same tool, color, width and region.
+- A stroke holds at most 4,000 points. A longer drag ends that stroke at its 4,000th raw point and continues as a new stroke with the same tool, color, width and region, starting at that same point so there is no gap.
 
 ### 3.3 Finishing a stroke
 
 On finger-up, in this order:
 
-1. Simplify with Ramer–Douglas–Peucker at 0.5 SVG units (first and last points always kept).
-2. Round coordinates to 2 decimals.
+1. Simplify with Ramer–Douglas–Peucker at 0.5 SVG units. The first and last points are always kept. Between two kept points, the point farthest from the *segment* joining them (the distance to that point when they coincide) is kept only if it is strictly farther than 0.5; ties keep the lowest index.
+2. Round coordinates to 2 decimals, halves away from zero, writing `0` instead of `-0`.
 3. Store the stroke and record an `AddStroke` command.
+
+Fixture: [`fixtures/strokes/finish.json`](fixtures/strokes/finish.json) gives raw drags and the exact stored points, plus long drags and where they split. Both apps must reproduce it exactly.
 
 ### 3.4 Drawing a stroke
 
