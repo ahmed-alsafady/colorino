@@ -33,8 +33,12 @@ public enum ColoringRenderer {
     /// the newest points, it keeps each frame's work small.
     public static func drawLive(_ stroke: Stroke, scene: RenderScene, state: ArtworkState, area: CGRect? = nil, in context: CGContext) {
         guard scene.region(stroke.regionID) != nil else { return }
-        let rect = area ?? strokeBounds(stroke)
-        guard !rect.isNull, !rect.isEmpty else { return }
+        let requested = area ?? strokeBounds(stroke)
+        guard !requested.isNull, !requested.isEmpty else { return }
+        // Grow the area to whole device pixels: a clip edge through a pixel
+        // would blend new paint with old there, and those partial blends
+        // pile up over many touch moves.
+        let rect = context.convertToUserSpace(context.convertToDeviceSpace(requested).integral)
         context.saveGState()
         defer { context.restoreGState() }
         context.clip(to: rect)
