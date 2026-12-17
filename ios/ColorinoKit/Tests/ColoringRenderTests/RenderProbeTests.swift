@@ -235,10 +235,17 @@ struct LiveFrameTests {
     }
 
     /// A long live stroke in the body that runs under the belly, spots and head.
-    static let live = Stroke(id: "live", tool: .brush, regionID: "body", color: lavender, width: 40,
-                             points: stride(from: 0.0, through: 1.0, by: 0.002).flatMap { t in
-                                 [380 + 480 * t, 980 - 330 * t + 60 * sin(t * 18)]
-                             })
+    static let live: Stroke = {
+        var points: [Double] = []
+        for step in 0 ... 500 {
+            let t = Double(step) / 500
+            let x: Double = 380 + 480 * t
+            let y: Double = 980 - 330 * t + 60 * sin(t * 18)
+            points.append(x)
+            points.append(y)
+        }
+        return Stroke(id: "live", tool: .brush, regionID: "body", color: lavender, width: 40, points: points)
+    }()
 
     static func liveFrame(base: CGImage, art: Loaded, state: ArtworkState, canvas: Size, scale: Double) -> CGImage? {
         guard let context = BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: scale) else { return nil }
