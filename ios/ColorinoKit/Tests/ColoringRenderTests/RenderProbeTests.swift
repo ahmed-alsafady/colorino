@@ -283,12 +283,17 @@ struct LiveFrameTests {
         let reference = try #require(PixelReader(BitmapRenderer.image(art.scene, state: full, canvas: canvas, scale: 2)!))
 
         var different = 0
+        var minX = Int.max, minY = Int.max, maxX = 0, maxY = 0
+        var samples: [String] = []
         for y in 0 ..< fast.height {
             for x in 0 ..< fast.width where !close(fast.color(x: x, y: y)!, reference.color(x: x, y: y)!, tolerance: 24) {
                 different += 1
+                minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+                if different % 500 == 1 { samples.append("(\(x),\(y)) fast \(fast.color(x: x, y: y)!) ref \(reference.color(x: x, y: y)!)") }
             }
         }
         let share = Double(different) / Double(fast.width * fast.height)
+        print("live replay diff: \(different) px, box x \(minX)...\(maxX) y \(minY)...\(maxY); samples \(samples.prefix(12))")
         #expect(share < 0.002, "\(different) pixels differ")
     }
 
