@@ -68,7 +68,10 @@ final class AppFlowUITests: XCTestCase {
         app.launchArguments = ["--reset-artworks", "--language", "en"]
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
-        XCTAssertFalse(element(app, "splash").exists)
+        // The splash now plays on every launch (PR #9), over Home, and then
+        // hands over by itself.
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element(app, "splash"))
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
     }
 
     /// The full Rino splash plays over Home and a tap skips it. `--splash-hold`
@@ -92,7 +95,10 @@ final class AppFlowUITests: XCTestCase {
         app.launchArguments = ["--reset-artworks", "--language", "ar", "--splash", "still"]
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
-        XCTAssertFalse(element(app, "splash").exists)
+        // The splash now plays on every launch (PR #9), over Home, and then
+        // hands over by itself.
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element(app, "splash"))
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
     }
 
     /// With "Opening animation" off in the parent area, the app goes straight to
