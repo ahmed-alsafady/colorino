@@ -80,6 +80,17 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertFalse(element(app, "splash").exists)
     }
 
+    /// With "Opening animation" off in the parent area, the app goes straight to
+    /// Home: the splash is gone long before the 2.45 s show would have ended.
+    @MainActor
+    func testOpeningAnimationOffGoesStraightToHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks", "--language", "en", "-colorino.openingAnimation", "NO"]
+        app.launch()
+        XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
+        XCTAssertTrue(element(app, "splash").waitForNonExistence(timeout: 1), "The splash played although it was turned off")
+    }
+
     /// Printing and sharing leave the child area, so a grown-up must answer first.
     @MainActor
     func testPrintAsksForAGrownUpFirst() throws {

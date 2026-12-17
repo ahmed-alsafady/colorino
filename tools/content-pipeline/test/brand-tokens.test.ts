@@ -94,9 +94,7 @@ describe('brand tokens', () => {
       return Math.max(...parts.map((p: any) => p.start + p.duration));
     };
     expect(end(s.full)).toBeLessThanOrEqual(s.full.exit);
-    expect(end(s.short)).toBeLessThanOrEqual(s.short.exit);
     expect(s.full.exit).toBeLessThanOrEqual(s.maxFullBeforeExit);
-    expect(s.short.exit).toBeLessThanOrEqual(s.maxShortBeforeExit);
     expect(s.full.scribble.map((x: any) => x.region)).toEqual(['grape', 'tangerine', 'sunny']);
     const b = s.full.bounce;
     const lift = b.lift.map((k: any) => k.at);
@@ -106,10 +104,12 @@ describe('brand tokens', () => {
     expect(b.lift.at(-1).value).toBe(0);
     expect(Math.max(...b.squashAt) + b.squash.at(-1).offset).toBeLessThanOrEqual(b.start + b.duration);
     expect(b.squash.at(-1)).toMatchObject({ scaleX: 1, scaleY: 1 });
-    expect(s.fullOncePerDay.$value).toBe(true);
+    expect(s.everyLaunch.$value).toBe(true);
+    expect(tokens.preferences.openingAnimation.$value).toBe(true);
+    expect(s.short).toBeUndefined();
     expect(s.tapToSkip).toBe(true);
     // Splash sound: a few soft cues inside the show, none under Reduce Motion, never louder than normal.
-    for (const variant of ['full', 'short'] as const) {
+    for (const variant of ['full'] as const) {
       for (const cue of s.sound[variant]) {
         expect(cue.at).toBeLessThan(s[variant].exit);
         expect(cue.volume).toBeGreaterThan(0);
@@ -119,7 +119,6 @@ describe('brand tokens', () => {
       }
     }
     expect(s.sound.full.length).toBeLessThanOrEqual(4);
-    expect(s.sound.short.length).toBeLessThanOrEqual(1);
     expect(s.sound.still).toEqual([]);
     expect(tokens.preferences.soundEffectsEnabled.$value).toBe(true);
     expect(tokens.preferences.backgroundMusic.$value).toBe(false);

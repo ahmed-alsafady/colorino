@@ -50,6 +50,10 @@ struct SettingsScreen: View {
                         Label(lang.text("Vibration"), systemImage: "iphone.radiowaves.left.and.right").brandFont(.body)
                     }
                     .accessibilityIdentifier("settings.haptics")
+                    Toggle(isOn: $settings.openingAnimation) {
+                        Label(lang.text("Opening animation"), systemImage: "sparkles").brandFont(.body)
+                    }
+                    .accessibilityIdentifier("settings.openingAnimation")
                 } header: {
                     sectionHeader("Sound and feel", systemImage: "music.note")
                 } footer: {
