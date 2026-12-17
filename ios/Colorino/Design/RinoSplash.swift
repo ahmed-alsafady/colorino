@@ -3,13 +3,14 @@ import SwiftUI
 // The in-app splash: Rino draws the logo (ADR 012, docs/BRAND.md §4, the
 // `splash` tokens in brand/tokens/colorino.tokens.json). The launch frame shows
 // the faint outline of the mark; Rino runs in, traces it, scribbles each
-// region in crayon, then hops aside and waves while the name pops in.
+// region in crayon, then hops aside and waves while the logo bounces like a
+// ball and the name pops in.
 // The full show plays once a day; later launches play a short fill.
 // A tap skips it, Reduce Motion shows the finished frame, and it is silent.
 
 /// Which version of the splash plays.
 enum SplashVariant: String {
-    /// Rino draws the logo, about 2.1 s.
+    /// Rino draws the logo, then it bounces, about 2.45 s.
     case full
     /// The fills and the sparkle only, 0.6 s.
     case short
@@ -52,6 +53,14 @@ struct RinoSplashFrame {
     /// Rino's crayon tip in the logo's 120-unit box; nil when Rino is not shown.
     var rinoTip: CGPoint?
     var rinoWave: Double = 0
+    /// How far the logo is above its rest place, in logo units.
+    var lift: Double = 0
+    /// Squash and stretch about the bottom of the circle.
+    var squash = CGSize(width: 1, height: 1)
+    /// Shadow under the logo: 0 hidden, else its scale.
+    var shadow: Double = 0
+    /// Dust puffs at the first landing, 0…1 while they drift; 0 when not shown.
+    var puff: Double = 0
 }
 
 /// The splash timeline as pure functions of time, so it is the same on every
@@ -60,7 +69,7 @@ enum RinoSplashTimeline {
     /// Milliseconds before handing over to Home (`splash.full.exit` / `splash.short.exit`).
     static func exit(_ variant: SplashVariant) -> Double {
         switch variant {
-        case .full: 2100
+        case .full: 2450
         case .short: 600
         case .still: 600
         }
@@ -89,7 +98,12 @@ enum RinoSplashTimeline {
             f.scribbles = [progress(t, 1180, 330), progress(t, 1280, 330), progress(t, 1380, 330)]
             f.solid = easeOut(progress(t, 1600, 250))
             f.wordmark = progress(t, 1550, 450)
-            f.sparkle = progress(t, 1700, 400)
+            f.sparkle = progress(t, 2240, 200)
+            f.lift = lift(at: t)
+            f.squash = squash(at: t)
+            f.shadow = progress(t, 1700, 120) * max(0.25, 1 - f.lift / 420)
+            let puff = progress(t, 2110, 320)
+            f.puff = puff < 1 ? puff : 0
             f.rinoTip = rinoTip(at: t, offscreen: offscreen)
             let wave = progress(t, 1650, 450)
             f.rinoWave = wave > 0 && wave < 1 ? sin(wave * 2 * .pi) * 14 * (1 - wave) : 0
@@ -136,6 +150,32 @@ enum RinoSplashTimeline {
             }
             return rinoRest
         }
+    }
+
+    /// `splash.full.bounce.lift`: (ms, logo units up).
+    static let liftKeys: [(Double, Double)] = [(1820, 0), (1960, 46), (2110, 0), (2200, 16), (2290, 0)]
+    /// `splash.full.bounce.squashAt` and `squash`: (offset ms, scale x, scale y).
+    static let squashAt: [Double] = [1820, 2110, 2290]
+    static let squashKeys: [(Double, Double, Double)] = [(-50, 0.92, 1.1), (0, 1.28, 0.74), (70, 0.94, 1.06), (130, 1, 1)]
+
+    /// The logo's height like a ball: slowing on the way up, speeding up on the way down.
+    static func lift(at t: Double) -> Double {
+        for (a, b) in zip(liftKeys, liftKeys.dropFirst()) where t >= a.0 && t < b.0 {
+            let u = (t - a.0) / (b.0 - a.0)
+            let eased = b.1 > a.1 ? easeOut(u) : u * u
+            return a.1 + (b.1 - a.1) * eased
+        }
+        return 0
+    }
+
+    /// Linear between keys, like the design board: rest, then each take-off and landing in turn.
+    static func squash(at t: Double) -> CGSize {
+        let keys: [(Double, Double, Double)] = [(0, 1, 1)] + squashAt.flatMap { land in squashKeys.map { (land + $0.0, $0.1, $0.2) } }
+        for (a, b) in zip(keys, keys.dropFirst()) where t >= a.0 && t < b.0 {
+            let u = (t - a.0) / (b.0 - a.0)
+            return CGSize(width: a.1 + (b.1 - a.1) * u, height: a.2 + (b.2 - a.2) * u)
+        }
+        return CGSize(width: 1, height: 1)
     }
 
     static let verticalCurve = [CGPoint(x: 60, y: 14), CGPoint(x: 40, y: 40), CGPoint(x: 80, y: 80), CGPoint(x: 60, y: 106)]
@@ -306,6 +346,32 @@ struct SplashView: View {
         ctx.translateBy(x: origin.x, y: origin.y)
         ctx.scaleBy(x: scale, y: scale)
         let line = StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round)
+        let ground = CGPoint(x: 60, y: 106)
+        let rino = ctx
+
+        // The ground under the bouncing logo: shadow, then the landing puffs.
+        if !hideAll, f.shadow > 0 {
+            let k = f.shadow
+            ctx.fill(Path(ellipseIn: CGRect(x: 60 - 40 * k, y: 112 - 6 * k, width: 80 * k, height: 12 * k)),
+                     with: .color(Brand.plum.opacity(0.28 * k)))
+        }
+        if !hideAll, f.puff > 0 {
+            let u = RinoSplashTimeline.easeOut(f.puff)
+            for side in [-1.0, 1.0] {
+                for (dx, dy, r) in [(26.0, -6.0, 5.0), (40.0, -14.0, 3.5)] {
+                    let c = CGPoint(x: 60 + side * (30 + dx * u), y: 106 + dy * u)
+                    let rr = r * (1 - 0.6 * u)
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)),
+                             with: .color(Color(hex: 0xE2DAF0).opacity(1 - u)))
+                }
+            }
+        }
+
+        // Everything that belongs to the logo moves with the bounce.
+        ctx.translateBy(x: 0, y: -f.lift)
+        ctx.translateBy(x: ground.x, y: ground.y)
+        ctx.scaleBy(x: f.squash.width, y: f.squash.height)
+        ctx.translateBy(x: -ground.x, y: -ground.y)
 
         // The faint guide from the launch frame, drawn as one layer so crossings stay even.
         ctx.drawLayer { layer in
@@ -328,9 +394,10 @@ struct SplashView: View {
         for i in 0 ..< 3 where f.solid > 0 {
             ctx.fill(ColorinoMark.region(i), with: .color(colors[i].opacity(f.solid)))
         }
-        ctx.stroke(RinoSplashArt.circle.trimmedPath(from: 0, to: f.outline), with: .color(Brand.plum), style: line)
-        ctx.stroke(RinoSplashArt.vertical.trimmedPath(from: 0, to: f.vertical), with: .color(Brand.plum), style: line)
-        ctx.stroke(RinoSplashArt.horizontal.trimmedPath(from: 0, to: f.horizontal), with: .color(Brand.plum), style: line)
+        // Skip empty strokes: a zero-length round cap would show as a dot.
+        for (path, amount) in [(RinoSplashArt.circle, f.outline), (RinoSplashArt.vertical, f.vertical), (RinoSplashArt.horizontal, f.horizontal)] where amount > 0 {
+            ctx.stroke(path.trimmedPath(from: 0, to: amount), with: .color(Brand.plum), style: line)
+        }
 
         if f.sparkle > 0 {
             var s = ctx
@@ -344,7 +411,7 @@ struct SplashView: View {
         }
 
         if let tip = f.rinoTip {
-            var r = ctx
+            var r = rino
             r.translateBy(x: tip.x, y: tip.y)
             r.rotate(by: .degrees(35 + f.rinoWave))
             r.scaleBy(x: 0.8, y: 0.8)

@@ -187,7 +187,7 @@
     "maxFlashesPerSecond": { "$value": 3 }
   },
   "splash": {
-    "$description": "In-app splash, Rino draws the logo (ADR 012). Times in ms after the app's first frame. Geometry is the 120-unit logo box drawn inside the 240-unit launch canvas of app-icon/splash-icon.svg (circle 150 units wide), centred in the safe area, so the launch frame and the first app frame line up. Both apps copy these numbers.",
+    "$description": "In-app splash, Rino draws the logo, then it bounces (ADR 012). Times in ms after the app's first frame. Geometry is the 120-unit logo box drawn inside the 240-unit launch canvas of app-icon/splash-icon.svg (circle 150 units wide), centred in the safe area, so the launch frame and the first app frame line up. Both apps copy these numbers.",
     "launchCanvas": { "$type": "dimension", "$value": 240 },
     "circleDiameter": { "$type": "dimension", "$value": 150 },
     "guideOpacity": { "$value": 0.22, "$description": "The faint outline on the launch frame that Rino traces" },
@@ -205,8 +205,32 @@
       "solid": { "start": 1600, "duration": 250 },
       "wordmark": { "start": 1550, "duration": 450 },
       "rinoWave": { "start": 1650, "duration": 450 },
-      "sparkle": { "start": 1700, "duration": 400 },
-      "exit": 2100
+      "bounce": {
+        "$description": "Then the finished logo jumps like a ball while Rino waves. lift is in logo units (circle = 92) above the rest place: ease out going up, ease in coming down. At each time in squashAt the logo squashes and stretches about the bottom of the circle using the squash offsets (ms). A shadow under the logo shrinks and fades with height: scale max(0.25, 1 - lift / 420).",
+        "start": 1820,
+        "duration": 600,
+        "lift": [
+          { "at": 1820, "value": 0 },
+          { "at": 1960, "value": 46 },
+          { "at": 2110, "value": 0 },
+          { "at": 2200, "value": 16 },
+          { "at": 2290, "value": 0 }
+        ],
+        "squashAt": [1820, 2110, 2290],
+        "squash": [
+          { "offset": -50, "scaleX": 0.92, "scaleY": 1.1 },
+          { "offset": 0, "scaleX": 1.28, "scaleY": 0.74 },
+          { "offset": 70, "scaleX": 0.94, "scaleY": 1.06 },
+          { "offset": 130, "scaleX": 1, "scaleY": 1 }
+        ]
+      },
+      "puff": {
+        "$description": "Four small dust puffs (#E2DAF0) at the first landing, two each side of the circle's bottom, drifting out, shrinking to 0.4 and fading",
+        "start": 2110,
+        "duration": 320
+      },
+      "sparkle": { "start": 2240, "duration": 200 },
+      "exit": 2450
     },
     "short": {
       "outline": { "start": 0, "duration": 150 },
@@ -221,7 +245,7 @@
       "exit": 600
     },
     "exitCrossfade": { "duration": 300 },
-    "maxFullBeforeExit": 2200,
+    "maxFullBeforeExit": 2500,
     "maxShortBeforeExit": 600,
     "tapToSkip": true,
     "soundAtLaunch": false,

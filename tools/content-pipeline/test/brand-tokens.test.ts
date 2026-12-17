@@ -98,6 +98,14 @@ describe('brand tokens', () => {
     expect(s.full.exit).toBeLessThanOrEqual(s.maxFullBeforeExit);
     expect(s.short.exit).toBeLessThanOrEqual(s.maxShortBeforeExit);
     expect(s.full.scribble.map((x: any) => x.region)).toEqual(['grape', 'tangerine', 'sunny']);
+    const b = s.full.bounce;
+    const lift = b.lift.map((k: any) => k.at);
+    expect(lift).toEqual([...lift].sort((x: number, y: number) => x - y));
+    expect(lift[0]).toBe(b.start);
+    expect(b.lift[0].value).toBe(0);
+    expect(b.lift.at(-1).value).toBe(0);
+    expect(Math.max(...b.squashAt) + b.squash.at(-1).offset).toBeLessThanOrEqual(b.start + b.duration);
+    expect(b.squash.at(-1)).toMatchObject({ scaleX: 1, scaleY: 1 });
     expect(s.fullOncePerDay.$value).toBe(true);
     expect(s.tapToSkip).toBe(true);
     expect(s.soundAtLaunch).toBe(false);
