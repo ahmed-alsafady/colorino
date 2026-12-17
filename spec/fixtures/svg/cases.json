@@ -122,6 +122,10 @@
       "code": "svg.duplicate_id",
       "note": "group ids are reserved"
     },
+    "invalid/region_id_background.svg": {
+      "code": "region.id_reserved",
+      "note": "background is the page background's id"
+    },
     "invalid/missing_fill_rule.svg": {
       "code": "region.fill_rule_missing",
       "note": "fill-rule must be explicit"

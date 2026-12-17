@@ -100,6 +100,8 @@ public enum ProfileReader {
             if let id {
                 if !Identifier.isRegionID(id) {
                     error("region.id_invalid", "Region id \"\(id)\" is not valid.", location)
+                } else if id == Identifier.background {
+                    error("region.id_reserved", "Region id \"\(id)\" is reserved for the page background.", location)
                 } else if seenIDs.contains(id) {
                     error("svg.duplicate_id", "id \"\(id)\" is used more than once.", location)
                 }

@@ -162,6 +162,7 @@ export function validateProfileSvg(source: string): SvgValidationResult {
     const where = id ?? `regions[${index}]`;
     if (id === undefined) issues.error('region.id_missing', 'Every region path needs an id.', where);
     else if (!PROFILE.regionIdPattern.test(id)) issues.error('region.id_invalid', `Region id "${id}" does not match ${PROFILE.regionIdPattern}.`, where);
+    else if (id === PROFILE.backgroundId) issues.error('region.id_reserved', `Region id "${id}" is reserved for the page background.`, where);
     else if (seenIds.has(id)) issues.error('svg.duplicate_id', `id "${id}" is used more than once.`, where);
     if (id !== undefined) seenIds.add(id);
     const fillRule = parseFillRule(el.attributes['fill-rule'], issues, where, true);

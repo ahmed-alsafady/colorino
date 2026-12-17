@@ -1,4 +1,5 @@
 import { IssueList } from './issues.js';
+import { PROFILE } from './profile/rules.js';
 import { formatSchemaErrors, validator } from './schemas.js';
 
 /**
@@ -76,7 +77,8 @@ export function reconcile(artwork: Artwork, current: CurrentIllustration): Artwo
   if (artwork.illustration_id !== current.illustration_id) {
     throw new Error(`Artwork belongs to ${artwork.illustration_id}, not ${current.illustration_id}.`);
   }
-  const exists = new Set(current.region_ids);
+  // The page background always exists (spec/svg-profile-v1.md §8.1).
+  const exists = new Set([...current.region_ids, PROFILE.backgroundId]);
   const fills: Record<string, string> = {};
   const orphanedFills: Record<string, string> = {};
   // Live fills win over orphaned ones for the same region.

@@ -83,6 +83,30 @@ func segmentDistance(_ p: Point, _ a: Point, _ b: Point) -> Double {
 /// expected color follows from the spec's paint order alone.
 @Suite("Renderer pixel probes (dinosaur_001)")
 struct RenderProbeTests {
+    /// The page background (spec/svg-profile-v1.md §8.1): its fill covers the
+    /// empty page, and its strokes are clipped to the viewBox and drawn under
+    /// every region.
+    @Test func pageBackgroundIsDrawnBehindEveryRegion() throws {
+        let art = try Loaded("dinosaur_001")
+        let device = Device.all[0]
+        // A thick stroke from the empty top-left corner straight through the body.
+        let stroke = Stroke(id: "s1", tool: .brush, regionID: Identifier.background, color: berry, width: 60,
+                            points: [100, 300, 600, 950])
+        let state = ArtworkState(fills: [Identifier.background: sun], strokes: [stroke])
+        let image = try #require(BitmapRenderer.image(art.scene, state: state, canvas: device.canvas, view: device.view))
+        let pixels = try #require(PixelReader(image))
+        let transform = ViewTransform(canvas: device.canvas, viewBox: art.document.viewBox)
+        func color(at svg: Point) throws -> RGBColor {
+            let c = transform.canvasPoint(fromSVG: svg, view: device.view)
+            return try #require(pixels.color(x: Int(c.x), y: Int(c.y)))
+        }
+        #expect(art.tester.exactRegion(at: Point(x: 100, y: 1500)) == nil)
+        #expect(close(try color(at: Point(x: 100, y: 1500)), sun), "empty page shows the background fill")
+        #expect(close(try color(at: Point(x: 150, y: 365)), berry), "background stroke on the empty page")
+        #expect(art.tester.exactRegion(at: Point(x: 550, y: 885)) == "body")
+        #expect(close(try color(at: Point(x: 550, y: 885)), .white), "the body covers the background stroke")
+    }
+
     @Test(arguments: Device.all)
     func fillsAndLineArtFollowPaintOrder(_ device: Device) throws {
         let art = try Loaded("dinosaur_001")

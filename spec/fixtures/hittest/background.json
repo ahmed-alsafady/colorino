@@ -1,0 +1,199 @@
+{
+  "description": "Touch targets on dinosaur_001 with the page background (spec/svg-profile-v1.md §8 step 5 and §8.1). Each touch (canvas points) maps to expected_svg_point (compare within 0.01 SVG units). expected is the region after the 12 pt nearest-edge fallback; when no region is picked it is \"background\" inside the viewBox and null outside it.",
+  "illustration_id": "dinosaur_001",
+  "illustration_version": 1,
+  "setups": [
+    {
+      "id": "phone_fit",
+      "canvas": {
+        "width": 360,
+        "height": 520
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "tablet_fit",
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "tablet_zoom_6",
+      "canvas": {
+        "width": 1000,
+        "height": 1200
+      },
+      "view": {
+        "zoom": 6,
+        "panX": -3985,
+        "panY": -1740
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "phone_sky_top_left",
+      "setup": "phone_fit",
+      "touch": [
+        40,
+        60
+      ],
+      "expected_svg_point": [
+        133.33,
+        133.33
+      ],
+      "expected": "background",
+      "note": "empty page above the dinosaur"
+    },
+    {
+      "id": "phone_below_ground",
+      "setup": "phone_fit",
+      "touch": [
+        180,
+        480
+      ],
+      "expected_svg_point": [
+        600,
+        1533.33
+      ],
+      "expected": "background",
+      "note": "empty page under the ground line"
+    },
+    {
+      "id": "phone_body",
+      "setup": "phone_fit",
+      "touch": [
+        150,
+        290
+      ],
+      "expected_svg_point": [
+        500,
+        900
+      ],
+      "expected": "body",
+      "note": "a region still wins"
+    },
+    {
+      "id": "phone_near_head_edge",
+      "setup": "phone_fit",
+      "touch": [
+        279,
+        133
+      ],
+      "expected_svg_point": [
+        930,
+        376.67
+      ],
+      "expected": "head",
+      "note": "within 12 pt of the head: the nearest-edge fallback wins over the background"
+    },
+    {
+      "id": "phone_letterbox_top",
+      "setup": "phone_fit",
+      "touch": [
+        180,
+        8
+      ],
+      "expected_svg_point": [
+        600,
+        -40
+      ],
+      "expected": null,
+      "note": "above the page (letterbox): nothing"
+    },
+    {
+      "id": "phone_letterbox_bottom",
+      "setup": "phone_fit",
+      "touch": [
+        180,
+        512
+      ],
+      "expected_svg_point": [
+        600,
+        1640
+      ],
+      "expected": null,
+      "note": "below the page (letterbox): nothing"
+    },
+    {
+      "id": "tablet_sky",
+      "setup": "tablet_fit",
+      "touch": [
+        120,
+        100
+      ],
+      "expected_svg_point": [
+        93.33,
+        133.33
+      ],
+      "expected": "background",
+      "note": "empty page"
+    },
+    {
+      "id": "tablet_left_margin",
+      "setup": "tablet_fit",
+      "touch": [
+        20,
+        600
+      ],
+      "expected_svg_point": [
+        -40,
+        800
+      ],
+      "expected": null,
+      "note": "left of the page: nothing"
+    },
+    {
+      "id": "tablet_fit_near_miss_above_head",
+      "setup": "tablet_fit",
+      "touch": [
+        747.5,
+        292.5
+      ],
+      "expected_svg_point": [
+        930,
+        390
+      ],
+      "expected": "head",
+      "note": "5 SVG units above the head: within tolerance at fit size, so the head"
+    },
+    {
+      "id": "tablet_zoom_near_miss_above_head",
+      "setup": "tablet_zoom_6",
+      "touch": [
+        500,
+        15
+      ],
+      "expected_svg_point": [
+        930,
+        390
+      ],
+      "expected": "background",
+      "note": "the same point zoomed in 6x is beyond the tolerance, so the background"
+    },
+    {
+      "id": "tablet_zoom_right_of_head",
+      "setup": "tablet_zoom_6",
+      "touch": [
+        950,
+        60
+      ],
+      "expected_svg_point": [
+        1030,
+        400
+      ],
+      "expected": "background",
+      "note": "zoomed in, empty page right of the head"
+    }
+  ]
+}

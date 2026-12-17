@@ -9,6 +9,8 @@ export const PROFILE = {
   maxFileBytes: 1_048_576,
   maxPathPoints: 50_000,
   regionIdPattern: /^[a-z][a-z0-9_]{0,47}$/,
+  /** The page background's target id (spec §8.1). Reserved: never a region id. */
+  backgroundId: 'background',
   illustrationIdPattern: /^[a-z][a-z0-9_]{0,63}$/,
   colorPattern: /^#[0-9A-Fa-f]{6}$/,
   /** Flattening tolerance for curves, in SVG units. */

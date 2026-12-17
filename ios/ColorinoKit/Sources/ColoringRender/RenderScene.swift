@@ -20,6 +20,9 @@ public final class RenderScene {
     }
 
     public let viewBox: Size
+    /// The page background (spec/svg-profile-v1.md §8.1): the whole viewBox,
+    /// drawn before every region, white unless the child colors it.
+    public let background: Region
     public let regions: [Region]
     public let lineArt: [LineArt]
     private let regionIndex: [String: Int]
@@ -27,6 +30,12 @@ public final class RenderScene {
     /// - Parameter defaultColors: the manifest's default color per region; missing ones are white.
     public init(document: ProfileDocument, defaultColors: [String: RGBColor] = [:]) {
         viewBox = document.viewBox
+        background = Region(
+            id: Identifier.background,
+            path: CGPath(rect: CGRect(x: 0, y: 0, width: document.viewBox.width, height: document.viewBox.height), transform: nil),
+            fillRule: .winding,
+            defaultColor: .white
+        )
         regions = document.regions.map {
             Region(
                 id: $0.id,
@@ -41,8 +50,10 @@ public final class RenderScene {
         regionIndex = Dictionary(uniqueKeysWithValues: regions.enumerated().map { ($1.id, $0) })
     }
 
+    /// A region by id; `background` is the page background.
     public func region(_ id: String) -> Region? {
-        regionIndex[id].map { regions[$0] }
+        if id == Identifier.background { return background }
+        return regionIndex[id].map { regions[$0] }
     }
 
     public static func path(_ subpaths: [Subpath]) -> CGPath {

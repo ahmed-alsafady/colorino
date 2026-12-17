@@ -148,6 +148,45 @@ struct HitTestFixtureTests {
             #expect(got == o["expected"]!.stringValue, "\(label)")
         }
     }
+
+    /// The page background (spec/svg-profile-v1.md §8.1): picked only when no
+    /// region is, and only inside the viewBox.
+    @Test func backgroundCases() throws {
+        let fixture = try Repo.json("spec/fixtures/hittest/background.json")
+        let doc = try Repo.illustration("dinosaur_001")
+        let tester = doc.makeHitTester()
+        var setups: [String: (ViewTransform, ViewState)] = [:]
+        for item in fixture["setups"]!.arrayValue! {
+            let o = item.objectValue!
+            let c = o["canvas"]!.objectValue!, v = o["view"]!.objectValue!
+            let transform = ViewTransform(
+                canvas: Size(width: c["width"]!.numberValue!, height: c["height"]!.numberValue!),
+                viewBox: doc.viewBox
+            )
+            let view = ViewState(zoom: v["zoom"]!.numberValue!, panX: v["panX"]!.numberValue!, panY: v["panY"]!.numberValue!)
+            setups[o["id"]!.stringValue!] = (transform, view)
+        }
+        let cases = fixture["cases"]!.arrayValue!
+        #expect(cases.contains { $0.objectValue!["expected"]!.stringValue == Identifier.background })
+        for item in cases {
+            let o = item.objectValue!
+            let label = o["id"]!.stringValue!
+            let (transform, view) = setups[o["setup"]!.stringValue!]!
+            let svg = transform.svgPoint(fromCanvas: Self.point(o["touch"]), view: view)
+            let want = Self.point(o["expected_svg_point"])
+            #expect(abs(svg.x - want.x) < 0.01 && abs(svg.y - want.y) < 0.01, "\(label): \(svg)")
+            let got = tester.target(at: svg, tolerance: transform.tapTolerance(view), viewBox: doc.viewBox)
+            #expect(got == o["expected"]!.stringValue, "\(label)")
+        }
+    }
+
+    @Test func backgroundLabelPointIsOnTheEmptyPage() throws {
+        let doc = try Repo.illustration("dinosaur_001")
+        let tester = doc.makeHitTester()
+        let p = try #require(tester.backgroundLabelPoint(viewBox: doc.viewBox))
+        #expect(tester.exactRegion(at: p) == nil)
+        #expect(tester.target(at: p, tolerance: 0, viewBox: doc.viewBox) == Identifier.background)
+    }
 }
 
 @Suite("Path data parser")
