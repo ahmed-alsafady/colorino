@@ -362,6 +362,22 @@ final class ColoringModel {
         lastPinch = (centroid, spread)
     }
 
+    // MARK: Export (spec/artwork-format-v1.md §7)
+
+    /// Writes a vector PDF of the page to a temporary file for sharing or printing.
+    func exportPDF(_ mode: PDFExporter.Mode, language: String) -> URL? {
+        let title = manifest.title.text(for: language)
+        guard let data = PDFExporter.data(scene, state: session.state, mode: mode, title: title) else { return nil }
+        let name = mode == .blank ? "\(title) (blank).pdf" : "\(title).pdf"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
     // MARK: History
 
     var canUndo: Bool { session.canUndo }

@@ -54,7 +54,7 @@ struct ColoringPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HistoryBar(model: model)
+            HistoryBar(model: model, language: language)
                 .overlay {
                     Text(model.manifest.title.text(for: language))
                         .font(.title2.bold())
@@ -153,7 +153,9 @@ struct RegionAccessibilityElement: View {
 
 struct HistoryBar: View {
     let model: ColoringModel
+    let language: String
     @State private var confirmingReset = false
+    @State private var shareURL: URL?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -173,6 +175,22 @@ struct HistoryBar: View {
 
             Spacer()
 
+            // Share and print. Kids-category rules need a parental gate in
+            // front of this before release (Phase 2).
+            Menu {
+                Button("Colored picture (PDF)") { shareURL = model.exportPDF(.colored, language: language) }
+                    .accessibilityIdentifier("export.colored")
+                Button("Blank page to color (PDF)") { shareURL = model.exportPDF(.blank, language: language) }
+                    .accessibilityIdentifier("export.blank")
+            } label: {
+                Image(systemName: "square.and.arrow.up").font(.title2).frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Print or share")
+            .accessibilityIdentifier("export.menu")
+            .sheet(item: Binding(get: { shareURL.map(SharedFile.init) }, set: { shareURL = $0?.url })) { file in
+                ShareSheet(items: [file.url])
+            }
+
             Button(role: .destructive) { confirmingReset = true } label: {
                 Image(systemName: "trash").font(.title2).frame(width: 44, height: 44)
             }
@@ -188,6 +206,22 @@ struct HistoryBar: View {
         }
         .padding(.horizontal, 12)
     }
+}
+
+struct SharedFile: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+/// The system share sheet; for a PDF it offers Print, Save to Files and sharing.
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 struct ToolBar: View {
