@@ -28,6 +28,14 @@ final class ColoringUITests: XCTestCase {
         }
     }
 
+    /// Taps at the element's centre without XCUITest's hittability check,
+    /// which can refuse SwiftUI Menu buttons in a bar.
+    @MainActor
+    private func tapCenter(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     @MainActor
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
@@ -142,7 +150,7 @@ final class ColoringUITests: XCTestCase {
         XCTAssertEqual(head.label, "Head")
         let englishUndoX = app.buttons["history.undo"].frame.minX
 
-        app.buttons["language.menu"].tap()
+        tapCenter(app.buttons["language.menu"])
         let arabic = app.buttons["العربية"].firstMatch
         XCTAssertTrue(arabic.waitForExistence(timeout: 5))
         arabic.tap()
@@ -159,7 +167,7 @@ final class ColoringUITests: XCTestCase {
         XCTAssertEqual(element(app, "region.head").label, "الرأس")
 
         // Leave the simulator in English for other tests.
-        app.buttons["language.menu"].tap()
+        tapCenter(app.buttons["language.menu"])
         let english = app.buttons["English"].firstMatch
         XCTAssertTrue(english.waitForExistence(timeout: 5))
         english.tap()
