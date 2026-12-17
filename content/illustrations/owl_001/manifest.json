@@ -1,0 +1,104 @@
+{
+  "illustration_id": "owl_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "owl_001.svg",
+  "svg_sha256": "0103863caf9719daaa9d6272b56e65198a9f764647299bd5afe64ce8bebd1a98",
+  "title": {
+    "en": "Wise Owl",
+    "ar": "البومة الحكيمة"
+  },
+  "regions": [
+    {
+      "id": "branch",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Branch",
+        "ar": "الغصن"
+      }
+    },
+    {
+      "id": "leaves",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Leaves",
+        "ar": "الأوراق"
+      }
+    },
+    {
+      "id": "tufts",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ear tufts",
+        "ar": "ريش الأذنين"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "belly",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tummy",
+        "ar": "البطن"
+      }
+    },
+    {
+      "id": "wings",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Wings",
+        "ar": "الجناحان"
+      }
+    },
+    {
+      "id": "eye_patches",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Around the eyes",
+        "ar": "حول العينين"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العينان"
+      }
+    },
+    {
+      "id": "beak",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Beak",
+        "ar": "المنقار"
+      }
+    },
+    {
+      "id": "feet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Feet",
+        "ar": "القدمان"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

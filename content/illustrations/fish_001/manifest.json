@@ -1,0 +1,88 @@
+{
+  "illustration_id": "fish_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "fish_001.svg",
+  "svg_sha256": "d6cb90a78811f612b0c710efd86bdbc9d9f8dbcca04922599a356b495da79978",
+  "title": {
+    "en": "Little Fish",
+    "ar": "السمكة الصغيرة"
+  },
+  "regions": [
+    {
+      "id": "sand",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sand",
+        "ar": "الرمل"
+      }
+    },
+    {
+      "id": "seaweed",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Seaweed",
+        "ar": "الأعشاب البحرية"
+      }
+    },
+    {
+      "id": "bubbles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bubbles",
+        "ar": "الفقاعات"
+      }
+    },
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "fins",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Fins",
+        "ar": "الزعانف"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "stripes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stripes",
+        "ar": "الخطوط"
+      }
+    },
+    {
+      "id": "eye",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eye",
+        "ar": "العين"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "illustration_id": "house_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "house_001.svg",
+  "svg_sha256": "fc7dfdd42f02a0c2e1b34238ac075900afeb67e942714f29e928d18473fc9388",
+  "title": {
+    "en": "Cozy House",
+    "ar": "البيت الدافئ"
+  },
+  "regions": [
+    {
+      "id": "smoke",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Smoke",
+        "ar": "الدخان"
+      }
+    },
+    {
+      "id": "chimney",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Chimney",
+        "ar": "المدخنة"
+      }
+    },
+    {
+      "id": "walls",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Walls",
+        "ar": "الجدران"
+      }
+    },
+    {
+      "id": "roof",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Roof",
+        "ar": "السقف"
+      }
+    },
+    {
+      "id": "roof_window",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Round window",
+        "ar": "النافذة الدائرية"
+      }
+    },
+    {
+      "id": "door",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Door",
+        "ar": "الباب"
+      }
+    },
+    {
+      "id": "windows",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Windows",
+        "ar": "النوافذ"
+      }
+    },
+    {
+      "id": "grass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Grass",
+        "ar": "العشب"
+      }
+    },
+    {
+      "id": "path",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Path",
+        "ar": "الممر"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

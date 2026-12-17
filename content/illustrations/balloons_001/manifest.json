@@ -1,0 +1,72 @@
+{
+  "illustration_id": "balloons_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "balloons_001.svg",
+  "svg_sha256": "4cd38b750732bd82347ae18672125588124a7b36bf3731a7557309209dcde28c",
+  "title": {
+    "en": "Balloons",
+    "ar": "البالونات"
+  },
+  "regions": [
+    {
+      "id": "left_balloon",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Left balloon",
+        "ar": "البالون الأيسر"
+      }
+    },
+    {
+      "id": "right_balloon",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Right balloon",
+        "ar": "البالون الأيمن"
+      }
+    },
+    {
+      "id": "middle_balloon",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Middle balloon",
+        "ar": "البالون الأوسط"
+      }
+    },
+    {
+      "id": "knots",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Knots",
+        "ar": "العقد"
+      }
+    },
+    {
+      "id": "bow",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bow",
+        "ar": "الفيونكة"
+      }
+    },
+    {
+      "id": "bow_knot",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bow knot",
+        "ar": "عقدة الفيونكة"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

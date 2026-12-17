@@ -1,0 +1,104 @@
+{
+  "illustration_id": "cat_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "cat_001.svg",
+  "svg_sha256": "67ce7670c27b5844ce314af95621c16974d3dc7a536d984642fbbc70a8a95712",
+  "title": {
+    "en": "Happy Cat",
+    "ar": "القطة السعيدة"
+  },
+  "regions": [
+    {
+      "id": "cushion",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cushion",
+        "ar": "الوسادة"
+      }
+    },
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "belly",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tummy",
+        "ar": "البطن"
+      }
+    },
+    {
+      "id": "paws",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Paws",
+        "ar": "الكفوف"
+      }
+    },
+    {
+      "id": "ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ears",
+        "ar": "الأذنان"
+      }
+    },
+    {
+      "id": "inner_ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Inside the ears",
+        "ar": "داخل الأذنين"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العينان"
+      }
+    },
+    {
+      "id": "nose",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Nose",
+        "ar": "الأنف"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

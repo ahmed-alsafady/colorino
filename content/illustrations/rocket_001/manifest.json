@@ -1,0 +1,96 @@
+{
+  "illustration_id": "rocket_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "rocket_001.svg",
+  "svg_sha256": "344d715b32dae8a70ab191c2de4ef80b8d5b61c5ef44e1554617c866538dcdfa",
+  "title": {
+    "en": "Space Rocket",
+    "ar": "صاروخ الفضاء"
+  },
+  "regions": [
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "planet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Planet",
+        "ar": "الكوكب"
+      }
+    },
+    {
+      "id": "flame",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flame",
+        "ar": "اللهب"
+      }
+    },
+    {
+      "id": "fins",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Fins",
+        "ar": "الأجنحة"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocket body",
+        "ar": "جسم الصاروخ"
+      }
+    },
+    {
+      "id": "nose",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Nose cone",
+        "ar": "مقدمة الصاروخ"
+      }
+    },
+    {
+      "id": "window_frame",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Window frame",
+        "ar": "إطار النافذة"
+      }
+    },
+    {
+      "id": "window",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Window",
+        "ar": "النافذة"
+      }
+    },
+    {
+      "id": "stripe",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stripe",
+        "ar": "الشريط"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

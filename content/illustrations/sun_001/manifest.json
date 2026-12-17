@@ -1,0 +1,80 @@
+{
+  "illustration_id": "sun_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "sun_001.svg",
+  "svg_sha256": "ef81125201071e5dba78d9468e74b8ba874d65ab6d6c01cf4bdc17e2139b2e17",
+  "title": {
+    "en": "Sun and Rainbow",
+    "ar": "الشمس وقوس قزح"
+  },
+  "regions": [
+    {
+      "id": "rainbow_outer",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Outer rainbow band",
+        "ar": "الحزام الخارجي لقوس قزح"
+      }
+    },
+    {
+      "id": "rainbow_middle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Middle rainbow band",
+        "ar": "الحزام الأوسط لقوس قزح"
+      }
+    },
+    {
+      "id": "rainbow_inner",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Inner rainbow band",
+        "ar": "الحزام الداخلي لقوس قزح"
+      }
+    },
+    {
+      "id": "rays",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun rays",
+        "ar": "أشعة الشمس"
+      }
+    },
+    {
+      "id": "sun",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun",
+        "ar": "الشمس"
+      }
+    },
+    {
+      "id": "cloud",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cloud",
+        "ar": "الغيمة"
+      }
+    },
+    {
+      "id": "hills",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hills",
+        "ar": "التلال"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}
