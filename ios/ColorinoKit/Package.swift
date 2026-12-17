@@ -12,12 +12,25 @@ let package = Package(
     ],
     products: [
         .library(name: "ColoringCore", targets: ["ColoringCore"]),
+        .library(name: "SVGProfile", targets: ["SVGProfile"]),
+        .library(name: "ColoringRender", targets: ["ColoringRender"]),
+        .library(name: "ArtworkStorage", targets: ["ArtworkStorage"]),
     ],
     targets: [
         // Pure Swift (Foundation only): artwork model, commands, undo history,
         // reconcile, geometry, view transform and hit-testing rules.
         .target(name: "ColoringCore"),
         .testTarget(name: "ColoringCoreTests", dependencies: ["ColoringCore"]),
+        // Strict reader for the Colorino SVG Profile v1 (spec/svg-profile-v1.md),
+        // built on Foundation's XMLParser. Not a general SVG engine.
+        .target(name: "SVGProfile", dependencies: ["ColoringCore"]),
+        .testTarget(name: "SVGProfileTests", dependencies: ["SVGProfile", "ColoringCore"]),
+        // CoreGraphics renderer: one draw function for screen, thumbnails and PDF.
+        .target(name: "ColoringRender", dependencies: ["ColoringCore", "SVGProfile"]),
+        .testTarget(name: "ColoringRenderTests", dependencies: ["ColoringRender", "SVGProfile", "ColoringCore"]),
+        // Saved artwork on disk: atomic writes, last-good backup, fallback on read.
+        .target(name: "ArtworkStorage", dependencies: ["ColoringCore"]),
+        .testTarget(name: "ArtworkStorageTests", dependencies: ["ArtworkStorage", "ColoringCore"]),
     ],
     swiftLanguageModes: [.v6]
 )

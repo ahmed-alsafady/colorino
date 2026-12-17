@@ -1,0 +1,21 @@
+/* Colorino UI strings. Arabic needs a native-speaker review before release. */
+
+"Undo" = "تراجع";
+"Redo" = "إعادة";
+"Clear picture" = "مسح الرسمة";
+"Start this picture again?" = "هل تريد أن تبدأ هذه الرسمة من جديد؟";
+"Start over" = "ابدأ من جديد";
+"Keep coloring" = "أكمل التلوين";
+"You can still bring it back with Undo." = "يمكنك استعادتها بزر التراجع.";
+"Print or share" = "طباعة أو مشاركة";
+"Colored picture (PDF)" = "الرسمة الملوّنة (PDF)";
+"Blank page to color (PDF)" = "صفحة فارغة للتلوين (PDF)";
+"Brush" = "فرشاة";
+"Eraser" = "ممحاة";
+"Small brush" = "فرشاة صغيرة";
+"Medium brush" = "فرشاة متوسطة";
+"Large brush" = "فرشاة كبيرة";
+"Custom color" = "لون مخصّص";
+"not colored" = "غير ملوّن";
+"Can't open this picture" = "تعذّر فتح هذه الرسمة";
+"Language" = "اللغة";

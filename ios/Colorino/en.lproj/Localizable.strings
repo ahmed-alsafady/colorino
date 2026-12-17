@@ -1,0 +1,21 @@
+/* Colorino UI strings. Arabic needs a native-speaker review before release. */
+
+"Undo" = "Undo";
+"Redo" = "Redo";
+"Clear picture" = "Clear picture";
+"Start this picture again?" = "Start this picture again?";
+"Start over" = "Start over";
+"Keep coloring" = "Keep coloring";
+"You can still bring it back with Undo." = "You can still bring it back with Undo.";
+"Print or share" = "Print or share";
+"Colored picture (PDF)" = "Colored picture (PDF)";
+"Blank page to color (PDF)" = "Blank page to color (PDF)";
+"Brush" = "Brush";
+"Eraser" = "Eraser";
+"Small brush" = "Small brush";
+"Medium brush" = "Medium brush";
+"Large brush" = "Large brush";
+"Custom color" = "Custom color";
+"not colored" = "not colored";
+"Can't open this picture" = "Can't open this picture";
+"Language" = "Language";

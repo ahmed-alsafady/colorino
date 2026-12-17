@@ -112,3 +112,26 @@ struct GeometryTests {
         #expect(tester.region(at: Point(x: 0, y: 105), tolerance: 4) == nil)
     }
 }
+
+@Suite("Region label points")
+struct LabelPointTests {
+    @Test func labelPointShowsItsRegionAwayFromEdges() throws {
+        // A square with a smaller square drawn over its middle.
+        func square(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -> Subpath {
+            Subpath(start: Point(x: x0, y: y0), segments: [
+                .line(to: Point(x: x1, y: y0)), .line(to: Point(x: x1, y: y1)), .line(to: Point(x: x0, y: y1)),
+            ])
+        }
+        let tester = HitTester(regions: [
+            HitRegion(id: "big", fillRule: .nonzero, subpaths: [square(0, 0, 100, 100)]),
+            HitRegion(id: "eye", fillRule: .nonzero, subpaths: [square(40, 40, 60, 60)]),
+        ])
+        let eye = try #require(tester.labelPoint(for: "eye"))
+        #expect(tester.exactRegion(at: eye) == "eye")
+        #expect(abs(eye.x - 50) < 4 && abs(eye.y - 50) < 4)
+        let big = try #require(tester.labelPoint(for: "big"))
+        #expect(tester.exactRegion(at: big) == "big")
+        #expect(Polygons.boundaryDistance(tester.regions[1].polygons, big) > 10)
+        #expect(tester.labelPoint(for: "missing") == nil)
+    }
+}

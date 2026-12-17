@@ -50,9 +50,24 @@ jobs:
         run: xcodebuild -version && swift --version
       - name: Test ColorinoKit (engine, against spec/fixtures)
         run: swift test --package-path ios/ColorinoKit
-      - name: Build the app for the iOS Simulator
+      - name: Build the app and run UI tests on an iOS Simulator
         run: |
+          # Use the first available iPhone simulator of the newest iOS runtime.
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          runtimes = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")])
+          for runtime in reversed(runtimes):
+              phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
+              if phones:
+                  print(phones[0]["udid"]); break
+          ')
+          echo "Simulator: $UDID"
           xcodebuild -project ios/Colorino.xcodeproj -scheme Colorino \
-            -destination 'generic/platform=iOS Simulator' -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 40
-          exit "${PIPESTATUS[0]}"
+            -destination "platform=iOS Simulator,id=$UDID" -configuration Debug \
+            test > xcodebuild-test.log 2>&1 && status=0 || status=$?
+          tail -n 40 xcodebuild-test.log
+          echo "::group::Failures and test cases"
+          grep -E "error:|failed|Test Case" xcodebuild-test.log || true
+          echo "::endgroup::"
+          exit "$status"
