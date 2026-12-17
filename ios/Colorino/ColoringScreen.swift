@@ -1,3 +1,4 @@
+import ArtworkStorage
 import ColoringCore
 import ColoringRender
 import SwiftUI
@@ -7,10 +8,13 @@ import SwiftUI
 struct ColoringScreen: View {
     @State private var model: ColoringModel?
     @State private var loadError: String?
+    @Environment(\.scenePhase) private var scenePhase
     private let illustrationID: String
+    private let store: ArtworkStore?
 
-    init(illustrationID: String = "dinosaur_001") {
+    init(illustrationID: String = "dinosaur_001", store: ArtworkStore?) {
         self.illustrationID = illustrationID
+        self.store = store
     }
 
     var body: some View {
@@ -26,11 +30,21 @@ struct ColoringScreen: View {
         .task {
             guard model == nil else { return }
             do {
-                model = try ColoringModel.load(illustrationID)
+                model = try await ColoringModel.open(illustrationID, store: store)
             } catch {
                 loadError = String(describing: error)
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .background, let model else { return }
+            // Finish the write even if the app is suspended right after.
+            let task = UIApplication.shared.beginBackgroundTask(withName: "Save artwork")
+            Task {
+                await model.flush()
+                UIApplication.shared.endBackgroundTask(task)
+            }
+        }
+        .onDisappear { model?.saveNow() }
     }
 }
 
@@ -257,5 +271,5 @@ struct PaletteBar: View {
 }
 
 #Preview {
-    ColoringScreen()
+    ColoringScreen(store: nil)
 }

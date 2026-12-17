@@ -13,6 +13,7 @@ final class ColoringUITests: XCTestCase {
     @MainActor
     func testTappingEachRegionFillsItWithTheChosenColor() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks"]
         app.launch()
         XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15), "coloring page did not appear")
 
@@ -36,6 +37,7 @@ final class ColoringUITests: XCTestCase {
     @MainActor
     func testUndoRedoAndResetWithConfirmation() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks"]
         app.launch()
         XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
 
@@ -79,5 +81,28 @@ final class ColoringUITests: XCTestCase {
         undo.tap()
         XCTAssertEqual(value("body"), c.hex)
         XCTAssertEqual(value("head"), b.hex)
+    }
+
+    /// Step 9: coloring survives the app being terminated and relaunched.
+    @MainActor
+    func testColoringIsRestoredAfterRelaunch() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks"]
+        app.launch()
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        app.buttons["palette.\(Self.swatches[1].id)"].tap()
+        element(app, "region.head").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertEqual(element(app, "region.head").value as? String, Self.swatches[1].hex)
+
+        // Autosave runs one second after the last change.
+        sleep(3)
+        app.terminate()
+
+        app.launchArguments = []
+        app.launch()
+        let head = element(app, "region.head")
+        XCTAssertTrue(head.waitForExistence(timeout: 15))
+        XCTAssertEqual(head.value as? String, Self.swatches[1].hex)
+        XCTAssertEqual(element(app, "region.body").value as? String, "not colored")
     }
 }

@@ -1,3 +1,4 @@
+import ArtworkStorage
 import ColoringCore
 import ColoringRender
 import CoreGraphics
@@ -48,7 +49,61 @@ final class ColoringModel {
     /// A second finger within this time of touch-down discards the stroke.
     static let strokeCancelWindow: TimeInterval = 0.25
 
-    private(set) var session = ColoringSession()
+    private(set) var session: ColoringSession
+
+    // MARK: Saving (spec/artwork-format-v1.md §6)
+
+    static let autosaveDelay: Duration = .seconds(1)
+    private let store: ArtworkStore?
+    /// The saved record: everything the session does not edit (ids, dates,
+    /// orphaned data, unknown fields) is kept as read.
+    @ObservationIgnored private var artwork: Artwork
+    @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    @ObservationIgnored private var lastWrite: Task<Void, Never>?
+    @ObservationIgnored private var dirty = false
+    private(set) var saveProblem: String?
+
+    /// Call after every change: saves one second after the last change, or
+    /// right away for undo and redo.
+    private func edited(immediately: Bool = false) {
+        dirty = true
+        pendingSave?.cancel()
+        if immediately {
+            saveNow()
+            return
+        }
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: Self.autosaveDelay)
+            guard !Task.isCancelled else { return }
+            self?.saveNow()
+        }
+    }
+
+    /// Writes the current state now (leaving the screen, going to the background).
+    func saveNow() {
+        pendingSave?.cancel()
+        guard dirty, let store else { return }
+        dirty = false
+        artwork.fills = session.state.fills
+        artwork.strokes = session.state.strokes
+        artwork.updatedAt = Timestamp.string(from: Date())
+        let snapshot = artwork
+        let previous = lastWrite
+        lastWrite = Task { [weak self] in
+            await previous?.value
+            do {
+                try await store.save(snapshot)
+            } catch {
+                self?.saveProblem = String(describing: error)
+            }
+        }
+    }
+
+    /// Waits for every started write to finish.
+    func flush() async {
+        saveNow()
+        await lastWrite?.value
+    }
     var selectedColor: RGBColor = Palette.colors[0].color
     var tool: Tool = .brush
     var brushSize: BrushSize = .medium
@@ -122,9 +177,17 @@ final class ColoringModel {
         pageRevision += 1
     }
 
-    init(document: ProfileDocument, manifest: IllustrationManifest) {
+    init(document: ProfileDocument, manifest: IllustrationManifest, artwork: Artwork? = nil, store: ArtworkStore? = nil) {
         self.document = document
         self.manifest = manifest
+        self.store = store
+        let now = Timestamp.string(from: Date())
+        let restored = artwork ?? Artwork(
+            illustrationID: manifest.illustrationID, illustrationVersion: manifest.version,
+            viewBox: [0, 0, document.viewBox.width, document.viewBox.height], createdAt: now, updatedAt: now
+        )
+        self.artwork = restored
+        session = ColoringSession(state: ArtworkState(fills: restored.fills, strokes: restored.strokes))
         scene = RenderScene(document: document, defaultColors: manifest.defaultColors)
         hitTester = document.makeHitTester()
         var points: [String: Point] = [:]
@@ -133,6 +196,22 @@ final class ColoringModel {
     }
 
     /// Loads a bundled illustration (Milestone 01 ships them inside the app).
+    /// Opens an illustration and restores its most recent artwork, reconciled
+    /// with the installed version (spec/artwork-format-v1.md §5).
+    static func open(_ id: String, store: ArtworkStore?, bundle: Bundle = .main) async throws -> ColoringModel {
+        let blank = try load(id, bundle: bundle)
+        guard let store, let saved = await store.latest(for: id) else {
+            return ColoringModel(document: blank.document, manifest: blank.manifest, store: store)
+        }
+        let installed = InstalledIllustration(
+            illustrationID: blank.manifest.illustrationID, version: blank.manifest.version,
+            viewBox: [0, 0, blank.document.viewBox.width, blank.document.viewBox.height],
+            regionIDs: blank.document.regionIDs, geometryCompatibleWith: blank.manifest.geometryCompatibleWith
+        )
+        let artwork = (try? ArtworkReconciler.reconcile(saved.artwork, with: installed)) ?? saved.artwork
+        return ColoringModel(document: blank.document, manifest: blank.manifest, artwork: artwork, store: store)
+    }
+
     static func load(_ id: String, bundle: Bundle = .main) throws -> ColoringModel {
         guard let root = bundle.resourceURL?.appendingPathComponent("illustrations/\(id)") else {
             throw LoadError.missingFile(id)
@@ -173,7 +252,7 @@ final class ColoringModel {
         guard let region = region(at: location, canvas: canvas) else { return }
         switch tool {
         case .brush: fill(region)
-        case .eraser: session.clearFill(region: region)
+        case .eraser: if session.clearFill(region: region) { edited() }
         }
     }
 
@@ -198,6 +277,7 @@ final class ColoringModel {
         for location in locations {
             if let full = current.append(svgPoint(location, canvas: canvas)) {
                 session.add(full)
+                edited()
                 added = 0
             }
             added += 1
@@ -210,13 +290,19 @@ final class ColoringModel {
         defer { resetTouch() }
         guard let start = touchStart else { return }
         if dragging {
-            if let capture { session.add(capture.finish()) }
+            if let capture {
+                session.add(capture.finish())
+                edited()
+            }
         } else if time - start.time < Self.tapMaxDuration {
             tap(at: start.point, canvas: canvas)
         } else {
             // A long press without moving leaves a single dot.
             beginStroke(at: start.point, canvas: canvas)
-            if let capture { session.add(capture.finish()) }
+            if let capture {
+                session.add(capture.finish())
+                edited()
+            }
         }
     }
 
@@ -249,6 +335,7 @@ final class ColoringModel {
         if let start = touchStart, let capture {
             if now - start.time >= Self.strokeCancelWindow {
                 session.add(capture.finish())
+                edited()
             } else {
                 discardLivePaint()
             }
@@ -283,22 +370,22 @@ final class ColoringModel {
 
     func undo() {
         guard capture == nil else { return }
-        session.undo()
+        if session.undo() { edited(immediately: true) }
     }
 
     func redo() {
         guard capture == nil else { return }
-        session.redo()
+        if session.redo() { edited(immediately: true) }
     }
 
     /// Clears the whole page; one undo brings everything back.
     func reset() {
         guard capture == nil else { return }
-        session.reset()
+        if session.reset() { edited() }
     }
 
     func fill(_ region: String) {
-        session.fill(region: region, with: selectedColor)
+        if session.fill(region: region, with: selectedColor) { edited() }
     }
 
     func fillColor(of region: String) -> RGBColor? {
