@@ -65,5 +65,9 @@ jobs:
           echo "Simulator: $UDID"
           xcodebuild -project ios/Colorino.xcodeproj -scheme Colorino \
             -destination "platform=iOS Simulator,id=$UDID" -configuration Debug \
-            test 2>&1 | tail -n 80
-          exit "${PIPESTATUS[0]}"
+            test > xcodebuild-test.log 2>&1 && status=0 || status=$?
+          tail -n 40 xcodebuild-test.log
+          echo "::group::Failures and test cases"
+          grep -E "error:|failed|Test Case" xcodebuild-test.log || true
+          echo "::endgroup::"
+          exit "$status"
