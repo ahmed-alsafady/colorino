@@ -1,0 +1,152 @@
+{
+  "illustration_id": "moonbase_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "moonbase_001.svg",
+  "svg_sha256": "ef48180f88aec77c2b198a5942ce5d9b1cea89bdd5e12a6bd7aa0075c69a6b83",
+  "title": {
+    "en": "Moon Rover",
+    "ar": "مركبة القمر"
+  },
+  "regions": [
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "earth",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Planet Earth",
+        "ar": "كوكب الأرض"
+      }
+    },
+    {
+      "id": "land",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Land on Earth",
+        "ar": "اليابسة على الأرض"
+      }
+    },
+    {
+      "id": "ground",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Moon ground",
+        "ar": "سطح القمر"
+      }
+    },
+    {
+      "id": "craters",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Craters",
+        "ar": "الفوهات"
+      }
+    },
+    {
+      "id": "base",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Moon base",
+        "ar": "قاعدة القمر"
+      }
+    },
+    {
+      "id": "base_windows",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Base windows",
+        "ar": "نوافذ القاعدة"
+      }
+    },
+    {
+      "id": "flag_pole",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flag pole",
+        "ar": "سارية العلم"
+      }
+    },
+    {
+      "id": "flag",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flag",
+        "ar": "العلم"
+      }
+    },
+    {
+      "id": "flag_star",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flag star",
+        "ar": "نجمة العلم"
+      }
+    },
+    {
+      "id": "dish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Antenna dish",
+        "ar": "طبق الهوائي"
+      }
+    },
+    {
+      "id": "cabin",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cabin",
+        "ar": "المقصورة"
+      }
+    },
+    {
+      "id": "cabin_window",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cabin window",
+        "ar": "نافذة المقصورة"
+      }
+    },
+    {
+      "id": "rover",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rover",
+        "ar": "المركبة"
+      }
+    },
+    {
+      "id": "wheels",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Wheels",
+        "ar": "العجلات"
+      }
+    },
+    {
+      "id": "hubcaps",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hubcaps",
+        "ar": "أغطية العجلات"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

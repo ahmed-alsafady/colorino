@@ -1,0 +1,100 @@
+{
+  "description": "Catalog consistency rules (spec/catalog-v1.md §2). Each case applies `patch` (JSON pointer to new value) to the `access.json` catalog and expects exactly this set of codes (each code once, sorted). The base catalog itself must be valid.",
+  "base": "access.json",
+  "cases": [
+    {
+      "name": "duplicate book id",
+      "patch": {
+        "/books/1/book_id": "pets"
+      },
+      "expect": [
+        "catalog.duplicate_id"
+      ]
+    },
+    {
+      "name": "duplicate section id",
+      "patch": {
+        "/sections/1/section_id": "animals"
+      },
+      "expect": [
+        "catalog.duplicate_id",
+        "catalog.unknown_section"
+      ]
+    },
+    {
+      "name": "page in two books",
+      "patch": {
+        "/books/1/pages/0": "cat"
+      },
+      "expect": [
+        "catalog.duplicate_id"
+      ]
+    },
+    {
+      "name": "unknown section",
+      "patch": {
+        "/books/0/section": "plants"
+      },
+      "expect": [
+        "catalog.empty_section",
+        "catalog.unknown_section"
+      ]
+    },
+    {
+      "name": "unknown pack",
+      "patch": {
+        "/books/2/pack": "moon_pack"
+      },
+      "expect": [
+        "catalog.empty_pack",
+        "catalog.unknown_pack"
+      ]
+    },
+    {
+      "name": "product id shared on one platform",
+      "patch": {
+        "/packs/1/product_ids/ios": "test.pack.ocean"
+      },
+      "expect": [
+        "catalog.duplicate_product"
+      ]
+    },
+    {
+      "name": "same product id on different platforms is fine",
+      "patch": {
+        "/packs/1/product_ids/android": "test.pack.ocean"
+      },
+      "expect": []
+    },
+    {
+      "name": "ages reversed",
+      "patch": {
+        "/books/0/ages": [
+          7,
+          3
+        ]
+      },
+      "expect": [
+        "catalog.bad_ages"
+      ]
+    },
+    {
+      "name": "free_pages on a free book",
+      "patch": {
+        "/books/0/free_pages": 1
+      },
+      "expect": [
+        "catalog.bad_free_pages"
+      ]
+    },
+    {
+      "name": "free_pages covers the whole book",
+      "patch": {
+        "/books/2/free_pages": 3
+      },
+      "expect": [
+        "catalog.bad_free_pages"
+      ]
+    }
+  ]
+}

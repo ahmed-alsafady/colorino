@@ -1,0 +1,104 @@
+{
+  "illustration_id": "octopus_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "octopus_001.svg",
+  "svg_sha256": "cdc1209b4006b0403224da3453471d6739900ffb57a5688cc99ca571cca42c8f",
+  "title": {
+    "en": "Octopus Hello",
+    "ar": "مرحبا أيها الأخطبوط"
+  },
+  "regions": [
+    {
+      "id": "fish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little fish",
+        "ar": "الأسماك الصغيرة"
+      }
+    },
+    {
+      "id": "sand",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sand",
+        "ar": "الرمل"
+      }
+    },
+    {
+      "id": "coral",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Coral",
+        "ar": "المرجان"
+      }
+    },
+    {
+      "id": "starfish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Starfish",
+        "ar": "نجم البحر"
+      }
+    },
+    {
+      "id": "bubbles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bubbles",
+        "ar": "الفقاعات"
+      }
+    },
+    {
+      "id": "tentacles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tentacles",
+        "ar": "المجسات"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "spots",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Spots",
+        "ar": "البقع"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العينان"
+      }
+    },
+    {
+      "id": "cheeks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cheeks",
+        "ar": "الخدّان"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

@@ -380,6 +380,11 @@ function polyPath(shape: Poly): string {
     .join(' ')} Z`;
 }
 
+/** True for a point outside the page, where an outline would be clamped flat. */
+function offPage([x, y]: Pt): boolean {
+  return x <= 0 || y <= 0 || x >= VIEW_BOX[0] || y >= VIEW_BOX[1];
+}
+
 function clampToViewBox(p: Poly): Poly {
   return p.map(([x, y]) => [Math.min(VIEW_BOX[0], Math.max(0, x)), Math.min(VIEW_BOX[1], Math.max(0, y))]);
 }
@@ -400,7 +405,7 @@ export function writePage(page: Page, notes: string): { regions: number; lineArt
       const occluders = [...later, ...others];
       const runs = visibleRuns(loop, (p) => occluders.some((o) => inside(o, p)));
       if (runs === 'all') lineart.push(ringPath(loop, W));
-      else for (const run of runs) lineart.push(runPath(run, W));
+      else for (const run of runs) if (!run.every(offPage)) lineart.push(runPath(run, W));
     }
   });
   for (const line of page.lines ?? []) lineart.push(polyPath(tube(line.points, line.width ?? W)));

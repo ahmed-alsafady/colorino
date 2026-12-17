@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTENT_DIR } from '../src/paths.js';
 import { findIllustrationDirs, validateIllustrationDir } from '../src/validate-illustration.js';
+import { checkCatalog } from '../src/catalog.js';
 import { validator } from '../src/schemas.js';
 
 const copy = (id: string) => {
@@ -25,7 +26,7 @@ describe('content/illustrations', () => {
   it('contains the dinosaur, the stress page and the starter pages', () => {
     const ids = dirs.map((d) => path.basename(d));
     expect(ids).toEqual(expect.arrayContaining(['dinosaur_001', 'stress_001', 'cat_001', 'rocket_001']));
-    expect(ids.length).toBeGreaterThanOrEqual(15);
+    expect(ids.length).toBeGreaterThanOrEqual(27);
   });
 
   it.each(dirs.map((d) => [path.basename(d), d]))('%s passes validation', (_name, dir) => {
@@ -120,6 +121,20 @@ describe('content/catalog.json', () => {
     const pages: string[] = catalog.books.flatMap((b: { pages: string[] }) => b.pages);
     expect(new Set(pages).size).toBe(pages.length);
     for (const page of pages) expect(installed.has(page), page).toBe(true);
+  });
+
+  it('follows the catalog rules (spec/catalog-v1.md §2)', () => {
+    expect(checkCatalog(catalog)).toEqual([]);
+  });
+
+  it('marks every pack as sample art while the repository is public (ADR 013)', () => {
+    for (const pack of catalog.packs) expect(pack.sample, pack.pack_id).toBe(true);
+    for (const book of catalog.books.filter((b: { pack?: string }) => b.pack)) {
+      for (const page of book.pages) {
+        const manifest = JSON.parse(readFileSync(path.join(CONTENT_DIR, page, 'manifest.json'), 'utf8'));
+        expect(manifest.license.notes, page).toMatch(/SAMPLE art/);
+      }
+    }
   });
 
   it('never lists the engine stress page', () => {
