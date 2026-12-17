@@ -25,40 +25,41 @@ public enum ColoringRenderer {
         for line in scene.lineArt { drawLineArt(line, in: context) }
     }
 
-    /// Draws only what a stroke in progress changes, over a cached image of
-    /// the page without it. Inside the stroke's footprint everything is
-    /// repainted from scratch in paint order (only the regions, strokes and
-    /// line art near it), so the result equals a full render with the stroke
-    /// added, without drawing anything twice.
-    public static func drawLive(_ stroke: Stroke, scene: RenderScene, state: ArtworkState, in context: CGContext) {
+    /// Draws a stroke in progress onto an image of the page that does not
+    /// show it yet, repainting only inside `area` (SVG units; default: the
+    /// whole stroke). Inside that rectangle everything near it is repainted
+    /// from scratch in paint order, so the result equals a full render with
+    /// the stroke added. Called once per touch move with the area around
+    /// the newest points, it keeps each frame's work small.
+    public static func drawLive(_ stroke: Stroke, scene: RenderScene, state: ArtworkState, area: CGRect? = nil, in context: CGContext) {
         guard scene.region(stroke.regionID) != nil else { return }
-        let bounds = strokeBounds(stroke)
-        guard !bounds.isNull else { return }
+        let rect = area ?? strokeBounds(stroke)
+        guard !rect.isNull, !rect.isEmpty else { return }
         context.saveGState()
         defer { context.restoreGState() }
-
-        // Footprint: the stroke's outline grown by a unit, so its own
-        // anti-aliased edge lies inside the repainted area.
-        let footprint = centerline(stroke).copy(
-            strokingWithWidth: stroke.width + 2, lineCap: .round, lineJoin: .round, miterLimit: 10
-        )
-        if stroke.points.count == 2 {
-            context.addEllipse(in: bounds)
-        } else {
-            context.addPath(footprint)
-        }
-        context.clip()
+        context.clip(to: rect)
 
         context.setFillColor(RGBColor.white.cgColor)
-        context.fill(bounds)
-        for region in scene.regions where region.path.boundingBoxOfPath.intersects(bounds) {
-            var strokes = state.strokes.filter { $0.regionID == region.id && strokeBounds($0).intersects(bounds) }
+        context.fill(rect)
+        for region in scene.regions where region.path.boundingBoxOfPath.intersects(rect) {
+            var strokes = state.strokes.filter { $0.regionID == region.id && strokeBounds($0).intersects(rect) }
             if region.id == stroke.regionID { strokes.append(stroke) }
             drawRegion(region, fill: state.fills[region.id] ?? region.defaultColor, strokes: strokes, in: context)
         }
-        for line in scene.lineArt where line.path.boundingBoxOfPath.intersects(bounds) {
+        for line in scene.lineArt where line.path.boundingBoxOfPath.intersects(rect) {
             drawLineArt(line, in: context)
         }
+    }
+
+    /// The area a stroke's newest points can change: the bounds of its last
+    /// `count` points (the curve through them moves as points arrive),
+    /// grown by half the width plus a unit.
+    public static func recentArea(of stroke: Stroke, lastPoints count: Int) -> CGRect {
+        let n = stroke.points.count / 2
+        let from = max(0, n - count)
+        let tail = Stroke(id: stroke.id, tool: stroke.tool, regionID: stroke.regionID, color: stroke.color,
+                          width: stroke.width, points: Array(stroke.points[(2 * from)...]))
+        return strokeBounds(tail)
     }
 
     static func strokeBounds(_ stroke: Stroke) -> CGRect {

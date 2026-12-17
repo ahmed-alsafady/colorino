@@ -62,30 +62,64 @@ final class ColoringModel {
     @ObservationIgnored private var lastPinch: (centroid: CGPoint, spread: CGFloat)?
     private(set) var isPinching = false
 
-    /// The page without the stroke in progress, rendered once per change and
-    /// drawn as an image while the finger moves, so a live frame only draws
-    /// what the stroke changes (ColoringRenderer.drawLive).
-    struct BaseImage {
+    /// The page as a bitmap. It is rendered in full when the artwork, view
+    /// or canvas changes; while a finger moves, only the area around the
+    /// newest points is repainted into it (ColoringRenderer.drawLive), so a
+    /// touch costs little however busy the page is.
+    struct PageKey: Equatable {
+        var state: ArtworkState
+        var view: ViewState
+        var size: CGSize
+        var scale: CGFloat
+    }
+
+    struct PageImage {
         let image: CGImage
         let view: ViewState
         let size: CGSize
         let scale: CGFloat
-        let state: ArtworkState
     }
 
-    @ObservationIgnored private var baseCache: BaseImage?
+    @ObservationIgnored private var page: (context: CGContext, key: PageKey)?
+    @ObservationIgnored private var pageImageCache: CGImage?
+    /// Bumped whenever the page bitmap changes, so views redraw.
+    private(set) var pageRevision = 0
 
-    func baseImage(size: CGSize, scale: CGFloat) -> BaseImage? {
-        if let cached = baseCache, cached.size == size, cached.scale == scale, cached.state == session.state {
-            // While pinching, reuse the last image scaled; re-render when the fingers lift.
-            if cached.view == view || isPinching { return cached }
+    func pageImage(size: CGSize, scale: CGFloat) -> PageImage? {
+        _ = pageRevision
+        let key = PageKey(state: session.state, view: view, size: size, scale: scale)
+        if let page, let image = pageImageCache {
+            var unmoved = page.key
+            unmoved.view = view
+            // While pinching, reuse the last image moved into place; re-render when the fingers lift.
+            if page.key == key || (isPinching && unmoved == key) {
+                return PageImage(image: image, view: page.key.view, size: size, scale: scale)
+            }
         }
         guard size.width > 0, size.height > 0,
-              let image = BitmapRenderer.image(scene, state: session.state, canvas: Size(width: size.width, height: size.height),
-                                               view: view, scale: scale)
+              let context = BitmapRenderer.makeContext(canvas: Size(width: size.width, height: size.height),
+                                                       view: view, viewBox: document.viewBox, scale: scale)
         else { return nil }
-        baseCache = BaseImage(image: image, view: view, size: size, scale: scale, state: session.state)
-        return baseCache
+        ColoringRenderer.draw(scene, state: session.state, in: context)
+        page = (context, key)
+        pageImageCache = context.makeImage()
+        return pageImageCache.map { PageImage(image: $0, view: view, size: size, scale: scale) }
+    }
+
+    /// Paints the newest part of the stroke in progress into the page.
+    private func drawLiveIncrement(newPoints: Int) {
+        guard let capture, let page, page.key.state == session.state, page.key.view == view else { return }
+        let live = capture.live
+        ColoringRenderer.drawLive(live, scene: scene, state: session.state,
+                                  area: ColoringRenderer.recentArea(of: live, lastPoints: newPoints + 3), in: page.context)
+        pageImageCache = page.context.makeImage()
+        pageRevision += 1
+    }
+
+    /// The page shows a stroke that was not kept: render it again.
+    private func discardLivePaint() {
+        page = nil
+        pageRevision += 1
     }
 
     init(document: ProfileDocument, manifest: IllustrationManifest) {
@@ -160,10 +194,16 @@ final class ColoringModel {
             beginStroke(at: start.point, canvas: canvas)
         }
         guard var current = capture else { return }
+        var added = 0
         for location in locations {
-            if let full = current.append(svgPoint(location, canvas: canvas)) { session.add(full) }
+            if let full = current.append(svgPoint(location, canvas: canvas)) {
+                session.add(full)
+                added = 0
+            }
+            added += 1
         }
         capture = current
+        drawLiveIncrement(newPoints: added)
     }
 
     func touchEnded(at location: CGPoint, time: TimeInterval, canvas: CGSize) {
@@ -181,6 +221,7 @@ final class ColoringModel {
     }
 
     func touchCancelled() {
+        if capture != nil { discardLivePaint() }
         resetTouch()
     }
 
@@ -205,8 +246,12 @@ final class ColoringModel {
     /// A second finger: keep a stroke that was well under way, drop one that
     /// has only just begun (spec/svg-profile-v1.md §9), then pinch and pan.
     func twoFingerBegan(centroid: CGPoint, spread: CGFloat, now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
-        if let start = touchStart, let capture, now - start.time >= Self.strokeCancelWindow {
-            session.add(capture.finish())
+        if let start = touchStart, let capture {
+            if now - start.time >= Self.strokeCancelWindow {
+                session.add(capture.finish())
+            } else {
+                discardLivePaint()
+            }
         }
         resetTouch()
         lastPinch = (centroid, spread)

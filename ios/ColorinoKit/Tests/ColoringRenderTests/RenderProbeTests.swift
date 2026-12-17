@@ -247,22 +247,37 @@ struct LiveFrameTests {
         return Stroke(id: "live", tool: .brush, regionID: "body", color: lavender, width: 40, points: points)
     }()
 
-    static func liveFrame(base: CGImage, art: Loaded, state: ArtworkState, canvas: Size, scale: Double) -> CGImage? {
-        guard let context = BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: scale) else { return nil }
+    /// Replays the live stroke point by point onto the page the way the app
+    /// does, returning the final image and the time of each increment.
+    static func replay(art: Loaded, state: ArtworkState, canvas: Size, scale: Double) throws -> (CGImage, [Double]) {
+        let base = try #require(BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: scale))
+        let context = try #require(BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: scale))
         context.saveGState()
         context.concatenate(context.ctm.inverted())
         context.draw(base, in: CGRect(x: 0, y: 0, width: base.width, height: base.height))
         context.restoreGState()
-        ColoringRenderer.drawLive(live, scene: art.scene, state: state, in: context)
-        return context.makeImage()
+
+        let clock = ContinuousClock()
+        var times: [Double] = []
+        let n = live.points.count / 2
+        for k in 1 ... n {
+            var partial = live
+            partial.points = Array(live.points[0 ..< 2 * k])
+            let d = clock.measure {
+                ColoringRenderer.drawLive(partial, scene: art.scene, state: state,
+                                          area: ColoringRenderer.recentArea(of: partial, lastPoints: 4), in: context)
+            }
+            times.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        }
+        return (try #require(context.makeImage()), times)
     }
 
     @Test func liveFrameMatchesFullRender() throws {
         let art = try Loaded("dinosaur_001")
         let state = Self.busyState(art)
         let canvas = Size(width: 390, height: 844)
-        let base = try #require(BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 2))
-        let fast = try #require(PixelReader(Self.liveFrame(base: base, art: art, state: state, canvas: canvas, scale: 2)!))
+        let (image, _) = try Self.replay(art: art, state: state, canvas: canvas, scale: 2)
+        let fast = try #require(PixelReader(image))
         var full = state
         full.strokes.append(Self.live)
         let reference = try #require(PixelReader(BitmapRenderer.image(art.scene, state: full, canvas: canvas, scale: 2)!))
@@ -273,7 +288,6 @@ struct LiveFrameTests {
                 different += 1
             }
         }
-        // Only anti-aliased edge pixels repainted on top may differ.
         let share = Double(different) / Double(fast.width * fast.height)
         #expect(share < 0.002, "\(different) pixels differ")
     }
@@ -283,28 +297,16 @@ struct LiveFrameTests {
         let state = Self.busyState(art)
         let canvas = Size(width: 390, height: 844)
         let clock = ContinuousClock()
-        func ms(_ d: Duration) -> Double { Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15 }
-
-        var base: CGImage?
-        let fullTime = ms(clock.measure { base = BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 3) })
-        let image = try #require(base)
-        let context = try #require(BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: 3))
-        context.saveGState()
-        context.concatenate(context.ctm.inverted())
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        context.restoreGState()
-
-        // On screen the cached image is composited by the system; the app's
-        // own work per touch move is drawLive.
-        var times: [Double] = []
-        for _ in 0 ..< 15 {
-            times.append(ms(clock.measure { ColoringRenderer.drawLive(Self.live, scene: art.scene, state: state, in: context) }))
-        }
-        let median = times.sorted()[times.count / 2]
-        print("390x844 @3x, 40 strokes x 300 points: full render \(fullTime) ms, live stroke draw median \(median) ms")
+        let full = clock.measure { _ = BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 3) }
+        let (_, times) = try Self.replay(art: art, state: state, canvas: canvas, scale: 3)
+        let sorted = times.sorted()
+        let median = sorted[sorted.count / 2], p95 = sorted[sorted.count * 95 / 100]
+        print("390x844 @3x, 40 strokes x 300 points: full render \(full), live increment median \(median) ms, p95 \(p95) ms")
         // CI runners are slower and busier than devices: this guards against
-        // regressions at a 30 fps bound. The 60 fps check is done on device.
-        #expect(median < 33, "live frame median \(median) ms")
+        // regressions at a 60 fps median and 30 fps p95. The real 60 fps
+        // check is done on device.
+        #expect(median < 16, "median \(median) ms")
+        #expect(p95 < 33, "p95 \(p95) ms")
     }
 }
 #endif

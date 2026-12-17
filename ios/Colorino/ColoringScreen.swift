@@ -63,8 +63,7 @@ struct ColoringCanvas: View {
             let state = model.session.state
             let view = model.view
             let scene = model.scene
-            let live = model.capture?.live
-            let base = model.baseImage(size: size, scale: displayScale)
+            let base = model.pageImage(size: size, scale: displayScale)
             ZStack(alignment: .topLeading) {
                 Canvas { context, canvasSize in
                     let canvas = Size(width: canvasSize.width, height: canvasSize.height)
@@ -72,7 +71,7 @@ struct ColoringCanvas: View {
                     guard let base else {
                         context.withCGContext { cg in
                             cg.concatenate(current)
-                            ColoringRenderer.draw(scene, state: state, liveStroke: live, in: cg)
+                            ColoringRenderer.draw(scene, state: state, in: cg)
                         }
                         return
                     }
@@ -83,12 +82,6 @@ struct ColoringCanvas: View {
                         page.concatenate(rendered.inverted().concatenating(current))
                     }
                     page.draw(Image(decorative: base.image, scale: base.scale), in: CGRect(origin: .zero, size: base.size))
-                    if let live {
-                        context.withCGContext { cg in
-                            cg.concatenate(current)
-                            ColoringRenderer.drawLive(live, scene: scene, state: state, in: cg)
-                        }
-                    }
                 }
                 .accessibilityHidden(true)
 
