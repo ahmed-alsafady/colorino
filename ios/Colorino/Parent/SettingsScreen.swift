@@ -53,7 +53,7 @@ struct SettingsScreen: View {
                 } header: {
                     sectionHeader("Sound and feel", systemImage: "music.note")
                 } footer: {
-                    Text(lang.text("Short, gentle sounds only after your child taps. The silent switch also mutes them."))
+                    Text(lang.text("Short, gentle sounds after your child taps, and a few soft ones in the opening animation. The silent switch also mutes them."))
                         .brandFont(.caption)
                 }
 

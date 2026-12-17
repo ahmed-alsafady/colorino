@@ -1,9 +1,11 @@
 """Synthesizes Colorino's original sound effects from plain sine waves.
 
 Run from the repository root:  python3 tools/sounds/synthesize.py ios/Colorino/Resources/Sounds
-Rules: docs/BRAND.md section 9 (short, soft, loudness-matched, never at launch).
+Rules: docs/BRAND.md section 9 (short, soft, loudness-matched). The splash
+sounds (scribble, boing, twinkle) follow the splash timeline in ADR 012.
 """
 import math
+import random
 import struct
 import sys
 import wave
@@ -62,6 +64,41 @@ def main(out: Path) -> None:
         ph += 2 * math.pi * f / SR
         s.append(math.sin(ph) * math.sin(math.pi * t / 0.09))
     write(out / "swoosh.wav", s, 0.2)
+
+    # Splash: Rino's crayon scribble, 520 ms of soft, band-passed noise in
+    # little strokes (about 11 a second), quiet under everything else.
+    rng = random.Random(7)
+    n, s, hi, lo = int(0.52 * SR), [], 0.0, 0.0
+    for i in range(n):
+        t = i / SR
+        hi += 0.3 * (rng.uniform(-1, 1) - hi)  # below about 2.5 kHz
+        lo += 0.05 * (hi - lo)  # above about 350 Hz once subtracted
+        lp = hi - lo
+        strokes = 0.55 + 0.45 * math.sin(2 * math.pi * 11 * t) ** 2
+        fade = min(1, t / 0.04) * min(1, (0.52 - t) / 0.12)
+        s.append(lp * strokes * fade)
+    write(out / "scribble.wav", s, 0.11)
+
+    # Splash: a soft rubber-ball "boing" when the logo lands: pitch springs
+    # 240 -> 420 Hz with a little wobble, 260 ms.
+    n, ph, s = int(0.26 * SR), 0.0, []
+    for i in range(n):
+        t = i / SR
+        f = 420 - 180 * math.exp(-t * 30) + 18 * math.sin(2 * math.pi * 14 * t) * math.exp(-t * 8)
+        ph += 2 * math.pi * f / SR
+        s.append((math.sin(ph) + 0.25 * math.sin(2 * ph)) * math.exp(-t * 13) * attack(i, 0.006))
+    write(out / "boing.wav", s, 0.28)
+
+    # Splash: the sparkle's twinkle, G6 then C7 with a soft shimmer, 340 ms.
+    n, s = int(0.34 * SR), []
+    for i in range(n):
+        t = i / SR
+        a = math.sin(2 * math.pi * 1568 * t) * math.exp(-t * 11)
+        u = t - 0.06
+        b = math.sin(2 * math.pi * 2093 * u) * math.exp(-u * 11) if u > 0 else 0
+        shimmer = 1 + 0.15 * math.sin(2 * math.pi * 23 * t)
+        s.append((a + b) * shimmer * attack(i, 0.002))
+    write(out / "twinkle.wav", s, 0.16)
 
 
 if __name__ == "__main__":

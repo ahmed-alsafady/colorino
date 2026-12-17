@@ -248,7 +248,17 @@
     "maxFullBeforeExit": 2500,
     "maxShortBeforeExit": 600,
     "tapToSkip": true,
-    "soundAtLaunch": false,
+    "sound": {
+      "$description": "Soft cues timed to the splash (ADR 012), only while sound effects are on; the silent switch mutes them. Files from tools/sounds/synthesize.py. volume is relative to the effect's normal level. A tap stops them; Reduce Motion plays none.",
+      "full": [
+        { "at": 1180, "effect": "scribble", "volume": 1 },
+        { "at": 2110, "effect": "boing", "volume": 1 },
+        { "at": 2240, "effect": "twinkle", "volume": 1 },
+        { "at": 2290, "effect": "boing", "volume": 0.5 }
+      ],
+      "short": [{ "at": 420, "effect": "twinkle", "volume": 0.6 }],
+      "still": []
+    },
     "reduceMotion": "Show the finished logo, Rino and the wordmark at once, hold 600 ms, then crossfade to Home."
   },
   "preferences": {
