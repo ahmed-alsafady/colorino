@@ -13,7 +13,18 @@
 		C0DE00000000000000000018 /* illustrations in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000017 /* illustrations */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		C0DE00000000000000000022 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0DE00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0DE00000000000000000006;
+			remoteInfo = Colorino;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		C0DE00000000000000000019 /* ColorinoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ColorinoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000005 /* Colorino.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Colorino.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000017 /* illustrations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = illustrations; path = ../content/illustrations; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -22,6 +33,11 @@
 		C0DE00000000000000000003 /* Colorino */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Colorino;
+			sourceTree = "<group>";
+		};
+		C0DE0000000000000000001A /* ColorinoUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ColorinoUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -37,6 +53,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0DE00000000000000000020 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -45,6 +68,7 @@
 			children = (
 				C0DE00000000000000000003 /* Colorino */,
 				C0DE00000000000000000017 /* illustrations */,
+				C0DE0000000000000000001A /* ColorinoUITests */,
 				C0DE00000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -53,6 +77,7 @@
 			isa = PBXGroup;
 			children = (
 				C0DE00000000000000000005 /* Colorino.app */,
+				C0DE00000000000000000019 /* ColorinoUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -85,6 +110,29 @@
 			productReference = C0DE00000000000000000005 /* Colorino.app */;
 			productType = "com.apple.product-type.application";
 		};
+		C0DE0000000000000000001B /* ColorinoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE0000000000000000001C /* Build configuration list for PBXNativeTarget "ColorinoUITests" */;
+			buildPhases = (
+				C0DE0000000000000000001F /* Sources */,
+				C0DE00000000000000000020 /* Frameworks */,
+				C0DE00000000000000000021 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0DE00000000000000000023 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0DE0000000000000000001A /* ColorinoUITests */,
+			);
+			name = ColorinoUITests;
+			packageProductDependencies = (
+			);
+			productName = ColorinoUITests;
+			productReference = C0DE00000000000000000019 /* ColorinoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -97,6 +145,10 @@
 				TargetAttributes = {
 					C0DE00000000000000000006 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					C0DE0000000000000000001B = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = C0DE00000000000000000006;
 					};
 				};
 			};
@@ -119,6 +171,7 @@
 			projectRoot = "";
 			targets = (
 				C0DE00000000000000000006 /* Colorino */,
+				C0DE0000000000000000001B /* ColorinoUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -132,6 +185,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0DE00000000000000000021 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -142,7 +202,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0DE0000000000000000001F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C0DE00000000000000000023 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0DE00000000000000000006 /* Colorino */;
+			targetProxy = C0DE00000000000000000022 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		C0DE00000000000000000011 /* Debug */ = {
@@ -243,6 +318,38 @@
 			};
 			name = Release;
 		};
+		C0DE0000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.colorino.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Colorino;
+			};
+			name = Debug;
+		};
+		C0DE0000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.colorino.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Colorino;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -260,6 +367,15 @@
 			buildConfigurations = (
 				C0DE0000000000000000000F /* Debug */,
 				C0DE00000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0DE0000000000000000001C /* Build configuration list for PBXNativeTarget "ColorinoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE0000000000000000001D /* Debug */,
+				C0DE0000000000000000001E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
