@@ -6,7 +6,7 @@ import SwiftUI
 struct ColorinoApp: App {
     var body: some Scene {
         WindowGroup {
-            DemoView()
+            ColoringScreen()
         }
     }
 }

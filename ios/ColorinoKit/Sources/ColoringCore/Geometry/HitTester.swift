@@ -45,4 +45,35 @@ public struct HitTester: Sendable {
         }
         return best
     }
+
+    /// A visible point well inside the region, away from its edges and from
+    /// any region drawn over it: where VoiceOver and UI tests touch it.
+    /// Searches a `grid`×`grid` lattice over the region's bounds; nil when no
+    /// lattice point shows the region.
+    public func labelPoint(for id: String, grid: Int = 32) -> Point? {
+        guard let index = regions.firstIndex(where: { $0.id == id }) else { return nil }
+        let region = regions[index]
+        let above = regions[(index + 1)...]
+        let b = region.bounds
+        var best: Point?
+        var bestScore = -Double.infinity
+        for i in 0 ... grid {
+            for j in 0 ... grid {
+                let p = Point(
+                    x: b.minX + (b.maxX - b.minX) * (Double(i) + 0.5) / Double(grid + 1),
+                    y: b.minY + (b.maxY - b.minY) * (Double(j) + 0.5) / Double(grid + 1)
+                )
+                guard exactRegion(at: p) == id else { continue }
+                var score = Polygons.boundaryDistance(region.polygons, p)
+                for other in above where other.bounds.insetBy(-score).contains(p) {
+                    score = min(score, Polygons.boundaryDistance(other.polygons, p))
+                }
+                if score > bestScore {
+                    bestScore = score
+                    best = p
+                }
+            }
+        }
+        return best
+    }
 }

@@ -83,6 +83,15 @@ struct ContentIllustrationTests {
         #expect(doc.regions.first { $0.id == "donut_evenodd" }?.fillRule == .evenodd)
     }
 
+    @Test(arguments: ["dinosaur_001", "stress_001"])
+    func everyRegionHasAVisibleLabelPoint(_ id: String) throws {
+        let tester = try Repo.illustration(id).makeHitTester()
+        for region in tester.regions {
+            let p = try #require(tester.labelPoint(for: region.id), "\(id)/\(region.id)")
+            #expect(tester.exactRegion(at: p) == region.id, "\(id)/\(region.id)")
+        }
+    }
+
     @Test func manifestRegionsMatchSVG() throws {
         for id in ["dinosaur_001", "stress_001"] {
             let doc = try Repo.illustration(id)
