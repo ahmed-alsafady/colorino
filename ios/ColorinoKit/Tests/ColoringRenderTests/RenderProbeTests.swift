@@ -207,18 +207,17 @@ struct ManifestTests {
 #endif
 
 #if canImport(CoreGraphics)
-/// Frame-time budget check for live drawing (M01 step 7). CI machines are
-/// slower and busier than devices, so this guards against large regressions
-/// with a 30 fps bound and logs the time; the 60 fps check is done on device.
-@Suite("Render frame time")
-struct RenderFrameTimeTests {
-    @Test func busyPageRendersWithinBudget() throws {
-        let art = try Loaded("dinosaur_001")
+/// Live-frame rendering (M01 step 7): while a finger is down the app draws
+/// a cached image of the page plus only what the stroke changes. These tests
+/// check that the shortcut looks the same as a full render and stays fast.
+@Suite("Live stroke frames")
+struct LiveFrameTests {
+    static func busyState(_ art: Loaded) -> ArtworkState {
         var state = ArtworkState(fills: ["body": mint, "head": lavender, "belly": peach, "tail": sun])
         var seed: UInt64 = 42
         func next() -> Double {
             seed = seed &* 6364136223846793005 &+ 1442695040888963407
-            return Double(seed >> 11) / Double(1 << 53)
+            return Double(seed >> 11) / Double(UInt64(1) << 53)
         }
         let regions = art.document.regionIDs
         for i in 0 ..< 40 {
@@ -232,18 +231,65 @@ struct RenderFrameTimeTests {
             state.strokes.append(Stroke(tool: i % 5 == 0 ? .eraser : .brush, regionID: regions[i % regions.count],
                                         color: i % 5 == 0 ? nil : berry, width: 20, points: points))
         }
+        return state
+    }
+
+    /// A long live stroke in the body that runs under the belly, spots and head.
+    static let live = Stroke(id: "live", tool: .brush, regionID: "body", color: lavender, width: 40,
+                             points: stride(from: 0.0, through: 1.0, by: 0.002).flatMap { t in
+                                 [380 + 480 * t, 980 - 330 * t + 60 * sin(t * 18)]
+                             })
+
+    static func liveFrame(base: CGImage, art: Loaded, state: ArtworkState, canvas: Size, scale: Double) -> CGImage? {
+        guard let context = BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: scale) else { return nil }
+        context.saveGState()
+        context.concatenate(context.ctm.inverted())
+        context.draw(base, in: CGRect(x: 0, y: 0, width: base.width, height: base.height))
+        context.restoreGState()
+        ColoringRenderer.drawLive(live, scene: art.scene, state: state, in: context)
+        return context.makeImage()
+    }
+
+    @Test func liveFrameMatchesFullRender() throws {
+        let art = try Loaded("dinosaur_001")
+        let state = Self.busyState(art)
         let canvas = Size(width: 390, height: 844)
-        var times: [Double] = []
-        let clock = ContinuousClock()
-        for _ in 0 ..< 12 {
-            let elapsed = clock.measure {
-                _ = BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 3)
+        let base = try #require(BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 2))
+        let fast = try #require(PixelReader(Self.liveFrame(base: base, art: art, state: state, canvas: canvas, scale: 2)!))
+        var full = state
+        full.strokes.append(Self.live)
+        let reference = try #require(PixelReader(BitmapRenderer.image(art.scene, state: full, canvas: canvas, scale: 2)!))
+
+        var different = 0
+        for y in 0 ..< fast.height {
+            for x in 0 ..< fast.width where !close(fast.color(x: x, y: y)!, reference.color(x: x, y: y)!, tolerance: 24) {
+                different += 1
             }
-            times.append(Double(elapsed.components.attoseconds) / 1e15 + Double(elapsed.components.seconds) * 1000)
+        }
+        // Only anti-aliased edge pixels repainted on top may differ.
+        let share = Double(different) / Double(fast.width * fast.height)
+        #expect(share < 0.002, "\(different) pixels differ")
+    }
+
+    @Test func liveFrameIsFastEnough() throws {
+        let art = try Loaded("dinosaur_001")
+        let state = Self.busyState(art)
+        let canvas = Size(width: 390, height: 844)
+        let clock = ContinuousClock()
+        func ms(_ d: Duration) -> Double { Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15 }
+
+        var base: CGImage?
+        let fullTime = ms(clock.measure { base = BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 3) })
+        let image = try #require(base)
+        var times: [Double] = []
+        for _ in 0 ..< 15 {
+            times.append(ms(clock.measure { _ = Self.liveFrame(base: image, art: art, state: state, canvas: canvas, scale: 3) }))
         }
         let median = times.sorted()[times.count / 2]
-        print("render frame time (390x844 @3x, 40 strokes x 300 points): median \(median) ms")
-        #expect(median < 33, "median \(median) ms")
+        print("390x844 @3x, 40 strokes x 300 points: full render \(fullTime) ms, live frame median \(median) ms")
+        // CI runners are slower and busier than devices: this guards against
+        // regressions at a 30 fps bound. The 60 fps check is done on device.
+        #expect(median < 33, "live frame median \(median) ms")
     }
 }
 #endif

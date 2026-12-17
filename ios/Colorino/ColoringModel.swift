@@ -1,5 +1,6 @@
 import ColoringCore
 import ColoringRender
+import CoreGraphics
 import Foundation
 import Observation
 import SVGProfile
@@ -59,6 +60,33 @@ final class ColoringModel {
     @ObservationIgnored private var touchRegion: String?
     @ObservationIgnored private var dragging = false
     @ObservationIgnored private var lastPinch: (centroid: CGPoint, spread: CGFloat)?
+    private(set) var isPinching = false
+
+    /// The page without the stroke in progress, rendered once per change and
+    /// drawn as an image while the finger moves, so a live frame only draws
+    /// what the stroke changes (ColoringRenderer.drawLive).
+    struct BaseImage {
+        let image: CGImage
+        let view: ViewState
+        let size: CGSize
+        let scale: CGFloat
+        let state: ArtworkState
+    }
+
+    @ObservationIgnored private var baseCache: BaseImage?
+
+    func baseImage(size: CGSize, scale: CGFloat) -> BaseImage? {
+        if let cached = baseCache, cached.size == size, cached.scale == scale, cached.state == session.state {
+            // While pinching, reuse the last image scaled; re-render when the fingers lift.
+            if cached.view == view || isPinching { return cached }
+        }
+        guard size.width > 0, size.height > 0,
+              let image = BitmapRenderer.image(scene, state: session.state, canvas: Size(width: size.width, height: size.height),
+                                               view: view, scale: scale)
+        else { return nil }
+        baseCache = BaseImage(image: image, view: view, size: size, scale: scale, state: session.state)
+        return baseCache
+    }
 
     init(document: ProfileDocument, manifest: IllustrationManifest) {
         self.document = document
@@ -182,6 +210,12 @@ final class ColoringModel {
         }
         resetTouch()
         lastPinch = (centroid, spread)
+        isPinching = true
+    }
+
+    func twoFingerEnded() {
+        lastPinch = nil
+        isPinching = false
     }
 
     func twoFingerChanged(centroid: CGPoint, spread: CGFloat, canvas: CGSize) {

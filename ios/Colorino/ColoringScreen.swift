@@ -55,6 +55,7 @@ struct ColoringPage: View {
 struct ColoringCanvas: View {
     let model: ColoringModel
     let language: String
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         GeometryReader { geo in
@@ -63,14 +64,30 @@ struct ColoringCanvas: View {
             let view = model.view
             let scene = model.scene
             let live = model.capture?.live
+            let base = model.baseImage(size: size, scale: displayScale)
             ZStack(alignment: .topLeading) {
                 Canvas { context, canvasSize in
-                    context.withCGContext { cg in
-                        cg.concatenate(ColoringRenderer.transform(
-                            canvas: Size(width: canvasSize.width, height: canvasSize.height),
-                            viewBox: scene.viewBox, view: view
-                        ))
-                        ColoringRenderer.draw(scene, state: state, liveStroke: live, in: cg)
+                    let canvas = Size(width: canvasSize.width, height: canvasSize.height)
+                    let current = ColoringRenderer.transform(canvas: canvas, viewBox: scene.viewBox, view: view)
+                    guard let base else {
+                        context.withCGContext { cg in
+                            cg.concatenate(current)
+                            ColoringRenderer.draw(scene, state: state, liveStroke: live, in: cg)
+                        }
+                        return
+                    }
+                    var page = context
+                    if base.view != view {
+                        // Mid-pinch: move the last image to where the page is now.
+                        let rendered = ColoringRenderer.transform(canvas: canvas, viewBox: scene.viewBox, view: base.view)
+                        page.concatenate(rendered.inverted().concatenating(current))
+                    }
+                    page.draw(Image(decorative: base.image, scale: base.scale), in: CGRect(origin: .zero, size: base.size))
+                    if let live {
+                        context.withCGContext { cg in
+                            cg.concatenate(current)
+                            ColoringRenderer.drawLive(live, scene: scene, state: state, in: cg)
+                        }
                     }
                 }
                 .accessibilityHidden(true)
@@ -81,7 +98,8 @@ struct ColoringCanvas: View {
                     ended: { model.touchEnded(at: $0, time: $1, canvas: size) },
                     cancelled: { model.touchCancelled() },
                     twoFingerBegan: { model.twoFingerBegan(centroid: $0, spread: $1) },
-                    twoFingerChanged: { model.twoFingerChanged(centroid: $0, spread: $1, canvas: size) }
+                    twoFingerChanged: { model.twoFingerChanged(centroid: $0, spread: $1, canvas: size) },
+                    twoFingerEnded: { model.twoFingerEnded() }
                 ))
                 .accessibilityHidden(true)
 

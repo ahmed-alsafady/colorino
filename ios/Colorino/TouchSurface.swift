@@ -12,6 +12,7 @@ struct TouchSurface: UIViewRepresentable {
         var cancelled: @MainActor () -> Void
         var twoFingerBegan: @MainActor (_ centroid: CGPoint, _ spread: CGFloat) -> Void
         var twoFingerChanged: @MainActor (_ centroid: CGPoint, _ spread: CGFloat) -> Void
+        var twoFingerEnded: @MainActor () -> Void
     }
 
     let handlers: Handlers
@@ -93,6 +94,7 @@ struct TouchSurface: UIViewRepresentable {
             if twoFinger {
                 if active.isEmpty {
                     twoFinger = false
+                    handlers?.twoFingerEnded()
                 } else if let (c, s) = pair() {
                     // A finger lifted or landed: restart from the new pair.
                     handlers?.twoFingerBegan(c, s)

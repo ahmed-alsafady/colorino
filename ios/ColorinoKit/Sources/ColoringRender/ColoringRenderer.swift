@@ -20,27 +20,68 @@ public enum ColoringRenderer {
         if let liveStroke { strokesByRegion[liveStroke.regionID, default: []].append(liveStroke) }
 
         for region in scene.regions {
-            let fill = state.fills[region.id] ?? region.defaultColor
+            drawRegion(region, fill: state.fills[region.id] ?? region.defaultColor, strokes: strokesByRegion[region.id] ?? [], in: context)
+        }
+        for line in scene.lineArt { drawLineArt(line, in: context) }
+    }
+
+    /// Draws only what a stroke in progress changes, over a cached image of
+    /// the page without it: the stroke clipped to its region, then whatever
+    /// paints above it nearby (later regions with their strokes, line art).
+    /// The result equals `draw(_:state:liveStroke:in:)` inside the stroke's bounds.
+    public static func drawLive(_ stroke: Stroke, scene: RenderScene, state: ArtworkState, in context: CGContext) {
+        guard let index = scene.regions.firstIndex(where: { $0.id == stroke.regionID }) else { return }
+        let bounds = strokeBounds(stroke)
+        context.saveGState()
+        defer { context.restoreGState() }
+
+        let region = scene.regions[index]
+        let fill = state.fills[region.id] ?? region.defaultColor
+        drawRegion(region, fill: fill, strokes: [stroke], fillFirst: false, in: context)
+
+        for above in scene.regions[(index + 1)...] where above.path.boundingBoxOfPath.intersects(bounds) {
+            let strokes = state.strokes.filter { $0.regionID == above.id }
+            drawRegion(above, fill: state.fills[above.id] ?? above.defaultColor, strokes: strokes, in: context)
+        }
+        for line in scene.lineArt where line.path.boundingBoxOfPath.intersects(bounds) {
+            drawLineArt(line, in: context)
+        }
+    }
+
+    static func strokeBounds(_ stroke: Stroke) -> CGRect {
+        var minX = Double.infinity, minY = Double.infinity, maxX = -Double.infinity, maxY = -Double.infinity
+        var i = 0
+        while i + 1 < stroke.points.count {
+            minX = min(minX, stroke.points[i]); maxX = max(maxX, stroke.points[i])
+            minY = min(minY, stroke.points[i + 1]); maxY = max(maxY, stroke.points[i + 1])
+            i += 2
+        }
+        guard minX <= maxX else { return .null }
+        let r = stroke.width / 2 + 1
+        return CGRect(x: minX - r, y: minY - r, width: maxX - minX + 2 * r, height: maxY - minY + 2 * r)
+    }
+
+    static func drawRegion(_ region: RenderScene.Region, fill: RGBColor, strokes: [Stroke], fillFirst: Bool = true, in context: CGContext) {
+        if fillFirst {
             context.addPath(region.path)
             context.setFillColor(fill.cgColor)
             context.fillPath(using: region.fillRule)
-
-            guard let strokes = strokesByRegion[region.id], !strokes.isEmpty else { continue }
-            context.saveGState()
-            context.addPath(region.path)
-            context.clip(using: region.fillRule)
-            for stroke in strokes {
-                // An eraser stroke paints the region's current fill (spec §3.5).
-                draw(stroke, color: stroke.color ?? fill, in: context)
-            }
-            context.restoreGState()
         }
-
-        for line in scene.lineArt {
-            context.addPath(line.path)
-            context.setFillColor(line.color.cgColor)
-            context.fillPath(using: line.fillRule)
+        guard !strokes.isEmpty else { return }
+        context.saveGState()
+        context.addPath(region.path)
+        context.clip(using: region.fillRule)
+        for stroke in strokes {
+            // An eraser stroke paints the region's current fill (spec §3.5).
+            draw(stroke, color: stroke.color ?? fill, in: context)
         }
+        context.restoreGState()
+    }
+
+    static func drawLineArt(_ line: RenderScene.LineArt, in context: CGContext) {
+        context.addPath(line.path)
+        context.setFillColor(line.color.cgColor)
+        context.fillPath(using: line.fillRule)
     }
 
     /// The transform from SVG units to a canvas of `canvas` points, for the

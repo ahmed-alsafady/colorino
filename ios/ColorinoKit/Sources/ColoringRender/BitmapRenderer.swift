@@ -16,6 +16,13 @@ public enum BitmapRenderer {
         scale: Double = 1,
         background: RGBColor = .white
     ) -> CGImage? {
+        guard let context = makeContext(canvas: canvas, view: view, viewBox: scene.viewBox, scale: scale, background: background) else { return nil }
+        ColoringRenderer.draw(scene, state: state, in: context)
+        return context.makeImage()
+    }
+
+    /// An sRGB bitmap context already transformed to SVG units for `view`.
+    public static func makeContext(canvas: Size, view: ViewState, viewBox: Size, scale: Double, background: RGBColor = .white) -> CGContext? {
         let width = Int((canvas.width * scale).rounded()), height = Int((canvas.height * scale).rounded())
         guard width > 0, height > 0,
               let context = CGContext(
@@ -28,9 +35,8 @@ public enum BitmapRenderer {
         // Flip to a top-left origin, then scale points to pixels.
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: scale, y: -scale)
-        context.concatenate(ColoringRenderer.transform(canvas: canvas, viewBox: scene.viewBox, view: view))
-        ColoringRenderer.draw(scene, state: state, in: context)
-        return context.makeImage()
+        context.concatenate(ColoringRenderer.transform(canvas: canvas, viewBox: viewBox, view: view))
+        return context
     }
 }
 
