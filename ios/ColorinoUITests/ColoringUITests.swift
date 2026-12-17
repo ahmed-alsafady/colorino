@@ -105,4 +105,63 @@ final class ColoringUITests: XCTestCase {
         XCTAssertEqual(head.value as? String, Self.swatches[1].hex)
         XCTAssertEqual(element(app, "region.body").value as? String, "not colored")
     }
+
+    /// Step 11: Arabic labels and right-to-left layout, without mirroring the page.
+    @MainActor
+    func testArabicLabelsAndRightToLeftLayout() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks", "--language", "ar"]
+        app.launch()
+        let head = element(app, "region.head")
+        XCTAssertTrue(head.waitForExistence(timeout: 15))
+        XCTAssertEqual(head.label, "الرأس")
+        XCTAssertEqual(app.buttons["history.undo"].label, "تراجع")
+
+        // Toolbar runs right to left: Undo sits on the right, Clear on the left.
+        XCTAssertGreaterThan(app.buttons["history.undo"].frame.minX, app.buttons["history.reset"].frame.minX)
+        // The page is not mirrored: the head (top right of the dinosaur) stays right of the tail.
+        XCTAssertGreaterThan(head.frame.midX, element(app, "region.tail").frame.midX)
+        // Palette order is not mirrored either.
+        XCTAssertLessThan(app.buttons["palette.strawberry"].frame.minX, app.buttons["palette.peach"].frame.minX)
+        XCTAssertEqual(app.buttons["palette.strawberry"].label, "فراولة")
+
+        // Tapping still fills in Arabic.
+        app.buttons["palette.mint"].tap()
+        head.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertEqual(head.value as? String, "#CAFFBF")
+    }
+
+    /// Step 11: switching language applies at once and is remembered.
+    @MainActor
+    func testLanguageSwitchAppliesImmediatelyAndPersists() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks", "--language", "en"]
+        app.launch()
+        let head = element(app, "region.head")
+        XCTAssertTrue(head.waitForExistence(timeout: 15))
+        XCTAssertEqual(head.label, "Head")
+        let englishUndoX = app.buttons["history.undo"].frame.minX
+
+        app.buttons["language.menu"].tap()
+        let arabic = app.buttons["العربية"].firstMatch
+        XCTAssertTrue(arabic.waitForExistence(timeout: 5))
+        arabic.tap()
+
+        XCTAssertTrue(app.buttons["تراجع"].waitForExistence(timeout: 5))
+        XCTAssertEqual(head.label, "الرأس")
+        XCTAssertGreaterThan(app.buttons["history.undo"].frame.minX, englishUndoX)
+
+        // Relaunch without forcing a language: the saved choice wins.
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(element(app, "region.head").waitForExistence(timeout: 15))
+        XCTAssertEqual(element(app, "region.head").label, "الرأس")
+
+        // Leave the simulator in English for other tests.
+        app.buttons["language.menu"].tap()
+        let english = app.buttons["English"].firstMatch
+        XCTAssertTrue(english.waitForExistence(timeout: 5))
+        english.tap()
+    }
 }

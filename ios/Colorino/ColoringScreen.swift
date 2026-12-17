@@ -9,6 +9,7 @@ struct ColoringScreen: View {
     @State private var model: ColoringModel?
     @State private var loadError: String?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(LanguageService.self) private var lang
     private let illustrationID: String
     private let store: ArtworkStore?
 
@@ -22,7 +23,7 @@ struct ColoringScreen: View {
             if let model {
                 ColoringPage(model: model)
             } else if let loadError {
-                ContentUnavailableView("Can't open this picture", systemImage: "exclamationmark.triangle", description: Text(loadError))
+                ContentUnavailableView(lang.text("Can't open this picture"), systemImage: "exclamationmark.triangle", description: Text(loadError))
             } else {
                 ProgressView()
             }
@@ -50,7 +51,8 @@ struct ColoringScreen: View {
 
 struct ColoringPage: View {
     @Bindable var model: ColoringModel
-    private let language = Locale.current.language.languageCode?.identifier ?? "en"
+    @Environment(LanguageService.self) private var lang
+    private var language: String { lang.code }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,7 +63,9 @@ struct ColoringPage: View {
                         .allowsHitTesting(false)
                 }
                 .padding(.top, 8)
+            // The page itself is never mirrored, in either language.
             ColoringCanvas(model: model, language: language)
+                .environment(\.layoutDirection, .leftToRight)
                 .padding(12)
             ToolBar(tool: $model.tool, size: $model.brushSize)
             PaletteBar(selected: $model.selectedColor, language: language)
@@ -137,6 +141,8 @@ struct ColoringCanvas: View {
 struct RegionAccessibilityElement: View {
     let label: String
     let fill: RGBColor?
+    @Environment(LanguageService.self) private var lang
+    private var notColored: String { lang.text("not colored") }
     let action: () -> Void
 
     var body: some View {
@@ -145,7 +151,7 @@ struct RegionAccessibilityElement: View {
             .allowsHitTesting(false)
             .accessibilityElement()
             .accessibilityLabel(label)
-            .accessibilityValue(fill.map { $0.hex } ?? "not colored")
+            .accessibilityValue(fill.map { $0.hex } ?? notColored)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
     }
@@ -154,6 +160,7 @@ struct RegionAccessibilityElement: View {
 struct HistoryBar: View {
     let model: ColoringModel
     let language: String
+    @Environment(LanguageService.self) private var lang
     @State private var confirmingReset = false
     @State private var shareURL: URL?
 
@@ -163,14 +170,14 @@ struct HistoryBar: View {
                 Image(systemName: "arrow.uturn.backward").font(.title2).frame(width: 44, height: 44)
             }
             .disabled(!model.canUndo)
-            .accessibilityLabel("Undo")
+            .accessibilityLabel(lang.text("Undo"))
             .accessibilityIdentifier("history.undo")
 
             Button { model.redo() } label: {
                 Image(systemName: "arrow.uturn.forward").font(.title2).frame(width: 44, height: 44)
             }
             .disabled(!model.canRedo)
-            .accessibilityLabel("Redo")
+            .accessibilityLabel(lang.text("Redo"))
             .accessibilityIdentifier("history.redo")
 
             Spacer()
@@ -178,14 +185,14 @@ struct HistoryBar: View {
             // Share and print. Kids-category rules need a parental gate in
             // front of this before release (Phase 2).
             Menu {
-                Button("Colored picture (PDF)") { shareURL = model.exportPDF(.colored, language: language) }
+                Button(lang.text("Colored picture (PDF)")) { shareURL = model.exportPDF(.colored, language: language) }
                     .accessibilityIdentifier("export.colored")
-                Button("Blank page to color (PDF)") { shareURL = model.exportPDF(.blank, language: language) }
+                Button(lang.text("Blank page to color (PDF)")) { shareURL = model.exportPDF(.blank, language: language) }
                     .accessibilityIdentifier("export.blank")
             } label: {
                 Image(systemName: "square.and.arrow.up").font(.title2).frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Print or share")
+            .accessibilityLabel(lang.text("Print or share"))
             .accessibilityIdentifier("export.menu")
             .sheet(item: Binding(get: { shareURL.map(SharedFile.init) }, set: { shareURL = $0?.url })) { file in
                 ShareSheet(items: [file.url])
@@ -195,16 +202,41 @@ struct HistoryBar: View {
                 Image(systemName: "trash").font(.title2).frame(width: 44, height: 44)
             }
             .disabled(!model.hasPaint)
-            .accessibilityLabel("Clear picture")
+            .accessibilityLabel(lang.text("Clear picture"))
             .accessibilityIdentifier("history.reset")
-            .confirmationDialog("Start this picture again?", isPresented: $confirmingReset, titleVisibility: .visible) {
-                Button("Start over", role: .destructive) { model.reset() }
-                Button("Keep coloring", role: .cancel) {}
+            .confirmationDialog(lang.text("Start this picture again?"), isPresented: $confirmingReset, titleVisibility: .visible) {
+                Button(lang.text("Start over"), role: .destructive) { model.reset() }
+                Button(lang.text("Keep coloring"), role: .cancel) {}
             } message: {
-                Text("You can still bring it back with Undo.")
+                Text(lang.text("You can still bring it back with Undo."))
             }
+
+            LanguageMenu()
         }
         .padding(.horizontal, 12)
+    }
+}
+
+/// Parents' language switch (ADR 005). Kids-category rules will put this
+/// behind the parental gate with the rest of settings in Phase 2.
+struct LanguageMenu: View {
+    @Environment(LanguageService.self) private var lang
+
+    var body: some View {
+        Menu {
+            ForEach(LanguageService.Language.allCases) { option in
+                Button {
+                    lang.select(option)
+                } label: {
+                    if option == lang.language { Label(option.nativeName, systemImage: "checkmark") } else { Text(option.nativeName) }
+                }
+                .accessibilityIdentifier("language.\(option.rawValue)")
+            }
+        } label: {
+            Image(systemName: "globe").font(.title2).frame(width: 44, height: 44)
+        }
+        .accessibilityLabel(lang.text("Language"))
+        .accessibilityIdentifier("language.menu")
     }
 }
 
@@ -227,6 +259,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 struct ToolBar: View {
     @Binding var tool: ColoringModel.Tool
     @Binding var size: ColoringModel.BrushSize
+    @Environment(LanguageService.self) private var lang
 
     var body: some View {
         HStack(spacing: 12) {
@@ -239,7 +272,7 @@ struct ToolBar: View {
                         .frame(width: 52, height: 44)
                         .background(tool == option ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .accessibilityLabel(option == .brush ? "Brush" : "Eraser")
+                .accessibilityLabel(lang.text(option == .brush ? "Brush" : "Eraser"))
                 .accessibilityAddTraits(tool == option ? .isSelected : [])
                 .accessibilityIdentifier("tool.\(option.rawValue)")
             }
@@ -253,7 +286,7 @@ struct ToolBar: View {
                         .frame(width: 44, height: 44)
                         .background(size == option ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .accessibilityLabel(option == .small ? "Small brush" : option == .medium ? "Medium brush" : "Large brush")
+                .accessibilityLabel(lang.text(option == .small ? "Small brush" : option == .medium ? "Medium brush" : "Large brush"))
                 .accessibilityAddTraits(size == option ? .isSelected : [])
                 .accessibilityIdentifier("size.\(String(describing: option))")
             }
@@ -266,6 +299,7 @@ struct ToolBar: View {
 struct PaletteBar: View {
     @Binding var selected: RGBColor
     let language: String
+    @Environment(LanguageService.self) private var lang
     @State private var custom: Color = .pink
 
     var body: some View {
@@ -288,7 +322,7 @@ struct PaletteBar: View {
                     .accessibilityIdentifier("palette.\(swatch.id)")
                 }
                 ColorPicker(selection: $custom, supportsOpacity: false) {
-                    Text("Custom color")
+                    Text(lang.text("Custom color"))
                 }
                 .labelsHidden()
                 .frame(width: 44, height: 44)
@@ -300,10 +334,13 @@ struct PaletteBar: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
+        // Palette order is the same in both languages.
+        .environment(\.layoutDirection, .leftToRight)
         .animation(.easeOut(duration: 0.15), value: selected)
     }
 }
 
 #Preview {
     ColoringScreen(store: nil)
+        .environment(LanguageService(override: .ar))
 }
