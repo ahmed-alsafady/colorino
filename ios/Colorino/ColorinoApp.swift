@@ -1,40 +1,116 @@
 import ArtworkStorage
 import SwiftUI
 
-/// Composition root. Milestone 01a grows this into the engine demo screen;
-/// the real app structure (navigation, catalog, parent area) arrives in Phase 2.
+/// Composition root: builds the services once and hands them to the views.
 @main
 struct ColorinoApp: App {
-    private let store: ArtworkStore?
     @State private var language: LanguageService
+    @State private var settings: SettingsStore
+    @State private var sound: SoundPlayer
+    @State private var library: PageLibrary
+    @State private var gate: ParentGate
+    private let catalog: Catalog
+    private let launch: LaunchOptions
 
     init() {
+        FontRegistry.registerAll()
+        let launch = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
+        self.launch = launch
+
         let root = try? ArtworkStore.defaultRoot()
-        #if DEBUG
-        // UI tests start from an empty shelf.
-        if ProcessInfo.processInfo.arguments.contains("--reset-artworks"), let root {
+        if launch.resetArtworks, let root {
             try? FileManager.default.removeItem(at: root)
         }
-        #endif
-        store = root.map { ArtworkStore(root: $0) }
-
-        var override: LanguageService.Language?
-        #if DEBUG
-        // UI tests pick a language: --language ar
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "--language"), i + 1 < args.count {
-            override = LanguageService.Language(rawValue: args[i + 1])
-        }
-        #endif
-        _language = State(initialValue: LanguageService(override: override))
+        let settings = SettingsStore()
+        _settings = State(initialValue: settings)
+        _sound = State(initialValue: SoundPlayer(settings: settings))
+        _language = State(initialValue: LanguageService(override: launch.language))
+        _library = State(initialValue: PageLibrary(store: root.map { ArtworkStore(root: $0) }))
+        _gate = State(initialValue: ParentGate(alwaysOpen: launch.skipParentalGate))
+        catalog = Catalog.loadBundled()
     }
 
     var body: some Scene {
         WindowGroup {
-            ColoringScreen(store: store)
+            RootView(catalog: catalog, launch: launch)
                 .environment(language)
+                .environment(settings)
+                .environment(sound)
+                .environment(library)
+                .environment(gate)
                 .environment(\.locale, language.locale)
                 .environment(\.layoutDirection, language.layoutDirection)
+                .preferredColorScheme(.light)
+                .tint(Brand.grape)
+        }
+    }
+}
+
+/// Launch arguments. Only DEBUG builds read them (UI tests).
+struct LaunchOptions {
+    var resetArtworks = false
+    var language: LanguageService.Language?
+    var skipSplash = false
+    var skipParentalGate = false
+    var openPage: String?
+
+    init(arguments: [String]) {
+        #if DEBUG
+        func value(after flag: String) -> String? {
+            guard let i = arguments.firstIndex(of: flag), i + 1 < arguments.count else { return nil }
+            return arguments[i + 1]
+        }
+        // Start with no saved artwork.
+        resetArtworks = arguments.contains("--reset-artworks")
+        // Force a language: --language ar
+        language = value(after: "--language").flatMap(LanguageService.Language.init(rawValue:))
+        skipSplash = arguments.contains("--no-splash")
+        skipParentalGate = arguments.contains("--skip-parental-gate")
+        // Open straight onto a page: --open-page dinosaur_001
+        openPage = value(after: "--open-page")
+        #endif
+    }
+}
+
+struct RootView: View {
+    let catalog: Catalog
+    let launch: LaunchOptions
+    @Environment(ParentGate.self) private var gate
+    @State private var path: [Route] = []
+    @State private var showingSplash = true
+
+    var body: some View {
+        @Bindable var gate = gate
+        ZStack {
+            NavigationStack(path: $path) {
+                HomeScreen(catalog: catalog)
+                    .navigationDestination(for: Route.self) { route in
+                        switch route {
+                        case let .book(id):
+                            if let book = catalog.book(id) {
+                                BookScreen(book: book, catalog: catalog)
+                            }
+                        case let .page(id):
+                            ColoringScreen(pageID: id)
+                        }
+                    }
+            }
+            if showingSplash {
+                SplashView {
+                    withAnimation(.easeInOut(duration: 0.3)) { showingSplash = false }
+                }
+                .transition(.opacity)
+                .zIndex(1)
+            }
+        }
+        .sheet(isPresented: $gate.isPresented, onDismiss: { gate.sheetDismissed() }) {
+            ParentGateView(gate: gate)
+        }
+        .onAppear {
+            if launch.skipSplash { showingSplash = false }
+            if let page = launch.openPage, path.isEmpty {
+                if let book = catalog.book(containing: page) { path = [.book(book.id), .page(page)] } else { path = [.page(page)] }
+            }
         }
     }
 }

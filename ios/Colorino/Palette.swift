@@ -1,8 +1,8 @@
 import ColoringCore
 import SwiftUI
 
-/// The Milestone 01 palette: twelve soft pastels. Names feed VoiceOver;
-/// Arabic names are used once the language service lands (step 11).
+/// One crayon in the child's palette. Names are spoken by VoiceOver in the
+/// app language. Arabic names need a native-speaker review before release.
 struct PaletteColor: Identifiable, Hashable {
     let id: String
     let color: RGBColor
@@ -10,21 +10,41 @@ struct PaletteColor: Identifiable, Hashable {
     let arabicName: String
 }
 
+/// The coloring palette is content, not brand (docs/BRAND.md §5): bright
+/// crayons, a full range of skin tones, brown, black, grey and white.
 enum Palette {
     static let colors: [PaletteColor] = [
-        PaletteColor(id: "strawberry", color: RGBColor(hex: "#FFADAD")!, name: "Strawberry", arabicName: "فراولة"),
-        PaletteColor(id: "peach", color: RGBColor(hex: "#FFD6A5")!, name: "Peach", arabicName: "خوخ"),
-        PaletteColor(id: "lemon", color: RGBColor(hex: "#FDFFB6")!, name: "Lemon", arabicName: "ليمون"),
-        PaletteColor(id: "mint", color: RGBColor(hex: "#CAFFBF")!, name: "Mint", arabicName: "نعناع"),
-        PaletteColor(id: "sky", color: RGBColor(hex: "#9BF6FF")!, name: "Sky", arabicName: "سماء"),
-        PaletteColor(id: "blueberry", color: RGBColor(hex: "#A0C4FF")!, name: "Blueberry", arabicName: "توت أزرق"),
-        PaletteColor(id: "lavender", color: RGBColor(hex: "#BDB2FF")!, name: "Lavender", arabicName: "خزامى"),
-        PaletteColor(id: "bubblegum", color: RGBColor(hex: "#FFC6FF")!, name: "Bubblegum", arabicName: "علكة"),
-        PaletteColor(id: "sand", color: RGBColor(hex: "#E9D8A6")!, name: "Sand", arabicName: "رمل"),
-        PaletteColor(id: "seafoam", color: RGBColor(hex: "#B5EAD7")!, name: "Seafoam", arabicName: "زبد البحر"),
-        PaletteColor(id: "cocoa", color: RGBColor(hex: "#D7B49E")!, name: "Cocoa", arabicName: "كاكاو"),
-        PaletteColor(id: "cloud", color: RGBColor(hex: "#E2E2E2")!, name: "Cloud", arabicName: "غيمة"),
+        crayon("red", "#E63946", "Red", "أحمر"),
+        crayon("pink", "#FF8FB1", "Pink", "زهري"),
+        crayon("orange", "#FF8A3D", "Orange", "برتقالي"),
+        crayon("peach", "#FFBFA8", "Peach", "خوخي"),
+        crayon("yellow", "#FFD93D", "Yellow", "أصفر"),
+        crayon("light_yellow", "#FFF1A8", "Light yellow", "أصفر فاتح"),
+        crayon("light_green", "#9BD770", "Light green", "أخضر فاتح"),
+        crayon("green", "#3FA34D", "Green", "أخضر"),
+        crayon("mint", "#A8E6CF", "Mint", "نعناعي"),
+        crayon("teal", "#1F9D8A", "Teal", "فيروزي"),
+        crayon("sky", "#A9DDF5", "Sky blue", "أزرق سماوي"),
+        crayon("blue", "#2C7FD6", "Blue", "أزرق"),
+        crayon("dark_blue", "#27408B", "Dark blue", "أزرق داكن"),
+        crayon("lavender", "#B9A7F5", "Lavender", "خزامي"),
+        crayon("purple", "#6A4FE0", "Purple", "بنفسجي"),
+        crayon("magenta", "#C04BC0", "Magenta", "أرجواني"),
+        crayon("skin_1", "#FDE7D6", "Very light skin", "بشرة فاتحة جدًا"),
+        crayon("skin_2", "#F5CBA7", "Light skin", "بشرة فاتحة"),
+        crayon("skin_3", "#E0A57A", "Medium skin", "بشرة متوسطة"),
+        crayon("skin_4", "#C68642", "Tan skin", "بشرة حنطية"),
+        crayon("skin_5", "#8D5524", "Brown skin", "بشرة سمراء"),
+        crayon("skin_6", "#5A3A22", "Dark skin", "بشرة داكنة"),
+        crayon("brown", "#8B5A2B", "Brown", "بني"),
+        crayon("grey", "#9E9E9E", "Grey", "رمادي"),
+        crayon("black", "#2B2B2B", "Black", "أسود"),
+        crayon("white", "#FFFFFF", "White", "أبيض"),
     ]
+
+    private static func crayon(_ id: String, _ hex: String, _ name: String, _ arabic: String) -> PaletteColor {
+        PaletteColor(id: id, color: RGBColor(hex: hex)!, name: name, arabicName: arabic)
+    }
 }
 
 extension RGBColor {

@@ -1,0 +1,136 @@
+import XCTest
+
+/// The app around the coloring screen: Home, books, the parent area and
+/// printing behind the parental gate.
+final class AppFlowUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        ColoringUITests.element(app, identifier)
+    }
+
+    @MainActor
+    func testHomeShowsBooksAndOpensAPage() throws {
+        let app = ColoringUITests.launch(page: nil)
+        let book = element(app, "book.animal_friends")
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "Home did not show the books")
+        for id in ["first_shapes", "garden_and_sky", "lets_go"] {
+            XCTAssertTrue(element(app, "book.\(id)").exists, id)
+        }
+        book.tap()
+
+        let cat = element(app, "page.cat_001")
+        XCTAssertTrue(cat.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Animal Friends"].exists)
+        cat.tap()
+
+        XCTAssertTrue(element(app, "region.head").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Happy Cat"].exists)
+
+        // Back to the book, then Home.
+        element(app, "nav.back").tap()
+        XCTAssertTrue(element(app, "page.cat_001").waitForExistence(timeout: 10))
+        element(app, "nav.back").tap()
+        XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testSplashHandsOverToHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks", "--language", "en"]
+        app.launch()
+        XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
+        XCTAssertFalse(element(app, "splash").exists)
+    }
+
+    /// Printing and sharing leave the child area, so a grown-up must answer first.
+    @MainActor
+    func testPrintAsksForAGrownUpFirst() throws {
+        let app = ColoringUITests.launch()
+        let print = element(app, "coloring.print")
+        XCTAssertTrue(print.waitForExistence(timeout: 15))
+        print.tap()
+        XCTAssertTrue(element(app, "gate.question").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "print.sheet").exists)
+        element(app, "gate.cancel").tap()
+        XCTAssertTrue(element(app, "gate.question").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element(app, "print.sheet").exists)
+    }
+
+    /// After the gate: print or share the page as colored or blank, from the
+    /// coloring screen (after) and from the book (before opening the page).
+    @MainActor
+    func testPrintSheetOffersColoredAndBlankPages() throws {
+        let app = ColoringUITests.launch(["--skip-parental-gate"])
+        let print = element(app, "coloring.print")
+        XCTAssertTrue(print.waitForExistence(timeout: 15))
+        print.tap()
+        for id in ["print.colored", "print.blank", "share.colored", "share.blank"] {
+            XCTAssertTrue(element(app, id).waitForExistence(timeout: 5), id)
+        }
+        element(app, "print.done").tap()
+        XCTAssertTrue(element(app, "print.colored").waitForNonExistence(timeout: 5))
+
+        element(app, "nav.back").tap()
+        let badge = element(app, "page.fish_001.print")
+        XCTAssertTrue(badge.waitForExistence(timeout: 10))
+        badge.tap()
+        XCTAssertTrue(element(app, "print.blank").waitForExistence(timeout: 10))
+    }
+
+    /// Language lives in the parent area now; it applies at once and is remembered.
+    @MainActor
+    func testLanguageIsChosenInTheParentAreaAndRemembered() throws {
+        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil)
+        let settings = element(app, "home.settings")
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        XCTAssertEqual(settings.label, "For grown-ups")
+        settings.tap()
+
+        let arabic = element(app, "language.ar")
+        XCTAssertTrue(arabic.waitForExistence(timeout: 5))
+        arabic.tap()
+        XCTAssertEqual(element(app, "settings.done").label, "تم")
+        element(app, "settings.done").tap()
+
+        XCTAssertEqual(element(app, "home.settings").label, "للكبار")
+        element(app, "book.animal_friends").tap()
+        element(app, "page.dinosaur_001").tap()
+        XCTAssertTrue(element(app, "region.head").waitForExistence(timeout: 15))
+        XCTAssertEqual(element(app, "region.head").label, "الرأس")
+
+        // Relaunch without forcing a language: the saved choice wins.
+        app.terminate()
+        let again = ColoringUITests.launch(["--skip-parental-gate"], page: nil, reset: false, language: nil)
+        let gear = element(again, "home.settings")
+        XCTAssertTrue(gear.waitForExistence(timeout: 15))
+        XCTAssertEqual(gear.label, "للكبار")
+
+        // Leave the simulator in English for other tests.
+        gear.tap()
+        let english = element(again, "language.en")
+        XCTAssertTrue(english.waitForExistence(timeout: 5))
+        english.tap()
+        element(again, "settings.done").tap()
+        XCTAssertEqual(element(again, "home.settings").label, "For grown-ups")
+    }
+
+    /// Parent settings sit behind the gate too.
+    @MainActor
+    func testParentAreaIsBehindTheGate() throws {
+        let app = ColoringUITests.launch(page: nil)
+        let settings = element(app, "home.settings")
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        settings.tap()
+        XCTAssertTrue(element(app, "gate.question").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "language.ar").exists)
+        // A wrong answer keeps the gate closed: 0 then 0 is never a product of 3–9 and 4–9.
+        element(app, "gate.key.0").tap()
+        element(app, "gate.key.0").tap()
+        XCTAssertTrue(element(app, "gate.question").exists)
+        XCTAssertFalse(element(app, "language.ar").exists)
+    }
+}

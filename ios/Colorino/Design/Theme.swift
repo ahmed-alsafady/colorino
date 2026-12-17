@@ -1,0 +1,241 @@
+import SwiftUI
+
+/// Brand design tokens (brand/tokens/colorino.tokens.json, docs/BRAND.md).
+/// Views use these names, never raw values.
+enum Brand {
+    // MARK: Color
+
+    static let cream = Color(hex: 0xFFF9F2)
+    static let lavenderMist = Color(hex: 0xF1ECFA)
+    static let white = Color.white
+    static let plum = Color(hex: 0x3E3654)
+    static let plumSoft = Color(hex: 0x6B6480)
+    static let grape = Color(hex: 0x6A4FE0)
+    static let grapeEdge = Color(hex: 0x4E36B8)
+    static let neutralEdge = Color(hex: 0xE2DAF0)
+
+    static let tangerine = Color(hex: 0xFF8A3D)
+    static let sunny = Color(hex: 0xF2B705)
+    static let berry = Color(hex: 0xE0457B)
+    static let teal = Color(hex: 0x1F9D8A)
+    static let ocean = Color(hex: 0x2C7FD6)
+
+    /// Pastel surfaces (tool chips, tiles, panels) and their sticker edges.
+    enum Pastel: String, CaseIterable {
+        case lavender, mint, peach, butter, sky
+
+        var surface: Color {
+            switch self {
+            case .lavender: Color(hex: 0xB9A7F5)
+            case .mint: Color(hex: 0xA8E6CF)
+            case .peach: Color(hex: 0xFFBFA8)
+            case .butter: Color(hex: 0xFFE49A)
+            case .sky: Color(hex: 0xA9DDF5)
+            }
+        }
+
+        var edge: Color {
+            switch self {
+            case .lavender: Color(hex: 0x9884DB)
+            case .mint: Color(hex: 0x7CC7AB)
+            case .peach: Color(hex: 0xE59C82)
+            case .butter: Color(hex: 0xE3C46E)
+            case .sky: Color(hex: 0x7FB9D6)
+            }
+        }
+    }
+
+    // MARK: Shape and depth
+
+    enum Radius {
+        static let small: CGFloat = 12
+        static let tile: CGFloat = 20
+        static let card: CGFloat = 28
+    }
+
+    enum Depth {
+        static let edge: CGFloat = 4
+        static let edgeLarge: CGFloat = 6
+        static let pressOffset: CGFloat = 3
+        static let ring: CGFloat = 4
+    }
+
+    enum Spacing {
+        static let xs: CGFloat = 4
+        static let s: CGFloat = 8
+        static let m: CGFloat = 12
+        static let l: CGFloat = 16
+        static let xl: CGFloat = 24
+        static let xxl: CGFloat = 32
+    }
+
+    /// Minimum touch sizes (ADR 004).
+    enum Touch {
+        static let childTool: CGFloat = 56
+        static let childPrimary: CGFloat = 64
+        static let childGap: CGFloat = 12
+        static let parent: CGFloat = 44
+    }
+
+    /// Springy and short (docs/BRAND.md §8).
+    static var spring: Animation { .spring(response: 0.35, dampingFraction: 0.6) }
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
+
+// MARK: - Typography
+
+/// Text roles from the typography tokens. English uses Nunito; Arabic uses
+/// Baloo Bhaijaan 2 for display roles and Tajawal for reading roles, one step
+/// larger. Every role scales with Dynamic Type.
+enum TextRole {
+    case display, title, headline, body, label, caption
+
+    func font(arabic: Bool) -> Font {
+        let (name, size, style) = spec(arabic: arabic)
+        return .custom(name, size: size, relativeTo: style)
+    }
+
+    func spec(arabic: Bool) -> (String, CGFloat, Font.TextStyle) {
+        switch (self, arabic) {
+        case (.display, false): ("Nunito-ExtraBold", 40, .largeTitle)
+        case (.display, true): ("BalooBhaijaan2-ExtraBold", 40, .largeTitle)
+        case (.title, false): ("Nunito-ExtraBold", 28, .title)
+        case (.title, true): ("BalooBhaijaan2-Bold", 28, .title)
+        case (.headline, false): ("Nunito-Bold", 22, .title3)
+        case (.headline, true): ("BalooBhaijaan2-Bold", 22, .title3)
+        case (.body, false): ("Nunito-Regular", 17, .body)
+        case (.body, true): ("Tajawal-Regular", 18, .body)
+        case (.label, false): ("Nunito-Bold", 15, .callout)
+        case (.label, true): ("Tajawal-Bold", 16, .callout)
+        case (.caption, false): ("Nunito-Regular", 13, .caption)
+        case (.caption, true): ("Tajawal-Medium", 14, .caption)
+        }
+    }
+}
+
+private struct BrandFont: ViewModifier {
+    let role: TextRole
+    @Environment(LanguageService.self) private var lang
+
+    func body(content: Content) -> some View {
+        content.font(role.font(arabic: lang.language == .ar))
+    }
+}
+
+extension View {
+    /// Sets the brand font for a text role in the app's current language.
+    func brandFont(_ role: TextRole) -> some View {
+        modifier(BrandFont(role: role))
+    }
+}
+
+// MARK: - Sticker surfaces
+
+/// A rounded surface with a solid darker bottom edge ("sticker" depth, no blur).
+struct StickerBackground: View {
+    var fill: Color
+    var edge: Color
+    var radius: CGFloat = Brand.Radius.tile
+    var depth: CGFloat = Brand.Depth.edge
+    var pressed = false
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(edge)
+                .offset(y: depth)
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(fill)
+                .offset(y: pressed ? min(Brand.Depth.pressOffset, depth) : 0)
+        }
+    }
+}
+
+/// A child-sized square tool button: pastel sticker, plum icon, grape ring
+/// and a check when selected (selection is never shown by color alone).
+struct StickerButtonStyle: ButtonStyle {
+    var pastel: Brand.Pastel
+    var size: CGFloat
+    var selected: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    init(pastel: Brand.Pastel = .lavender, size: CGFloat = Brand.Touch.childTool, selected: Bool = false) {
+        self.pastel = pastel
+        self.size = size
+        self.selected = selected
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+            .foregroundStyle(Brand.plum)
+            .frame(width: size, height: size)
+            .offset(y: pressed ? Brand.Depth.pressOffset : 0)
+            .background(
+                StickerBackground(
+                    fill: selected ? Brand.white : pastel.surface,
+                    edge: pastel.edge,
+                    radius: size * 0.32,
+                    pressed: pressed
+                )
+            )
+            .overlay {
+                if selected {
+                    RoundedRectangle(cornerRadius: size * 0.32 + 3, style: .continuous)
+                        .strokeBorder(Brand.grape, lineWidth: Brand.Depth.ring)
+                        .padding(-3)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if selected { SelectionCheck().offset(x: 8, y: -8) }
+            }
+            .opacity(isEnabled ? 1 : 0.4)
+            .padding(.bottom, Brand.Depth.edge)
+            .animation(.easeOut(duration: 0.12), value: pressed)
+            .contentShape(Rectangle())
+    }
+}
+
+/// The small grape check badge that marks a selected control.
+struct SelectionCheck: View {
+    var body: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 11, weight: .heavy))
+            .foregroundStyle(.white)
+            .frame(width: 22, height: 22)
+            .background(Circle().fill(Brand.grape))
+            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+            .accessibilityHidden(true)
+    }
+}
+
+/// The grape primary action used in the parent area.
+struct PrimaryButtonStyle: ButtonStyle {
+    var fill: Color = Brand.grape
+    var edge: Color = Brand.grapeEdge
+    var foreground: Color = .white
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .foregroundStyle(foreground)
+            .padding(.horizontal, Brand.Spacing.xl)
+            .frame(minHeight: 52)
+            .frame(maxWidth: .infinity)
+            .offset(y: pressed ? Brand.Depth.pressOffset : 0)
+            .background(StickerBackground(fill: fill, edge: edge, radius: 26, pressed: pressed))
+            .padding(.bottom, Brand.Depth.edge)
+            .animation(.easeOut(duration: 0.12), value: pressed)
+    }
+}

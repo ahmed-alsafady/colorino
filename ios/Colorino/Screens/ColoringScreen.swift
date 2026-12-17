@@ -3,35 +3,40 @@ import ColoringCore
 import ColoringRender
 import SwiftUI
 
-/// Milestone 01 coloring screen: the page, history controls, tools and the
-/// palette. Saving and export arrive in steps 9 and 10.
+/// The coloring screen: a top bar (back, title, sound, print), the page, the
+/// tools and the palette. Tapping outside the drawing colors the page
+/// background (spec/svg-profile-v1.md §8.1).
 struct ColoringScreen: View {
+    let pageID: String
     @State private var model: ColoringModel?
     @State private var loadError: String?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(LanguageService.self) private var lang
-    private let illustrationID: String
-    private let store: ArtworkStore?
-
-    init(illustrationID: String = "dinosaur_001", store: ArtworkStore?) {
-        self.illustrationID = illustrationID
-        self.store = store
-    }
+    @Environment(PageLibrary.self) private var library
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Group {
             if let model {
-                ColoringPage(model: model)
+                ColoringPage(model: model, onBack: { dismiss() })
             } else if let loadError {
-                ContentUnavailableView(lang.text("Can't open this picture"), systemImage: "exclamationmark.triangle", description: Text(loadError))
+                VStack {
+                    ScreenTopBar(title: "", onBack: { dismiss() })
+                    ContentUnavailableView(lang.text("Can't open this picture"), systemImage: "exclamationmark.triangle", description: Text(loadError))
+                }
             } else {
                 ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(Brand.cream.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
         .task {
             guard model == nil else { return }
             do {
-                model = try await ColoringModel.open(illustrationID, store: store)
+                let opened = try await ColoringModel.open(pageID, store: library.store)
+                opened.onSaved = { [weak library] id in library?.didSave(id) }
+                model = opened
             } catch {
                 loadError = String(describing: error)
             }
@@ -51,32 +56,116 @@ struct ColoringScreen: View {
 
 struct ColoringPage: View {
     @Bindable var model: ColoringModel
+    let onBack: () -> Void
     @Environment(LanguageService.self) private var lang
+    @Environment(SettingsStore.self) private var settings
+    @Environment(SoundPlayer.self) private var sound
+    @Environment(ParentGate.self) private var gate
+    @State private var printing = false
     private var language: String { lang.code }
 
     var body: some View {
         VStack(spacing: 0) {
-            HistoryBar(model: model, language: language)
-                .overlay {
-                    Text(model.manifest.title.text(for: language))
-                        .font(.title2.bold())
-                        .allowsHitTesting(false)
+            ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
+                SoundToggle()
+                Button {
+                    gate.request { printing = true }
+                } label: {
+                    Image(systemName: "printer.fill")
                 }
-                .padding(.top, 8)
+                .buttonStyle(StickerButtonStyle(pastel: .sky))
+                .accessibilityLabel(lang.text("Print or share"))
+                .accessibilityIdentifier("coloring.print")
+            }
             // The page itself is never mirrored, in either language.
-            ColoringCanvas(model: model, language: language)
+            ColoringCanvas(model: model, language: language, backgroundLabel: lang.text("Page background"))
                 .environment(\.layoutDirection, .leftToRight)
-                .padding(12)
-            ToolBar(tool: $model.tool, size: $model.brushSize)
+                .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.tile, depth: Brand.Depth.edgeLarge))
+                .padding(.horizontal, Brand.Spacing.m)
+                .padding(.vertical, Brand.Spacing.s)
+            ToolRow(model: model)
             PaletteBar(selected: $model.selectedColor, language: language)
         }
-        .background(Color(red: 0.97, green: 0.96, blue: 0.99))
+        .background(Brand.cream.ignoresSafeArea())
+        .onChange(of: model.fillEvents) { sound.play(.fill) }
+        .onChange(of: model.historyEvents) { sound.play(.swoosh) }
+        .sensoryFeedback(trigger: model.fillEvents) { _, _ in settings.haptics ? .impact(weight: .light) : nil }
+        .sheet(isPresented: $printing) {
+            PrintSheet(model: model)
+        }
+    }
+}
+
+/// The top bar shared by the child screens: back, a title that never runs
+/// under the buttons, and trailing actions.
+struct ScreenTopBar<Actions: View>: View {
+    let title: String
+    let onBack: () -> Void
+    let actions: () -> Actions
+    @Environment(LanguageService.self) private var lang
+
+    init(title: String, onBack: @escaping () -> Void, @ViewBuilder actions: @escaping () -> Actions) {
+        self.title = title
+        self.onBack = onBack
+        self.actions = actions
+    }
+
+    var body: some View {
+        HStack(spacing: Brand.Spacing.m) {
+            Button(action: onBack) {
+                Image(systemName: "chevron.backward")
+            }
+            .buttonStyle(StickerButtonStyle(pastel: .lavender))
+            .accessibilityLabel(lang.text("Back"))
+            .accessibilityIdentifier("nav.back")
+
+            Text(title)
+                .brandFont(.headline)
+                .foregroundStyle(Brand.plum)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("screen.title")
+
+            HStack(spacing: Brand.Spacing.s) { actions() }
+        }
+        .padding(.horizontal, Brand.Spacing.m)
+        .padding(.top, Brand.Spacing.s)
+    }
+}
+
+extension ScreenTopBar where Actions == EmptyView {
+    init(title: String, onBack: @escaping () -> Void) {
+        self.init(title: title, onBack: onBack) { EmptyView() }
+    }
+}
+
+/// Mute and unmute, always in reach of the child (docs/BRAND.md §9). The
+/// choice is shared with the parent area and remembered.
+struct SoundToggle: View {
+    @Environment(SettingsStore.self) private var settings
+    @Environment(SoundPlayer.self) private var sound
+    @Environment(LanguageService.self) private var lang
+
+    var body: some View {
+        Button {
+            settings.soundEffects.toggle()
+            sound.play(.tick)
+        } label: {
+            Image(systemName: settings.soundEffects ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(StickerButtonStyle(pastel: .butter))
+        .accessibilityLabel(lang.text(settings.soundEffects ? "Sound on" : "Sound off"))
+        .accessibilityIdentifier("sound.toggle")
     }
 }
 
 struct ColoringCanvas: View {
     let model: ColoringModel
     let language: String
+    let backgroundLabel: String
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -118,14 +207,14 @@ struct ColoringCanvas: View {
                 ))
                 .accessibilityHidden(true)
 
-                // One accessibility element per region, placed inside it, so
-                // VoiceOver can fill regions and UI tests can find them.
+                // One accessibility element per target, placed inside it, so
+                // VoiceOver can fill it and UI tests can find it.
                 let transform = model.transform(canvas: size)
-                ForEach(model.document.regionIDs, id: \.self) { id in
+                ForEach(model.targetIDs, id: \.self) { id in
                     if let p = model.labelPoints[id] {
                         let c = transform.canvasPoint(fromSVG: p, view: view)
                         RegionAccessibilityElement(
-                            label: model.label(of: id, language: language),
+                            label: model.label(of: id, language: language, background: backgroundLabel),
                             fill: model.fillColor(of: id)
                         ) { model.fill(id) }
                         .accessibilityIdentifier("region.\(id)")
@@ -133,7 +222,7 @@ struct ColoringCanvas: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.tile, style: .continuous))
         }
     }
 }
@@ -157,190 +246,167 @@ struct RegionAccessibilityElement: View {
     }
 }
 
-struct HistoryBar: View {
-    let model: ColoringModel
-    let language: String
+/// Brush, eraser and brush size; then undo, redo and start over. Buttons
+/// shrink a little on narrow phones so the row always fits.
+struct ToolRow: View {
+    @Bindable var model: ColoringModel
     @Environment(LanguageService.self) private var lang
+    @Environment(SoundPlayer.self) private var sound
     @State private var confirmingReset = false
-    @State private var shareURL: URL?
 
     var body: some View {
-        HStack(spacing: 8) {
-            Button { model.undo() } label: {
-                Image(systemName: "arrow.uturn.backward").font(.title2).frame(width: 44, height: 44)
-            }
-            .disabled(!model.canUndo)
-            .accessibilityLabel(lang.text("Undo"))
-            .accessibilityIdentifier("history.undo")
-
-            Button { model.redo() } label: {
-                Image(systemName: "arrow.uturn.forward").font(.title2).frame(width: 44, height: 44)
-            }
-            .disabled(!model.canRedo)
-            .accessibilityLabel(lang.text("Redo"))
-            .accessibilityIdentifier("history.redo")
-
-            Spacer()
-
-            // Share and print. Kids-category rules need a parental gate in
-            // front of this before release (Phase 2).
-            Menu {
-                Button(lang.text("Colored picture (PDF)")) { shareURL = model.exportPDF(.colored, language: language) }
-                    .accessibilityIdentifier("export.colored")
-                Button(lang.text("Blank page to color (PDF)")) { shareURL = model.exportPDF(.blank, language: language) }
-                    .accessibilityIdentifier("export.blank")
-            } label: {
-                Image(systemName: "square.and.arrow.up").font(.title2).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(lang.text("Print or share"))
-            .accessibilityIdentifier("export.menu")
-            .sheet(item: Binding(get: { shareURL.map(SharedFile.init) }, set: { shareURL = $0?.url })) { file in
-                ShareSheet(items: [file.url])
-            }
-
-            Button(role: .destructive) { confirmingReset = true } label: {
-                Image(systemName: "trash").font(.title2).frame(width: 44, height: 44)
-            }
-            .disabled(!model.hasPaint)
-            .accessibilityLabel(lang.text("Clear picture"))
-            .accessibilityIdentifier("history.reset")
-            .confirmationDialog(lang.text("Start this picture again?"), isPresented: $confirmingReset, titleVisibility: .visible) {
-                Button(lang.text("Start over"), role: .destructive) { model.reset() }
-                Button(lang.text("Keep coloring"), role: .cancel) {}
-            } message: {
-                Text(lang.text("You can still bring it back with Undo."))
-            }
-
-            LanguageMenu()
-        }
-        .padding(.horizontal, 12)
-    }
-}
-
-/// Parents' language switch (ADR 005). Kids-category rules will put this
-/// behind the parental gate with the rest of settings in Phase 2.
-struct LanguageMenu: View {
-    @Environment(LanguageService.self) private var lang
-
-    var body: some View {
-        Menu {
-            ForEach(LanguageService.Language.allCases) { option in
-                Button {
-                    lang.select(option)
-                } label: {
-                    if option == lang.language { Label(option.nativeName, systemImage: "checkmark") } else { Text(option.nativeName) }
+        GeometryReader { geo in
+            let gap: CGFloat = 8
+            let size = min(Brand.Touch.childTool, (geo.size.width - 2 * Brand.Spacing.m - 6 * gap - 12) / 6)
+            HStack(spacing: gap) {
+                ForEach(ColoringModel.Tool.allCases) { option in
+                    Button {
+                        model.tool = option
+                        sound.play(.tick)
+                    } label: {
+                        Image(systemName: option == .brush ? "paintbrush.pointed.fill" : "eraser.fill")
+                    }
+                    .buttonStyle(StickerButtonStyle(pastel: .mint, size: size, selected: model.tool == option))
+                    .accessibilityLabel(lang.text(option == .brush ? "Brush" : "Eraser"))
+                    .accessibilityAddTraits(model.tool == option ? .isSelected : [])
+                    .accessibilityIdentifier("tool.\(option.rawValue)")
                 }
-                .accessibilityIdentifier("language.\(option.rawValue)")
-            }
-        } label: {
-            Image(systemName: "globe").font(.title2).frame(width: 44, height: 44)
-        }
-        .accessibilityLabel(lang.text("Language"))
-        .accessibilityIdentifier("language.menu")
-    }
-}
 
-struct SharedFile: Identifiable {
-    let url: URL
-    var id: URL { url }
-}
-
-/// The system share sheet; for a PDF it offers Print, Save to Files and sharing.
-struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
-}
-
-struct ToolBar: View {
-    @Binding var tool: ColoringModel.Tool
-    @Binding var size: ColoringModel.BrushSize
-    @Environment(LanguageService.self) private var lang
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ForEach(ColoringModel.Tool.allCases) { option in
                 Button {
-                    tool = option
-                } label: {
-                    Image(systemName: option == .brush ? "paintbrush.pointed.fill" : "eraser.fill")
-                        .font(.title2)
-                        .frame(width: 52, height: 44)
-                        .background(tool == option ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12))
-                }
-                .accessibilityLabel(lang.text(option == .brush ? "Brush" : "Eraser"))
-                .accessibilityAddTraits(tool == option ? .isSelected : [])
-                .accessibilityIdentifier("tool.\(option.rawValue)")
-            }
-            Divider().frame(height: 28)
-            ForEach(ColoringModel.BrushSize.allCases) { option in
-                Button {
-                    size = option
+                    model.brushSize = model.brushSize.next
+                    sound.play(.tick)
                 } label: {
                     Circle()
-                        .frame(width: option.rawValue * 0.9, height: option.rawValue * 0.9)
-                        .frame(width: 44, height: 44)
-                        .background(size == option ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12))
+                        .fill(Brand.plum)
+                        .frame(width: model.brushSize.rawValue * 0.9, height: model.brushSize.rawValue * 0.9)
                 }
-                .accessibilityLabel(lang.text(option == .small ? "Small brush" : option == .medium ? "Medium brush" : "Large brush"))
-                .accessibilityAddTraits(size == option ? .isSelected : [])
-                .accessibilityIdentifier("size.\(String(describing: option))")
+                .buttonStyle(StickerButtonStyle(pastel: .peach, size: size))
+                .accessibilityLabel(lang.text("Brush size"))
+                .accessibilityValue(lang.text(model.brushSize.name))
+                .accessibilityIdentifier("tool.size")
+
+                Spacer(minLength: 12)
+
+                Button { model.undo() } label: { Image(systemName: "arrow.uturn.backward") }
+                    .buttonStyle(StickerButtonStyle(pastel: .lavender, size: size))
+                    .disabled(!model.canUndo)
+                    .accessibilityLabel(lang.text("Undo"))
+                    .accessibilityIdentifier("history.undo")
+
+                Button { model.redo() } label: { Image(systemName: "arrow.uturn.forward") }
+                    .buttonStyle(StickerButtonStyle(pastel: .lavender, size: size))
+                    .disabled(!model.canRedo)
+                    .accessibilityLabel(lang.text("Redo"))
+                    .accessibilityIdentifier("history.redo")
+
+                Button { confirmingReset = true } label: { Image(systemName: "trash.fill") }
+                    .buttonStyle(StickerButtonStyle(pastel: .peach, size: size))
+                    .disabled(!model.hasPaint)
+                    .accessibilityLabel(lang.text("Clear picture"))
+                    .accessibilityIdentifier("history.reset")
             }
+            .padding(.horizontal, Brand.Spacing.m)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .foregroundStyle(.primary)
-        .padding(.top, 4)
+        .frame(height: Brand.Touch.childTool + Brand.Depth.edge + 8)
+        .confirmationDialog(lang.text("Start this picture again?"), isPresented: $confirmingReset, titleVisibility: .visible) {
+            Button(lang.text("Start over"), role: .destructive) {
+                model.reset()
+                sound.play(.chime)
+            }
+            Button(lang.text("Keep coloring"), role: .cancel) {}
+        } message: {
+            Text(lang.text("You can still bring it back with Undo."))
+        }
     }
 }
 
+extension ColoringModel.BrushSize {
+    var next: Self {
+        switch self {
+        case .small: .medium
+        case .medium: .large
+        case .large: .small
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .small: "Small brush"
+        case .medium: "Medium brush"
+        case .large: "Large brush"
+        }
+    }
+}
+
+/// The crayons. Order is the same in both languages; a grape ring and a
+/// check mark the chosen one.
 struct PaletteBar: View {
     @Binding var selected: RGBColor
     let language: String
     @Environment(LanguageService.self) private var lang
+    @Environment(SoundPlayer.self) private var sound
     @State private var custom: Color = .pink
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Palette.colors) { swatch in
-                    let isSelected = swatch.color == selected
-                    Button {
-                        selected = swatch.color
-                    } label: {
-                        Circle()
-                            .fill(swatch.color.swiftUIColor)
-                            .frame(width: 44, height: 44)
-                            .overlay(Circle().strokeBorder(.black.opacity(isSelected ? 0.7 : 0.15), lineWidth: isSelected ? 3 : 1))
-                            .scaleEffect(isSelected ? 1.1 : 1)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Palette.colors) { swatch in
+                        let isSelected = swatch.color == selected
+                        Button {
+                            selected = swatch.color
+                            sound.play(.tick)
+                        } label: {
+                            Swatch(color: swatch.color.swiftUIColor, selected: isSelected)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(language == "ar" ? swatch.arabicName : swatch.name)
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .accessibilityIdentifier("palette.\(swatch.id)")
+                        .id(swatch.id)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(language == "ar" ? swatch.arabicName : swatch.name)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .accessibilityIdentifier("palette.\(swatch.id)")
+                    ColorPicker(selection: $custom, supportsOpacity: false) {
+                        Text(lang.text("Custom color"))
+                    }
+                    .labelsHidden()
+                    .scaleEffect(1.5)
+                    .frame(width: 52, height: 52)
+                    .accessibilityIdentifier("palette.custom")
+                    .onChange(of: custom) { _, color in
+                        selected = RGBColor(color)
+                    }
                 }
-                ColorPicker(selection: $custom, supportsOpacity: false) {
-                    Text(lang.text("Custom color"))
-                }
-                .labelsHidden()
-                .frame(width: 44, height: 44)
-                .accessibilityIdentifier("palette.custom")
-                .onChange(of: custom) { _, color in
-                    selected = RGBColor(color)
-                }
+                .padding(.horizontal, Brand.Spacing.l)
+                .padding(.vertical, Brand.Spacing.m)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .onAppear {
+                if let current = Palette.colors.first(where: { $0.color == selected }) { proxy.scrollTo(current.id) }
+            }
         }
+        .background(Brand.lavenderMist)
         // Palette order is the same in both languages.
         .environment(\.layoutDirection, .leftToRight)
-        .animation(.easeOut(duration: 0.15), value: selected)
+        .animation(Brand.spring, value: selected)
     }
 }
 
-#Preview {
-    ColoringScreen(store: nil)
-        .environment(LanguageService(override: .ar))
+private struct Swatch: View {
+    let color: Color
+    let selected: Bool
+
+    var body: some View {
+        Circle()
+            .fill(color)
+            .overlay(Circle().strokeBorder(Brand.plum.opacity(0.18), lineWidth: 1.5))
+            .frame(width: 52, height: 52)
+            .padding(4)
+            .overlay {
+                if selected { Circle().strokeBorder(Brand.grape, lineWidth: Brand.Depth.ring) }
+            }
+            .overlay(alignment: .topTrailing) {
+                if selected { SelectionCheck() }
+            }
+            .scaleEffect(selected ? 1.08 : 1)
+    }
 }
