@@ -1,0 +1,96 @@
+{
+  "illustration_id": "jellyfish_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "jellyfish_001.svg",
+  "svg_sha256": "b42fcf4f60f2af0f03b5de92881502311adaa30a82386cf5f281be1816a7519c",
+  "title": {
+    "en": "Jolly Jellyfish",
+    "ar": "قنديل البحر المرح"
+  },
+  "regions": [
+    {
+      "id": "sand",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sand",
+        "ar": "الرمل"
+      }
+    },
+    {
+      "id": "rocks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocks",
+        "ar": "الصخور"
+      }
+    },
+    {
+      "id": "starfish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Starfish",
+        "ar": "نجم البحر"
+      }
+    },
+    {
+      "id": "fish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little fish",
+        "ar": "الأسماك الصغيرة"
+      }
+    },
+    {
+      "id": "tentacles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tentacles",
+        "ar": "المجسات"
+      }
+    },
+    {
+      "id": "frills",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Frills",
+        "ar": "الحواف"
+      }
+    },
+    {
+      "id": "bell",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bell",
+        "ar": "المظلة"
+      }
+    },
+    {
+      "id": "bell_pattern",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bell pattern",
+        "ar": "نقش المظلة"
+      }
+    },
+    {
+      "id": "cheeks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cheeks",
+        "ar": "الخدّان"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

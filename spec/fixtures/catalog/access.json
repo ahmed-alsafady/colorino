@@ -1,0 +1,64 @@
+{
+  "description": "Page access (spec/catalog-v1.md §3). For each case, `owned_packs` are the packs the device owns and `expect` gives the access of every page in the catalog.",
+  "catalog": {
+    "catalog_version": 1,
+    "sections": [
+      { "section_id": "animals", "title": { "en": "Animals", "ar": "الحيوانات" }, "icon": "paw" },
+      { "section_id": "adventures", "title": { "en": "Adventures", "ar": "مغامرات" }, "icon": "compass" }
+    ],
+    "packs": [
+      {
+        "pack_id": "ocean_pack",
+        "product_ids": { "ios": "test.pack.ocean", "android": "test_pack_ocean" },
+        "title": { "en": "Ocean", "ar": "المحيط" },
+        "description": { "en": "Sea pages.", "ar": "صفحات البحر." },
+        "color": "sky"
+      },
+      {
+        "pack_id": "space_pack",
+        "product_ids": { "ios": "test.pack.space", "android": "test_pack_space" },
+        "title": { "en": "Space", "ar": "الفضاء" },
+        "description": { "en": "Space pages.", "ar": "صفحات الفضاء." },
+        "color": "lavender"
+      }
+    ],
+    "books": [
+      { "book_id": "pets", "title": { "en": "Pets", "ar": "الحيوانات الأليفة" }, "color": "mint", "section": "animals", "style": "classic", "ages": [2, 6], "pages": ["cat", "dog"] },
+      { "book_id": "sea", "title": { "en": "Sea", "ar": "البحر" }, "color": "sky", "section": "adventures", "style": "modern", "ages": [4, 10], "pack": "ocean_pack", "pages": ["octopus", "turtle", "whale"] },
+      { "book_id": "stars", "title": { "en": "Stars", "ar": "النجوم" }, "color": "lavender", "section": "adventures", "style": "modern", "ages": [5, 10], "pack": "space_pack", "free_pages": 2, "pages": ["planet", "moon", "comet"] },
+      { "book_id": "more_sea", "title": { "en": "More sea", "ar": "المزيد من البحر" }, "color": "sky", "section": "adventures", "style": "classic", "ages": [3, 8], "pack": "ocean_pack", "free_pages": 0, "pages": ["crab", "shell"] }
+    ]
+  },
+  "cases": [
+    {
+      "name": "nothing owned: free books open, first free_pages preview, rest locked",
+      "owned_packs": [],
+      "expect": {
+        "cat": "free", "dog": "free",
+        "octopus": "preview", "turtle": "locked", "whale": "locked",
+        "planet": "preview", "moon": "preview", "comet": "locked",
+        "crab": "locked", "shell": "locked"
+      }
+    },
+    {
+      "name": "one pack unlocks every book it covers",
+      "owned_packs": ["ocean_pack"],
+      "expect": {
+        "cat": "free", "dog": "free",
+        "octopus": "owned", "turtle": "owned", "whale": "owned",
+        "planet": "preview", "moon": "preview", "comet": "locked",
+        "crab": "owned", "shell": "owned"
+      }
+    },
+    {
+      "name": "everything owned; unknown owned pack ids are ignored",
+      "owned_packs": ["ocean_pack", "space_pack", "retired_pack"],
+      "expect": {
+        "cat": "free", "dog": "free",
+        "octopus": "owned", "turtle": "owned", "whale": "owned",
+        "planet": "owned", "moon": "owned", "comet": "owned",
+        "crab": "owned", "shell": "owned"
+      }
+    }
+  ]
+}

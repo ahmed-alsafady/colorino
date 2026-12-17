@@ -1,40 +1,89 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://colorino.app/schemas/catalog-v1.schema.json",
-  "title": "Colorino bundled catalog, version 1",
-  "description": "The books of coloring pages that ship inside the apps (content/catalog.json). Every page id names an illustration under content/illustrations/. Phase 2 replaces the bundled file with a downloaded, signed catalog of the same shape.",
+  "title": "Colorino catalog, version 1",
+  "description": "Books of coloring pages, the sections they are shown in and the packs that unlock paid books (spec/catalog-v1.md). Milestone 01 bundles it as content/catalog.json; Phase 5 downloads a signed file of the same shape.",
   "type": "object",
-  "required": ["catalog_version", "books"],
+  "required": ["catalog_version", "sections", "packs", "books"],
   "additionalProperties": false,
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "text": {
+      "type": "object",
+      "required": ["en", "ar"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "ar": { "type": "string", "minLength": 1 }
+      }
+    },
+    "pastel": {
+      "enum": ["lavender", "mint", "peach", "butter", "sky"],
+      "description": "A pastel surface color from brand/tokens (color.pastel)."
+    },
+    "age": { "type": "integer", "minimum": 2, "maximum": 10 }
+  },
   "properties": {
     "catalog_version": { "const": 1 },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["section_id", "title", "icon"],
+        "additionalProperties": false,
+        "properties": {
+          "section_id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/text" },
+          "icon": { "enum": ["paw", "leaf", "wheel", "shapes", "compass"] }
+        }
+      }
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pack_id", "product_ids", "title", "description", "color"],
+        "additionalProperties": false,
+        "properties": {
+          "pack_id": { "$ref": "#/$defs/id" },
+          "product_ids": {
+            "type": "object",
+            "required": ["ios", "android"],
+            "additionalProperties": false,
+            "properties": {
+              "ios": { "type": "string", "pattern": "^[A-Za-z0-9._]{1,100}$" },
+              "android": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._]{0,99}$" }
+            }
+          },
+          "title": { "$ref": "#/$defs/text" },
+          "description": { "$ref": "#/$defs/text" },
+          "color": { "$ref": "#/$defs/pastel" },
+          "sample": { "type": "boolean" }
+        }
+      }
+    },
     "books": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["book_id", "title", "color", "pages"],
+        "required": ["book_id", "title", "color", "section", "style", "ages", "pages"],
         "additionalProperties": false,
         "properties": {
-          "book_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
-          "title": {
-            "type": "object",
-            "required": ["en", "ar"],
-            "additionalProperties": false,
-            "properties": {
-              "en": { "type": "string", "minLength": 1 },
-              "ar": { "type": "string", "minLength": 1 }
-            }
-          },
-          "color": {
-            "enum": ["lavender", "mint", "peach", "butter", "sky"],
-            "description": "The book's pastel surface color from brand/tokens (color.pastel)."
-          },
+          "book_id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/text" },
+          "color": { "$ref": "#/$defs/pastel" },
+          "section": { "$ref": "#/$defs/id" },
+          "style": { "enum": ["classic", "modern"] },
+          "ages": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/age" }, { "$ref": "#/$defs/age" }], "minItems": 2, "maxItems": 2 },
+          "pack": { "$ref": "#/$defs/id" },
+          "free_pages": { "type": "integer", "minimum": 0 },
           "pages": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" }
+            "items": { "$ref": "#/$defs/id" }
           }
         }
       }

@@ -1,29 +1,103 @@
 {
   "catalog_version": 1,
+  "sections": [
+    { "section_id": "animals", "title": { "en": "Animals", "ar": "الحيوانات" }, "icon": "paw" },
+    { "section_id": "nature", "title": { "en": "Nature", "ar": "الطبيعة" }, "icon": "leaf" },
+    { "section_id": "on_the_move", "title": { "en": "On the Move", "ar": "هيا نتحرك" }, "icon": "wheel" },
+    { "section_id": "shapes_and_fun", "title": { "en": "Shapes and Fun", "ar": "أشكال ومرح" }, "icon": "shapes" },
+    { "section_id": "adventures", "title": { "en": "Adventures", "ar": "مغامرات" }, "icon": "compass" }
+  ],
+  "packs": [
+    {
+      "pack_id": "ocean_pack",
+      "product_ids": { "ios": "app.colorino.ios.pack.ocean", "android": "pack_ocean" },
+      "title": { "en": "Under the Sea", "ar": "تحت البحر" },
+      "description": {
+        "en": "Dive in with an octopus, a sea turtle, a jellyfish and a little submarine.",
+        "ar": "اغطس مع الأخطبوط والسلحفاة البحرية وقنديل البحر والغواصة الصغيرة."
+      },
+      "color": "sky",
+      "sample": true
+    },
+    {
+      "pack_id": "space_pack",
+      "product_ids": { "ios": "app.colorino.ios.pack.space", "android": "pack_space" },
+      "title": { "en": "Space Explorers", "ar": "مستكشفو الفضاء" },
+      "description": {
+        "en": "Blast off to a ringed planet, a friendly flying saucer, a robot pal and a moon rover.",
+        "ar": "انطلق إلى كوكب ذي حلقات وصحن طائر ودود وصديق روبوت ومركبة على القمر."
+      },
+      "color": "lavender",
+      "sample": true
+    }
+  ],
   "books": [
     {
       "book_id": "animal_friends",
       "title": { "en": "Animal Friends", "ar": "أصدقاء الحيوانات" },
       "color": "mint",
+      "section": "animals",
+      "style": "classic",
+      "ages": [2, 6],
       "pages": ["cat_001", "dinosaur_001", "fish_001", "owl_001"]
     },
     {
-      "book_id": "first_shapes",
-      "title": { "en": "First Shapes", "ar": "أشكالي الأولى" },
+      "book_id": "geo_zoo",
+      "title": { "en": "Geo Zoo", "ar": "حديقة الأشكال" },
       "color": "peach",
-      "pages": ["balloons_001", "star_001", "icecream_001"]
+      "section": "animals",
+      "style": "modern",
+      "ages": [4, 10],
+      "pages": ["fox_001", "penguin_001", "whale_001", "bear_001"]
     },
     {
       "book_id": "garden_and_sky",
       "title": { "en": "Garden and Sky", "ar": "الحديقة والسماء" },
       "color": "butter",
+      "section": "nature",
+      "style": "classic",
+      "ages": [2, 6],
       "pages": ["flower_001", "sun_001", "butterfly_001", "tree_001"]
     },
     {
       "book_id": "lets_go",
       "title": { "en": "Let's Go!", "ar": "هيا ننطلق!" },
       "color": "sky",
+      "section": "on_the_move",
+      "style": "classic",
+      "ages": [3, 7],
       "pages": ["car_001", "rocket_001", "boat_001", "house_001"]
+    },
+    {
+      "book_id": "first_shapes",
+      "title": { "en": "First Shapes", "ar": "أشكالي الأولى" },
+      "color": "peach",
+      "section": "shapes_and_fun",
+      "style": "classic",
+      "ages": [2, 5],
+      "pages": ["balloons_001", "star_001", "icecream_001"]
+    },
+    {
+      "book_id": "under_the_sea",
+      "title": { "en": "Under the Sea", "ar": "تحت البحر" },
+      "color": "sky",
+      "section": "adventures",
+      "style": "modern",
+      "ages": [4, 10],
+      "pack": "ocean_pack",
+      "free_pages": 1,
+      "pages": ["octopus_001", "turtle_001", "jellyfish_001", "submarine_001"]
+    },
+    {
+      "book_id": "space_explorers",
+      "title": { "en": "Space Explorers", "ar": "مستكشفو الفضاء" },
+      "color": "lavender",
+      "section": "adventures",
+      "style": "modern",
+      "ages": [5, 10],
+      "pack": "space_pack",
+      "free_pages": 1,
+      "pages": ["planet_001", "ufo_001", "robot_001", "moonbase_001"]
     }
   ]
 }

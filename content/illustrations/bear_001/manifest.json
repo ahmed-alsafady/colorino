@@ -1,0 +1,152 @@
+{
+  "illustration_id": "bear_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "bear_001.svg",
+  "svg_sha256": "ac6270b235321376ba46cf5f07b20e3a1ba7203be03c119d4ff91a93c68c31e6",
+  "title": {
+    "en": "Bear with a Heart",
+    "ar": "الدب والقلب"
+  },
+  "regions": [
+    {
+      "id": "sun",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun",
+        "ar": "الشمس"
+      }
+    },
+    {
+      "id": "mountains",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Mountains",
+        "ar": "الجبال"
+      }
+    },
+    {
+      "id": "snow",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Snow caps",
+        "ar": "قمم الثلج"
+      }
+    },
+    {
+      "id": "grass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Grass",
+        "ar": "العشب"
+      }
+    },
+    {
+      "id": "ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ears",
+        "ar": "الأذنان"
+      }
+    },
+    {
+      "id": "inner_ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Inside the ears",
+        "ar": "داخل الأذنين"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "belly",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tummy",
+        "ar": "البطن"
+      }
+    },
+    {
+      "id": "legs",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Legs",
+        "ar": "الساقان"
+      }
+    },
+    {
+      "id": "foot_pads",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Foot pads",
+        "ar": "باطن القدمين"
+      }
+    },
+    {
+      "id": "heart",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Heart",
+        "ar": "القلب"
+      }
+    },
+    {
+      "id": "arms",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Arms",
+        "ar": "الذراعان"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "muzzle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Muzzle",
+        "ar": "الخطم"
+      }
+    },
+    {
+      "id": "nose",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Nose",
+        "ar": "الأنف"
+      }
+    },
+    {
+      "id": "cheeks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cheeks",
+        "ar": "الخدّان"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts."
+  }
+}

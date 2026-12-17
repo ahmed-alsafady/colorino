@@ -1,0 +1,96 @@
+{
+  "illustration_id": "turtle_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "turtle_001.svg",
+  "svg_sha256": "b6d73474d44d90681f528e8fb9d74f266b191879e0ee9ccfd800b1652567dd1c",
+  "title": {
+    "en": "Sea Turtle",
+    "ar": "السلحفاة البحرية"
+  },
+  "regions": [
+    {
+      "id": "seagrass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sea grass",
+        "ar": "الأعشاب البحرية"
+      }
+    },
+    {
+      "id": "fish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little fish",
+        "ar": "الأسماك الصغيرة"
+      }
+    },
+    {
+      "id": "bubbles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bubbles",
+        "ar": "الفقاعات"
+      }
+    },
+    {
+      "id": "flippers",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flippers",
+        "ar": "الزعانف"
+      }
+    },
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "shell",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Shell",
+        "ar": "الصدفة"
+      }
+    },
+    {
+      "id": "middle_plate",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Middle plate",
+        "ar": "القطعة الوسطى"
+      }
+    },
+    {
+      "id": "plates",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Shell plates",
+        "ar": "قطع الصدفة"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

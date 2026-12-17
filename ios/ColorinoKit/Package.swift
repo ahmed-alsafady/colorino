@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "SVGProfile", targets: ["SVGProfile"]),
         .library(name: "ColoringRender", targets: ["ColoringRender"]),
         .library(name: "ArtworkStorage", targets: ["ArtworkStorage"]),
+        .library(name: "ContentCatalog", targets: ["ContentCatalog"]),
     ],
     targets: [
         // Pure Swift (Foundation only): artwork model, commands, undo history,
@@ -31,6 +32,10 @@ let package = Package(
         // Saved artwork on disk: atomic writes, last-good backup, fallback on read.
         .target(name: "ArtworkStorage", dependencies: ["ColoringCore"]),
         .testTarget(name: "ArtworkStorageTests", dependencies: ["ArtworkStorage", "ColoringCore"]),
+        // The catalog of books, sections and paid packs, its consistency rules
+        // and page access (spec/catalog-v1.md). Foundation only.
+        .target(name: "ContentCatalog"),
+        .testTarget(name: "ContentCatalogTests", dependencies: ["ContentCatalog"]),
     ],
     swiftLanguageModes: [.v6]
 )

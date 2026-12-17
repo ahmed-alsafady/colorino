@@ -1,0 +1,144 @@
+{
+  "illustration_id": "penguin_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "penguin_001.svg",
+  "svg_sha256": "d49aba831d74371548ec0c5b3cdc8b4b8d2fdb24fd6e8b8cba77cb8ff0e1592a",
+  "title": {
+    "en": "Penguin on the Ice",
+    "ar": "البطريق على الجليد"
+  },
+  "regions": [
+    {
+      "id": "snowflakes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Snowflakes",
+        "ar": "ندف الثلج"
+      }
+    },
+    {
+      "id": "icebergs",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Icebergs",
+        "ar": "الجبال الجليدية"
+      }
+    },
+    {
+      "id": "iceberg_shade",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Iceberg shadows",
+        "ar": "ظلال الجبال الجليدية"
+      }
+    },
+    {
+      "id": "sea",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sea",
+        "ar": "البحر"
+      }
+    },
+    {
+      "id": "ice_floe",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ice floe",
+        "ar": "قطعة الجليد"
+      }
+    },
+    {
+      "id": "feet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Feet",
+        "ar": "القدمان"
+      }
+    },
+    {
+      "id": "wings",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Wings",
+        "ar": "الجناحان"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "belly",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tummy",
+        "ar": "البطن"
+      }
+    },
+    {
+      "id": "face",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Face",
+        "ar": "الوجه"
+      }
+    },
+    {
+      "id": "scarf",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Scarf",
+        "ar": "الوشاح"
+      }
+    },
+    {
+      "id": "scarf_stripes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Scarf stripes",
+        "ar": "خطوط الوشاح"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العينان"
+      }
+    },
+    {
+      "id": "cheeks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cheeks",
+        "ar": "الخدّان"
+      }
+    },
+    {
+      "id": "beak",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Beak",
+        "ar": "المنقار"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts."
+  }
+}

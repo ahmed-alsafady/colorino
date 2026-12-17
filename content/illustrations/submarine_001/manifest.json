@@ -1,0 +1,136 @@
+{
+  "illustration_id": "submarine_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "submarine_001.svg",
+  "svg_sha256": "6036b7d56a0d50a476ecf0c8de0683ecc9a865ecb5f423dc84336d859e129433",
+  "title": {
+    "en": "Little Submarine",
+    "ar": "الغواصة الصغيرة"
+  },
+  "regions": [
+    {
+      "id": "sea_floor",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sea floor",
+        "ar": "قاع البحر"
+      }
+    },
+    {
+      "id": "rocks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocks",
+        "ar": "الصخور"
+      }
+    },
+    {
+      "id": "seaweed",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Seaweed",
+        "ar": "الأعشاب البحرية"
+      }
+    },
+    {
+      "id": "fish",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little fish",
+        "ar": "الأسماك الصغيرة"
+      }
+    },
+    {
+      "id": "bubbles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bubbles",
+        "ar": "الفقاعات"
+      }
+    },
+    {
+      "id": "light",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Light beam",
+        "ar": "شعاع الضوء"
+      }
+    },
+    {
+      "id": "periscope",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Periscope",
+        "ar": "المنظار"
+      }
+    },
+    {
+      "id": "tower",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tower",
+        "ar": "البرج"
+      }
+    },
+    {
+      "id": "tail_fin",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail fin",
+        "ar": "زعنفة الذيل"
+      }
+    },
+    {
+      "id": "propeller",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Propeller",
+        "ar": "المروحة"
+      }
+    },
+    {
+      "id": "hull",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "stripe",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stripe",
+        "ar": "الشريط"
+      }
+    },
+    {
+      "id": "rims",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Window rims",
+        "ar": "إطارات النوافذ"
+      }
+    },
+    {
+      "id": "windows",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Windows",
+        "ar": "النوافذ"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}
