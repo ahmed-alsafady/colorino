@@ -49,7 +49,19 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version && swift --version
       - name: Test ColorinoKit (engine, against spec/fixtures)
+        env:
+          NAME_PAGES_OUT: ${{ runner.temp }}/name-pages
         run: swift test --package-path ios/ColorinoKit
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: tools/content-pipeline/package-lock.json
+      - name: Check the generated name pages with the content pipeline
+        working-directory: tools/content-pipeline
+        run: |
+          npm ci
+          npx tsx src/cli.ts validate "$RUNNER_TEMP/name-pages"
       - name: Build the app and run UI tests on an iOS Simulator
         run: |
           # Use the first available iPhone simulator of the newest iOS runtime.

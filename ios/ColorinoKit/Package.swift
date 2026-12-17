@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "ColoringRender", targets: ["ColoringRender"]),
         .library(name: "ArtworkStorage", targets: ["ArtworkStorage"]),
         .library(name: "ContentCatalog", targets: ["ContentCatalog"]),
+        .library(name: "NamePages", targets: ["NamePages"]),
     ],
     targets: [
         // Pure Swift (Foundation only): artwork model, commands, undo history,
@@ -36,6 +37,10 @@ let package = Package(
         // and page access (spec/catalog-v1.md). Foundation only.
         .target(name: "ContentCatalog"),
         .testTarget(name: "ContentCatalogTests", dependencies: ["ContentCatalog"]),
+        // Name pages (spec/name-pages-v1.md): name rules, layout, and the
+        // CoreText generator that writes a profile page from a template.
+        .target(name: "NamePages", dependencies: ["ColoringCore", "SVGProfile"]),
+        .testTarget(name: "NamePagesTests", dependencies: ["NamePages", "SVGProfile", "ColoringCore"]),
     ],
     swiftLanguageModes: [.v6]
 )

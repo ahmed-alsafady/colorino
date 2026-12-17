@@ -134,14 +134,14 @@ The page's regions are, in paint order:
 1. The template's decoration regions, in their order.
 2. The letters of name 1, then of name 2, in the order the text system lays out the glyphs (left to right for Latin; for Arabic, the platform's visual order).
 
-Each **glyph with ink** becomes one region: its outline from the font, placed by the layout, with `fill-rule="nonzero"`. A glyph that stands for several letters (such as the Arabic lam-alef ligature) is one region. Spaces have no ink and no region. The dots of `i`, `j` and Arabic letters belong to their letter's region.
+Each **glyph with ink** becomes one region: its outline from the font, placed by the layout, with `fill-rule="nonzero"`. A glyph that stands for several letters (such as the Arabic lam-alef ligature) is one region. Spaces have no ink and no region. Hyphens and apostrophes are drawn and colored like letters. The dots of `i`, `j` and Arabic letters belong to their letter's region.
 
 Letter region ids are `name<k>_letter_<nn>`: `k` is 1 or 2, `nn` counts from `01` in paint order. Manifest labels are `"Letter X"` and `"حرف X"`, where `X` is the text of the glyph's characters. Default color `#FFFFFF`.
 
 ### 5.2 Line art
 
 1. The template's line art, in its order.
-2. One path for the letter outlines of the whole page: every letter outline stroked with a band `line_width` wide centred on it (round joins), the bands merged into one shape with nonzero winding, drawn in `#3E3654`. Merging hides seams where joined Arabic letters meet and where Latin outlines touch.
+2. One path for the letter outlines of the whole page: every letter outline stroked with a band `line_width` wide centred on it (round joins and caps), the bands merged into one shape, drawn in `#3E3654` with `fill-rule="evenodd"` (merged contours never overlap, so even-odd fills exactly the bands). Merging hides seams where joined Arabic letters meet and where Latin outlines touch.
 
 Letter fills reach the middle of their outline, so no unpainted seam shows (profile section 4.3).
 
@@ -150,7 +150,7 @@ Letter fills reach the middle of their outline, so no unpainted seam shows (prof
 The generated SVG MUST pass the profile reader. In particular, the generator:
 
 - writes only `M`, `L`, `Q`, `C` and `Z`, absolute, with at most 3 decimals, closing every subpath;
-- drops any subpath of a letter outline whose area is under 1 square unit (stroking and merging can leave slivers);
+- drops any subpath it writes whose area is under 1 square unit (stroking and merging can leave slivers), and any subpath without segments;
 - keeps the template's viewBox, sets `data-colorino-id` to the page id and `data-colorino-version` to 1;
 - writes a manifest with the template's decoration regions and labels, then the letters; title `{ "en": <names joined with " & ">, "ar": <names joined with " و "> }`; license owner `Colorino` with notes naming the template; and the SHA-256 of the SVG bytes.
 
