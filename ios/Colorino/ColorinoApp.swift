@@ -1,4 +1,5 @@
 import ArtworkStorage
+import ContentCatalog
 import SwiftUI
 
 /// Composition root: builds the services once and hands them to the views.
@@ -9,6 +10,8 @@ struct ColorinoApp: App {
     @State private var sound: SoundPlayer
     @State private var library: PageLibrary
     @State private var gate: ParentGate
+    @State private var shop: Shop
+    @State private var navigator: AppNavigator
     private let catalog: Catalog
     private let launch: LaunchOptions
 
@@ -27,7 +30,19 @@ struct ColorinoApp: App {
         _language = State(initialValue: LanguageService(override: launch.language))
         _library = State(initialValue: PageLibrary(store: root.map { ArtworkStore(root: $0) }))
         _gate = State(initialValue: ParentGate(alwaysOpen: launch.skipParentalGate))
-        catalog = Catalog.loadBundled()
+        let catalog = Catalog.loadBundled()
+        self.catalog = catalog
+        _shop = State(initialValue: Shop(catalog: catalog, backend: Self.storeBackend(launch)))
+        _navigator = State(initialValue: AppNavigator(tab: launch.tab ?? .color))
+    }
+
+    private static func storeBackend(_ launch: LaunchOptions) -> StoreBackend {
+        #if DEBUG
+        if launch.fakeStore {
+            return FakeStoreBackend(owned: launch.ownedProducts)
+        }
+        #endif
+        return StoreKitBackend()
     }
 
     var body: some Scene {
@@ -38,6 +53,8 @@ struct ColorinoApp: App {
                 .environment(sound)
                 .environment(library)
                 .environment(gate)
+                .environment(shop)
+                .environment(navigator)
                 .environment(\.locale, language.locale)
                 .environment(\.layoutDirection, language.layoutDirection)
                 .preferredColorScheme(.light)
@@ -55,6 +72,9 @@ struct LaunchOptions {
     var splashHold = false
     var skipParentalGate = false
     var openPage: String?
+    var tab: AppTab?
+    var fakeStore = false
+    var ownedProducts: Set<String> = []
 
     init(arguments: [String]) {
         #if DEBUG
@@ -74,7 +94,50 @@ struct LaunchOptions {
         skipParentalGate = arguments.contains("--skip-parental-gate")
         // Open straight onto a page: --open-page dinosaur_001
         openPage = value(after: "--open-page")
+        // Start on a tab: --tab books | art | shop
+        tab = value(after: "--tab").flatMap(AppTab.init(rawValue:))
+        // Buy from an in-memory store instead of StoreKit, optionally owning
+        // some products already: --fake-store --owned app.colorino.ios.pack.ocean
+        fakeStore = arguments.contains("--fake-store")
+        ownedProducts = Set((value(after: "--owned") ?? "").split(separator: ",").map(String.init))
         #endif
+    }
+}
+
+/// The four tabs (ADR 013).
+enum AppTab: String, Hashable {
+    case color, books, art, shop
+}
+
+/// Which tab is showing and each tab's stack of screens.
+@MainActor
+@Observable
+final class AppNavigator {
+    var tab: AppTab
+    var colorPath: [Route] = []
+    var booksPath: [Route] = []
+    var artPath: [Route] = []
+    /// The pack the shop should point at after a child asked a grown-up.
+    var highlightedPack: String?
+
+    init(tab: AppTab = .color) {
+        self.tab = tab
+    }
+
+    /// Opens a page on the current tab's stack.
+    func open(_ route: Route) {
+        switch tab {
+        case .color, .shop:
+            tab = .color
+            colorPath.append(route)
+        case .books: booksPath.append(route)
+        case .art: artPath.append(route)
+        }
+    }
+
+    func showShop(for packID: String?) {
+        highlightedPack = packID
+        tab = .shop
     }
 }
 
@@ -82,25 +145,43 @@ struct RootView: View {
     let catalog: Catalog
     let launch: LaunchOptions
     @Environment(ParentGate.self) private var gate
-    @State private var path: [Route] = []
+    @Environment(Shop.self) private var shop
+    @Environment(AppNavigator.self) private var navigator
+    @Environment(LanguageService.self) private var lang
     @State private var showingSplash = true
 
     var body: some View {
         @Bindable var gate = gate
+        @Bindable var navigator = navigator
         ZStack {
-            NavigationStack(path: $path) {
-                HomeScreen(catalog: catalog)
-                    .navigationDestination(for: Route.self) { route in
-                        switch route {
-                        case let .book(id):
-                            if let book = catalog.book(id) {
-                                BookScreen(book: book, catalog: catalog)
-                            }
-                        case let .page(id):
-                            ColoringScreen(pageID: id)
-                        }
-                    }
+            TabView(selection: $navigator.tab) {
+                NavigationStack(path: $navigator.colorPath) {
+                    HomeScreen(catalog: catalog).routes(catalog)
+                }
+                .tabItem { Label(lang.text("Color"), systemImage: "paintbrush.pointed.fill") }
+                .tag(AppTab.color)
+
+                NavigationStack(path: $navigator.booksPath) {
+                    BooksScreen(catalog: catalog).routes(catalog)
+                }
+                .tabItem { Label(lang.text("Books"), systemImage: "books.vertical.fill") }
+                .tag(AppTab.books)
+
+                NavigationStack(path: $navigator.artPath) {
+                    MyArtScreen(catalog: catalog).routes(catalog)
+                }
+                .tabItem { Label(lang.text("My Art"), systemImage: "photo.on.rectangle.angled") }
+                .tag(AppTab.art)
+
+                NavigationStack {
+                    ShopScreen(catalog: catalog)
+                }
+                .tabItem { Label(lang.text("Shop"), systemImage: "bag.fill") }
+                .tag(AppTab.shop)
             }
+            .toolbarBackground(Brand.cream, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+
             if showingSplash {
                 SplashView(forced: launch.splashVariant, hold: launch.splashHold) {
                     withAnimation(.easeInOut(duration: 0.3)) { showingSplash = false }
@@ -112,11 +193,47 @@ struct RootView: View {
         .sheet(isPresented: $gate.isPresented, onDismiss: { gate.sheetDismissed() }) {
             ParentGateView(gate: gate)
         }
+        .task { await shop.start() }
         .onAppear {
             if launch.skipSplash { showingSplash = false }
-            if let page = launch.openPage, path.isEmpty {
-                if let book = catalog.book(containing: page) { path = [.book(book.id), .page(page)] } else { path = [.page(page)] }
+            if let page = launch.openPage, navigator.colorPath.isEmpty {
+                navigator.tab = .color
+                if let book = catalog.book(containing: page) {
+                    navigator.colorPath = [.book(book.id), .page(page)]
+                } else {
+                    navigator.colorPath = [.page(page)]
+                }
             }
         }
+    }
+}
+
+/// The screens every tab's stack can show.
+private struct RouteDestinations: ViewModifier {
+    let catalog: Catalog
+    @Environment(Shop.self) private var shop
+
+    func body(content: Content) -> some View {
+        content.navigationDestination(for: Route.self) { route in
+            switch route {
+            case let .book(id):
+                if let book = catalog.book(id) {
+                    BookScreen(book: book, catalog: catalog)
+                }
+            case let .page(id):
+                // A locked page never opens for coloring, however it was reached.
+                if shop.access(of: id).opens {
+                    ColoringScreen(pageID: id)
+                } else {
+                    LockedPageScreen(pageID: id, catalog: catalog)
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    func routes(_ catalog: Catalog) -> some View {
+        modifier(RouteDestinations(catalog: catalog))
     }
 }

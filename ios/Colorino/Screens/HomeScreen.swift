@@ -1,3 +1,4 @@
+import ContentCatalog
 import SwiftUI
 
 /// Where every child screen lives.
@@ -6,14 +7,22 @@ enum Route: Hashable {
     case page(String)
 }
 
-/// Home: the logo, a hello from Rino, pages the child was coloring, and the
-/// books. The grown-ups button opens the parent area through the gate.
+/// The Color tab: the logo, a hello from Rino with a surprise page, pages
+/// the child was coloring, new pages, and the books. The grown-ups button
+/// opens the parent area through the gate.
 struct HomeScreen: View {
     let catalog: Catalog
     @Environment(LanguageService.self) private var lang
     @Environment(PageLibrary.self) private var library
     @Environment(ParentGate.self) private var gate
+    @Environment(Shop.self) private var shop
+    @Environment(AppNavigator.self) private var navigator
     @State private var showingSettings = false
+
+    /// Pages from the modern-style books that the child can open now.
+    private var newPages: [String] {
+        catalog.books.filter { $0.style == .modern }.flatMap(\.pages).filter { shop.access(of: $0).opens }
+    }
 
     var body: some View {
         ScrollView {
@@ -21,6 +30,7 @@ struct HomeScreen: View {
                 header
                 greeting
                 if !library.recent.isEmpty { recent }
+                if !newPages.isEmpty { newShelf }
                 VStack(alignment: .leading, spacing: Brand.Spacing.m) {
                     Text(lang.text("Coloring books"))
                         .brandFont(.headline)
@@ -74,14 +84,68 @@ struct HomeScreen: View {
                 .scaledToFit()
                 .frame(width: 76, height: 76)
                 .accessibilityHidden(true)
-            Text(lang.text("What shall we color today?"))
-                .brandFont(.title)
-                .foregroundStyle(Brand.plum)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Brand.Spacing.m) {
+                Text(lang.text("What shall we color today?"))
+                    .brandFont(.title)
+                    .foregroundStyle(Brand.plum)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    surprise()
+                } label: {
+                    Label(lang.text("Surprise me!"), systemImage: "wand.and.stars")
+                        .brandFont(.label)
+                        .padding(.horizontal, Brand.Spacing.l)
+                        .frame(minHeight: Brand.Touch.childTool)
+                        .foregroundStyle(Brand.plum)
+                        .background(StickerBackground(fill: Brand.Pastel.butter.surface, edge: Brand.Pastel.butter.edge, radius: 22))
+                        .padding(.bottom, Brand.Depth.edge)
+                }
+                .buttonStyle(PressableCardStyle())
+                .accessibilityIdentifier("home.surprise")
+            }
         }
         .padding(Brand.Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(StickerBackground(fill: Brand.lavenderMist, edge: Brand.neutralEdge, radius: Brand.Radius.card))
+    }
+
+    private func surprise() {
+        let open = catalog.books.flatMap(\.pages).filter { shop.access(of: $0).opens }
+        guard let page = open.randomElement() else { return }
+        navigator.colorPath.append(.page(page))
+    }
+
+    private var newShelf: some View {
+        VStack(alignment: .leading, spacing: Brand.Spacing.m) {
+            HStack(spacing: Brand.Spacing.s) {
+                Text(lang.text("New pages"))
+                    .brandFont(.headline)
+                    .foregroundStyle(Brand.plum)
+                    .accessibilityAddTraits(.isHeader)
+                StyleTag(style: .modern)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Brand.Spacing.l) {
+                    ForEach(newPages, id: \.self) { id in
+                        NavigationLink(value: Route.page(id)) {
+                            VStack(spacing: Brand.Spacing.s) {
+                                PageThumbnail(pageID: id)
+                                    .frame(width: 120, height: 160)
+                                Text(catalog.pages[id]?.title.text(for: lang.code) ?? "")
+                                    .brandFont(.label)
+                                    .foregroundStyle(Brand.plum)
+                                    .lineLimit(1)
+                                    .frame(width: 120)
+                            }
+                        }
+                        .buttonStyle(PressableCardStyle())
+                        .accessibilityIdentifier("new.\(id)")
+                    }
+                }
+                .padding(.vertical, Brand.Spacing.s)
+                .padding(.horizontal, 2)
+            }
+        }
     }
 
     private var recent: some View {
@@ -122,6 +186,7 @@ struct HomeScreen: View {
 struct BookCard: View {
     let book: Book
     @Environment(LanguageService.self) private var lang
+    @Environment(Shop.self) private var shop
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Spacing.m) {
@@ -139,6 +204,14 @@ struct BookCard: View {
             .frame(height: 170)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
+
+            HStack(spacing: Brand.Spacing.s) {
+                StyleTag(style: book.style)
+                if book.packID != nil {
+                    PackTag(unlocked: shop.isUnlocked(book))
+                }
+                Spacer()
+            }
 
             HStack(alignment: .firstTextBaseline) {
                 Text(book.title.text(for: lang.code))
@@ -159,6 +232,36 @@ struct BookCard: View {
         .padding(Brand.Spacing.l)
         .background(StickerBackground(fill: book.pastel.surface, edge: book.pastel.edge, radius: Brand.Radius.card, depth: Brand.Depth.edgeLarge))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Classic" or "Modern": the picture style of a book.
+struct StyleTag: View {
+    let style: CatalogDocument.Style
+    @Environment(LanguageService.self) private var lang
+
+    var body: some View {
+        Label(lang.text(style == .modern ? "Modern" : "Classic"), systemImage: style == .modern ? "square.on.circle" : "scribble")
+            .brandFont(.caption)
+            .foregroundStyle(Brand.plum)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Brand.white.opacity(0.85)))
+    }
+}
+
+/// Marks a book that belongs to a pack: a lock until it is bought.
+struct PackTag: View {
+    let unlocked: Bool
+    @Environment(LanguageService.self) private var lang
+
+    var body: some View {
+        Label(lang.text(unlocked ? "Unlocked" : "Pack"), systemImage: unlocked ? "checkmark.seal.fill" : "lock.fill")
+            .brandFont(.caption)
+            .foregroundStyle(unlocked ? Brand.teal : Brand.grape)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Brand.white.opacity(0.85)))
     }
 }
 

@@ -1,0 +1,120 @@
+{
+  "illustration_id": "whale_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "whale_001.svg",
+  "svg_sha256": "2c4cc4f5ac1c0e9e646b1d1df21487aa85aa07115f1b864503d45d3172795a36",
+  "title": {
+    "en": "Happy Whale",
+    "ar": "الحوت السعيد"
+  },
+  "regions": [
+    {
+      "id": "sun",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun",
+        "ar": "الشمس"
+      }
+    },
+    {
+      "id": "clouds",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Clouds",
+        "ar": "الغيوم"
+      }
+    },
+    {
+      "id": "spout",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Water spout",
+        "ar": "نافورة الماء"
+      }
+    },
+    {
+      "id": "drops",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Drops",
+        "ar": "القطرات"
+      }
+    },
+    {
+      "id": "waves_back",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Far waves",
+        "ar": "الأمواج البعيدة"
+      }
+    },
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "belly",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tummy",
+        "ar": "البطن"
+      }
+    },
+    {
+      "id": "fin",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flipper",
+        "ar": "الزعنفة"
+      }
+    },
+    {
+      "id": "eye",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eye",
+        "ar": "العين"
+      }
+    },
+    {
+      "id": "waves_middle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Middle waves",
+        "ar": "الأمواج الوسطى"
+      }
+    },
+    {
+      "id": "waves_front",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Near waves",
+        "ar": "الأمواج القريبة"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts."
+  }
+}

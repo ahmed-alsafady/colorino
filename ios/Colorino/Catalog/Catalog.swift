@@ -1,28 +1,46 @@
 import ArtworkStorage
 import ColoringCore
 import ColoringRender
+import ContentCatalog
 import CoreGraphics
 import Foundation
 import Observation
 import SVGProfile
 
-/// Text in both app languages.
-struct LocalizedName: Decodable, Hashable, Sendable {
-    let en: String
-    let ar: String
-
-    func text(for languageCode: String) -> String {
-        languageCode == "ar" ? ar : en
-    }
-}
+typealias LocalizedName = ContentCatalog.LocalizedText
 
 /// A book of coloring pages from the bundled catalog (content/catalog.json,
-/// spec/schemas/catalog-v1.schema.json).
+/// spec/catalog-v1.md).
 struct Book: Identifiable, Hashable, Sendable {
     let id: String
     let title: LocalizedName
     let pastel: Brand.Pastel
+    let section: String
+    let style: CatalogDocument.Style
+    let ages: ClosedRange<Int>
+    /// The pack that unlocks this book; nil for a free book.
+    let packID: String?
     let pages: [String]
+}
+
+/// A shelf in the Books tab.
+struct BookSection: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: LocalizedName
+    let symbol: String
+    let books: [String]
+}
+
+/// Something a parent can buy: one purchase unlocks every book in it.
+struct Pack: Identifiable, Hashable, Sendable {
+    let id: String
+    let productID: String
+    let title: LocalizedName
+    let description: LocalizedName
+    let pastel: Brand.Pastel
+    /// Placeholder pages while the repository is public (ADR 013).
+    let sample: Bool
+    let books: [String]
 }
 
 struct CatalogPage: Identifiable, Hashable, Sendable {
@@ -30,8 +48,11 @@ struct CatalogPage: Identifiable, Hashable, Sendable {
     let title: LocalizedName
 }
 
-/// The books and pages that ship inside the app.
+/// The books, sections and packs that ship inside the app.
 struct Catalog: Sendable {
+    let document: CatalogDocument?
+    let sections: [BookSection]
+    let packs: [Pack]
     let books: [Book]
     let pages: [String: CatalogPage]
 
@@ -39,31 +60,41 @@ struct Catalog: Sendable {
 
     func book(containing pageID: String) -> Book? { books.first { $0.pages.contains(pageID) } }
 
-    static let empty = Catalog(books: [], pages: [:])
+    func pack(_ id: String?) -> Pack? { id.flatMap { id in packs.first { $0.id == id } } }
 
-    private struct File: Decodable {
-        struct Entry: Decodable {
-            let book_id: String
-            let title: LocalizedName
-            let color: String
-            let pages: [String]
-        }
+    func pack(forProductID productID: String) -> Pack? { packs.first { $0.productID == productID } }
 
-        let catalog_version: Int
-        let books: [Entry]
+    /// Every page's access for the packs this device owns (spec/catalog-v1.md §3).
+    func pageAccess(ownedPacks: Set<String>) -> [String: PageAccess] {
+        document?.pageAccess(ownedPacks: ownedPacks) ?? [:]
     }
 
-    /// Reads the bundled catalog and the title of every page it lists.
-    /// Pages whose files are missing are left out rather than shown broken.
+    static let empty = Catalog(document: nil, sections: [], packs: [], books: [], pages: [:])
+
+    /// Symbols for the catalog's section icon tokens.
+    static func symbol(for icon: String) -> String {
+        switch icon {
+        case "paw": "pawprint.fill"
+        case "leaf": "leaf.fill"
+        case "wheel": "car.fill"
+        case "shapes": "star.fill"
+        case "compass": "safari.fill"
+        default: "book.fill"
+        }
+    }
+
+    /// Reads the bundled catalog and the title of every page it lists. A
+    /// catalog that breaks the rules is refused; pages whose files are
+    /// missing are left out rather than shown broken.
     static func loadBundled(bundle: Bundle = .main) -> Catalog {
         guard let url = bundle.url(forResource: "catalog", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let file = try? JSONDecoder().decode(File.self, from: data),
-              file.catalog_version == 1
+              let document = try? CatalogDocument.decode(data),
+              document.issues().isEmpty
         else { return .empty }
         var pages: [String: CatalogPage] = [:]
         var books: [Book] = []
-        for entry in file.books {
+        for entry in document.books {
             var ids: [String] = []
             for id in entry.pages {
                 guard let manifest = try? PageAssets.manifest(id, bundle: bundle) else { continue }
@@ -71,9 +102,33 @@ struct Catalog: Sendable {
                 ids.append(id)
             }
             guard !ids.isEmpty else { continue }
-            books.append(Book(id: entry.book_id, title: entry.title, pastel: Brand.Pastel(rawValue: entry.color) ?? .lavender, pages: ids))
+            books.append(Book(
+                id: entry.id,
+                title: entry.title,
+                pastel: Brand.Pastel(rawValue: entry.color) ?? .lavender,
+                section: entry.section,
+                style: entry.style,
+                ages: entry.minAge ... entry.maxAge,
+                packID: entry.pack,
+                pages: ids
+            ))
         }
-        return Catalog(books: books, pages: pages)
+        let sections = document.sections.compactMap { section -> BookSection? in
+            let ids = books.filter { $0.section == section.id }.map(\.id)
+            return ids.isEmpty ? nil : BookSection(id: section.id, title: section.title, symbol: symbol(for: section.icon), books: ids)
+        }
+        let packs = document.packs.map { pack in
+            Pack(
+                id: pack.id,
+                productID: pack.productIDs.ios,
+                title: pack.title,
+                description: pack.description,
+                pastel: Brand.Pastel(rawValue: pack.color) ?? .lavender,
+                sample: pack.sample ?? false,
+                books: books.filter { $0.packID == pack.id }.map(\.id)
+            )
+        }
+        return Catalog(document: document, sections: sections, packs: packs, books: books, pages: pages)
     }
 }
 

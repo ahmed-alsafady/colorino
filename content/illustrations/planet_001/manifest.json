@@ -1,0 +1,88 @@
+{
+  "illustration_id": "planet_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "planet_001.svg",
+  "svg_sha256": "886fed04c32d125acdc69b37087d7c14b2530f1ef4c69a271f35b670ad46ffb7",
+  "title": {
+    "en": "Ringed Planet",
+    "ar": "الكوكب ذو الحلقات"
+  },
+  "regions": [
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "moon",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Moon",
+        "ar": "القمر"
+      }
+    },
+    {
+      "id": "craters",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Craters",
+        "ar": "الفوهات"
+      }
+    },
+    {
+      "id": "comet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Comet",
+        "ar": "المذنب"
+      }
+    },
+    {
+      "id": "ring_back",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Back of the ring",
+        "ar": "الحلقة الخلفية"
+      }
+    },
+    {
+      "id": "planet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Planet",
+        "ar": "الكوكب"
+      }
+    },
+    {
+      "id": "bands",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Planet stripes",
+        "ar": "خطوط الكوكب"
+      }
+    },
+    {
+      "id": "ring_front",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Front of the ring",
+        "ar": "الحلقة الأمامية"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

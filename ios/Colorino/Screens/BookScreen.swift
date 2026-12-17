@@ -1,12 +1,16 @@
+import ContentCatalog
 import SwiftUI
 
 /// A book's pages. Tapping a page opens it for coloring; the printer badge
-/// (behind the parental gate) prints it blank or as colored so far.
+/// (behind the parental gate) prints it blank or as colored so far. Pages of
+/// a pack that is not owned show a lock, except the free preview pages.
 struct BookScreen: View {
     let book: Book
     let catalog: Catalog
     @Environment(LanguageService.self) private var lang
     @Environment(ParentGate.self) private var gate
+    @Environment(Shop.self) private var shop
+    @Environment(AppNavigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
     @State private var printingPage: PrintTarget?
 
@@ -18,10 +22,20 @@ struct BookScreen: View {
         VStack(spacing: 0) {
             ScreenTopBar(title: book.title.text(for: lang.code), onBack: { dismiss() })
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
-                    ForEach(book.pages, id: \.self) { id in
-                        PageCard(pageID: id, title: catalog.pages[id]?.title.text(for: lang.code) ?? id, pastel: book.pastel) {
-                            gate.request { printingPage = PrintTarget(id: id) }
+                VStack(spacing: Brand.Spacing.l) {
+                    if let pack = catalog.pack(book.packID), !shop.owns(pack) {
+                        packBanner(pack)
+                    }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
+                        ForEach(book.pages, id: \.self) { id in
+                            PageCard(
+                                pageID: id,
+                                title: catalog.pages[id]?.title.text(for: lang.code) ?? id,
+                                pastel: book.pastel,
+                                access: shop.access(of: id)
+                            ) {
+                                gate.request { printingPage = PrintTarget(id: id) }
+                            }
                         }
                     }
                 }
@@ -35,12 +49,44 @@ struct BookScreen: View {
             PrintSheetLoader(pageID: target.id)
         }
     }
+
+    private func packBanner(_ pack: Pack) -> some View {
+        HStack(spacing: Brand.Spacing.m) {
+            Image("Rino")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 56, height: 56)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(lang.text("The first page is free to try."))
+                    .brandFont(.label)
+                    .foregroundStyle(Brand.plum)
+                Text(lang.text("Ask a grown-up to unlock the rest."))
+                    .brandFont(.caption)
+                    .foregroundStyle(Brand.plumSoft)
+            }
+            Spacer(minLength: 0)
+            Button {
+                navigator.showShop(for: pack.id)
+            } label: {
+                Image(systemName: "bag.fill")
+            }
+            .buttonStyle(StickerButtonStyle(pastel: pack.pastel, size: Brand.Touch.parent + 4))
+            .accessibilityLabel(lang.text("Ask a grown-up"))
+            .accessibilityIdentifier("book.ask")
+        }
+        .padding(Brand.Spacing.m)
+        .background(StickerBackground(fill: Brand.white, edge: Brand.neutralEdge, radius: Brand.Radius.tile))
+    }
 }
 
-private struct PageCard: View {
+/// A page on a card: its thumbnail (with the child's coloring), its title,
+/// and a print badge. Locked pages show a lock and no print badge.
+struct PageCard: View {
     let pageID: String
     let title: String
     let pastel: Brand.Pastel
+    var access: PageAccess = .free
     let onPrint: () -> Void
     @Environment(LanguageService.self) private var lang
 
@@ -48,8 +94,32 @@ private struct PageCard: View {
         ZStack(alignment: .topTrailing) {
             NavigationLink(value: Route.page(pageID)) {
                 VStack(spacing: Brand.Spacing.s) {
-                    PageThumbnail(pageID: pageID)
+                    PageThumbnail(pageID: pageID, showsColoring: access.opens)
                         .aspectRatio(3 / 4, contentMode: .fit)
+                        .overlay {
+                            if !access.opens {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: Brand.Radius.small, style: .continuous)
+                                        .fill(Brand.white.opacity(0.55))
+                                    Image(systemName: "lock.fill")
+                                        .font(.system(size: 30, weight: .bold))
+                                        .foregroundStyle(Brand.grape)
+                                        .frame(width: 64, height: 64)
+                                        .background(Circle().fill(Brand.white))
+                                }
+                            }
+                        }
+                        .overlay(alignment: .bottomLeading) {
+                            if access == .preview {
+                                Text(lang.text("Free"))
+                                    .brandFont(.caption)
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 3)
+                                    .background(Capsule().fill(Brand.teal))
+                                    .padding(8)
+                            }
+                        }
                     Text(title)
                         .brandFont(.label)
                         .foregroundStyle(Brand.plum)
@@ -59,15 +129,18 @@ private struct PageCard: View {
             }
             .buttonStyle(PressableCardStyle())
             .accessibilityElement(children: .combine)
+            .accessibilityValue(access.opens ? "" : lang.text("Locked"))
             .accessibilityIdentifier("page.\(pageID)")
 
-            Button(action: onPrint) {
-                Image(systemName: "printer.fill")
+            if access.opens {
+                Button(action: onPrint) {
+                    Image(systemName: "printer.fill")
+                }
+                .buttonStyle(StickerButtonStyle(pastel: pastel, size: Brand.Touch.parent))
+                .padding(6)
+                .accessibilityLabel(lang.text("Print or share"))
+                .accessibilityIdentifier("page.\(pageID).print")
             }
-            .buttonStyle(StickerButtonStyle(pastel: pastel, size: Brand.Touch.parent))
-            .padding(6)
-            .accessibilityLabel(lang.text("Print or share"))
-            .accessibilityIdentifier("page.\(pageID).print")
         }
     }
 }

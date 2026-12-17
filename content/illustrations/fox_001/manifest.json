@@ -1,0 +1,128 @@
+{
+  "illustration_id": "fox_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "fox_001.svg",
+  "svg_sha256": "bf1978d41f113d562693179bc6039a367b3f6aad7771288ba503db2c036751ba",
+  "title": {
+    "en": "Geometric Fox",
+    "ar": "الثعلب الهندسي"
+  },
+  "regions": [
+    {
+      "id": "sun",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun",
+        "ar": "الشمس"
+      }
+    },
+    {
+      "id": "hills",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hills",
+        "ar": "التلال"
+      }
+    },
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "tail_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Tail tip",
+        "ar": "طرف الذيل"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "chest",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Chest",
+        "ar": "الصدر"
+      }
+    },
+    {
+      "id": "paws",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Paws",
+        "ar": "الكفوف"
+      }
+    },
+    {
+      "id": "ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ears",
+        "ar": "الأذنان"
+      }
+    },
+    {
+      "id": "inner_ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Inside the ears",
+        "ar": "داخل الأذنين"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "muzzle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Muzzle",
+        "ar": "الخطم"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العينان"
+      }
+    },
+    {
+      "id": "nose",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Nose",
+        "ar": "الأنف"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts."
+  }
+}

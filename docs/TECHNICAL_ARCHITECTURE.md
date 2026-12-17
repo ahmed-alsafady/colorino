@@ -62,6 +62,7 @@ Dependencies only point downward:
 | SVGProfile | Reads profile SVG + manifest into `CGPath` regions and line art | ColoringCore, CoreGraphics |
 | ColoringRender | Renderer for any `CGContext`; view transform; hit tester | SVGProfile |
 | ArtworkStore | File persistence actor, autosave | ColoringCore |
+| ContentCatalog | Catalog of books, sections and packs; consistency rules; page access ([catalog-v1.md](../spec/catalog-v1.md)) | Foundation |
 | PDFExport | A4 PDF writer, print and share helpers | ColoringRender |
 | ColoringUI | Canvas view, gestures, toolbar, palette | all above |
 | DesignSystem, Localization | Tokens, fonts, language service | --- |

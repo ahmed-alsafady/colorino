@@ -1,0 +1,112 @@
+{
+  "illustration_id": "ufo_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "ufo_001.svg",
+  "svg_sha256": "ed530c260280da81d7440be48e93efaef48c11d0b71422141cf0b24259b673c1",
+  "title": {
+    "en": "Friendly Flying Saucer",
+    "ar": "الصحن الطائر الودود"
+  },
+  "regions": [
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "beam",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Light beam",
+        "ar": "شعاع الضوء"
+      }
+    },
+    {
+      "id": "ground",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ground",
+        "ar": "الأرض"
+      }
+    },
+    {
+      "id": "craters",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Craters",
+        "ar": "الفوهات"
+      }
+    },
+    {
+      "id": "dome",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Glass dome",
+        "ar": "القبة الزجاجية"
+      }
+    },
+    {
+      "id": "antennas",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Antennas",
+        "ar": "الهوائيات"
+      }
+    },
+    {
+      "id": "antenna_balls",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Antenna balls",
+        "ar": "كرات الهوائيات"
+      }
+    },
+    {
+      "id": "alien",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Alien",
+        "ar": "الكائن الفضائي"
+      }
+    },
+    {
+      "id": "saucer",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Saucer",
+        "ar": "الصحن"
+      }
+    },
+    {
+      "id": "saucer_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Saucer band",
+        "ar": "حزام الصحن"
+      }
+    },
+    {
+      "id": "lights",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Lights",
+        "ar": "الأضواء"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

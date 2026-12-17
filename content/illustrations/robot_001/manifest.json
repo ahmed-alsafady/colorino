@@ -1,0 +1,168 @@
+{
+  "illustration_id": "robot_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "robot_001.svg",
+  "svg_sha256": "25c3af90986fbb83887821a04a47e45860d4cf63ea472b9740c093a90cf4a763",
+  "title": {
+    "en": "Robot Pal",
+    "ar": "صديقي الروبوت"
+  },
+  "regions": [
+    {
+      "id": "gears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Gears",
+        "ar": "التروس"
+      }
+    },
+    {
+      "id": "gear_middles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Gear middles",
+        "ar": "وسط التروس"
+      }
+    },
+    {
+      "id": "floor",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Floor",
+        "ar": "الأرضية"
+      }
+    },
+    {
+      "id": "antenna",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Antenna",
+        "ar": "الهوائي"
+      }
+    },
+    {
+      "id": "antenna_light",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Antenna light",
+        "ar": "ضوء الهوائي"
+      }
+    },
+    {
+      "id": "ears",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Ears",
+        "ar": "الأذنان"
+      }
+    },
+    {
+      "id": "arms",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Arms",
+        "ar": "الذراعان"
+      }
+    },
+    {
+      "id": "hands",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hands",
+        "ar": "اليدان"
+      }
+    },
+    {
+      "id": "legs",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Legs",
+        "ar": "الساقان"
+      }
+    },
+    {
+      "id": "feet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Feet",
+        "ar": "القدمان"
+      }
+    },
+    {
+      "id": "neck",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Neck",
+        "ar": "الرقبة"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "panel",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Screen",
+        "ar": "الشاشة"
+      }
+    },
+    {
+      "id": "heart",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Heart",
+        "ar": "القلب"
+      }
+    },
+    {
+      "id": "buttons",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Buttons",
+        "ar": "الأزرار"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "eyes",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Eyes",
+        "ar": "العينان"
+      }
+    },
+    {
+      "id": "mouth",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Mouth",
+        "ar": "الفم"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Modern style. Drawn from geometric primitives by tools/content-pipeline/scripts/generate-modern-pages.ts. SAMPLE art for a paid pack; replace with the real pack art from the private content source before release."
+  }
+}

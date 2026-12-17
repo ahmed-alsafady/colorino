@@ -17,8 +17,18 @@ final class AppFlowUITests: XCTestCase {
         let app = ColoringUITests.launch(page: nil)
         let book = element(app, "book.animal_friends")
         XCTAssertTrue(book.waitForExistence(timeout: 15), "Home did not show the books")
-        for id in ["first_shapes", "garden_and_sky", "lets_go"] {
-            XCTAssertTrue(element(app, "book.\(id)").exists, id)
+        // The grid is lazy: scroll until each book has been on screen.
+        for id in ["geo_zoo", "garden_and_sky", "lets_go", "first_shapes", "under_the_sea", "space_explorers"] {
+            let card = element(app, "book.\(id)")
+            var swipes = 0
+            while !card.exists, swipes < 8 {
+                app.swipeUp()
+                swipes += 1
+            }
+            XCTAssertTrue(card.exists, id)
+        }
+        for _ in 0 ..< 10 where !book.isHittable {
+            app.swipeDown()
         }
         book.tap()
 
