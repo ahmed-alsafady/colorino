@@ -31,6 +31,7 @@ struct ColoringScreen: View {
         }
         .background(Brand.cream.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .task {
             guard model == nil else { return }
             do {

@@ -1,0 +1,53 @@
+{
+  "identifier" : "6F3C0DE1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "6F3C0D01",
+      "localizations" : [
+        {
+          "description" : "Octopus, sea turtle, jellyfish and submarine pages.",
+          "displayName" : "Under the Sea",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "app.colorino.ios.pack.ocean",
+      "referenceName" : "Under the Sea pack",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "6F3C0D02",
+      "localizations" : [
+        {
+          "description" : "Ringed planet, flying saucer, robot and moon rover pages.",
+          "displayName" : "Space Explorers",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "app.colorino.ios.pack.space",
+      "referenceName" : "Space Explorers pack",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

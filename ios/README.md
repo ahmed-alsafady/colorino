@@ -6,16 +6,17 @@ Native iOS app: Swift + SwiftUI, iOS 17 minimum. Built in Milestone 01a.
 ios/
   Colorino.xcodeproj        app target
   Colorino-Info.plist       launch frame keys, merged with the generated Info.plist
+  Colorino.storekit         StoreKit test products for the packs (the Run scheme uses it; no App Store Connect needed)
   Colorino/
     ColorinoApp.swift       composition root, launch options, navigation
     Design/                 brand tokens in Swift, sticker buttons, fonts, the logo mark and splash
-    Catalog/                bundled books (content/catalog.json), page loading, thumbnails
-    Screens/                Home, Book, Coloring
+    Catalog/                bundled books, sections and packs (content/catalog.json), page loading, thumbnails
+    Screens/                tabs: Color (home), Books (sections, filters), My Art; Book and Coloring screens
+    Shop/                   StoreKit 2 packs behind the parental gate, locked-page screen
     Parent/                 parental gate, settings (language, sound, vibration), print and share
     Services/               sound effects, saved preferences
     Resources/              fonts (OFL), Assets.xcassets (logo, icon, launch), sounds
     ColoringModel.swift     one page's state, gestures, autosave
-  ColorinoUITests/          UI tests on the simulator
   ColorinoUITests/          UI tests on the simulator
   ColorinoKit/              local Swift package (engine, no UI)
     Sources/
@@ -23,6 +24,7 @@ ios/
       SVGProfile            strict Colorino SVG Profile v1 reader and the illustration manifest
       ColoringRender        CoreGraphics renderer, live-stroke drawing, vector PDF export
       ArtworkStorage        atomic save with last-good backup
+      ContentCatalog        catalog rules and page access (spec/catalog-v1.md)
     Tests/                  run spec/fixtures through the engine
 ```
 
@@ -32,7 +34,8 @@ Compared with the planned layout in the [architecture](../docs/TECHNICAL_ARCHITE
 
 - Open `Colorino.xcodeproj` in Xcode 16 or later and run the `Colorino` scheme.
 - Engine tests on a Mac: `swift test --package-path ios/ColorinoKit`.
-- UI tests: run the scheme's tests on an iPhone simulator. DEBUG builds accept `--reset-artworks` (start with no saved artwork), `--language en|ar`, `--no-splash`, `--skip-parental-gate` and `--open-page <illustration_id>`.
+- UI tests: run the scheme's tests on an iPhone simulator. DEBUG builds accept `--reset-artworks` (start with no saved artwork), `--language en|ar`, `--no-splash`, `--skip-parental-gate`, `--open-page <illustration_id>`, `--tab color|books|art|shop`, and `--fake-store` with optional `--owned <product ids, comma separated>` (an in-memory store instead of StoreKit).
+- Purchases: run the app from Xcode and the scheme's `Colorino.storekit` answers instead of the App Store, so packs can be bought, refunded and restored in the simulator (Debug > StoreKit > Manage Transactions). Before release, create the same product ids as non-consumables in App Store Connect.
 
 ## App structure
 

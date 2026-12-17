@@ -11,6 +11,7 @@
 		C0DE00000000000000000014 /* SVGProfile in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000013 /* SVGProfile */; };
 		C0DE00000000000000000016 /* ColoringRender in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000015 /* ColoringRender */; };
 		C0DE00000000000000000025 /* ArtworkStorage in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000024 /* ArtworkStorage */; };
+		C0DE0000000000000000002B /* ContentCatalog in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE0000000000000000002A /* ContentCatalog */; };
 		C0DE00000000000000000018 /* illustrations in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000017 /* illustrations */; };
 		C0DE00000000000000000027 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000026 /* catalog.json */; };
 /* End PBXBuildFile section */
@@ -55,6 +56,7 @@
 				C0DE00000000000000000014 /* SVGProfile in Frameworks */,
 				C0DE00000000000000000016 /* ColoringRender in Frameworks */,
 				C0DE00000000000000000025 /* ArtworkStorage in Frameworks */,
+				C0DE0000000000000000002B /* ContentCatalog in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -113,6 +115,7 @@
 				C0DE00000000000000000013 /* SVGProfile */,
 				C0DE00000000000000000015 /* ColoringRender */,
 				C0DE00000000000000000024 /* ArtworkStorage */,
+				C0DE0000000000000000002A /* ContentCatalog */,
 			);
 			productName = Colorino;
 			productReference = C0DE00000000000000000005 /* Colorino.app */;
@@ -418,6 +421,10 @@
 		C0DE00000000000000000024 /* ArtworkStorage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ArtworkStorage;
+		};
+		C0DE0000000000000000002A /* ContentCatalog */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ContentCatalog;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
