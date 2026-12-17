@@ -16,7 +16,7 @@ struct MyArtScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
                 TabTitle(text: lang.text("My Art"))
-                let pages = library.recent.filter { catalog.pages[$0] != nil }
+                let pages = library.recent.filter { library.page($0, in: catalog) != nil }
                 if pages.isEmpty {
                     empty
                 } else {
@@ -24,7 +24,7 @@ struct MyArtScreen: View {
                         ForEach(pages, id: \.self) { id in
                             PageCard(
                                 pageID: id,
-                                title: catalog.pages[id]?.title.text(for: lang.code) ?? id,
+                                title: library.page(id, in: catalog)?.title.text(for: lang.code) ?? id,
                                 pastel: catalog.book(containing: id)?.pastel ?? .lavender,
                                 access: shop.access(of: id)
                             ) {

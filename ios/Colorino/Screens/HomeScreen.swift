@@ -17,6 +17,7 @@ struct HomeScreen: View {
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
+    @Environment(NamePageLibrary.self) private var names
     @State private var showingSettings = false
 
     /// Pages from the modern-style books that the child can open now.
@@ -29,6 +30,7 @@ struct HomeScreen: View {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
                 header
                 greeting
+                if !names.readyFreePages.isEmpty { NameShelf(pageIDs: names.readyFreePages, titles: names.pages) }
                 if !library.recent.isEmpty { recent }
                 if !newPages.isEmpty { newShelf }
                 VStack(alignment: .leading, spacing: Brand.Spacing.m) {
@@ -157,7 +159,7 @@ struct HomeScreen: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Brand.Spacing.l) {
                     ForEach(library.recent.prefix(8), id: \.self) { id in
-                        if let page = catalog.pages[id] {
+                        if let page = library.page(id, in: catalog) {
                             NavigationLink(value: Route.page(id)) {
                                 VStack(spacing: Brand.Spacing.s) {
                                     PageThumbnail(pageID: id)

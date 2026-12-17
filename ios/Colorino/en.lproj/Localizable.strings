@@ -84,3 +84,6 @@
 "Your purchases are restored." = "Your purchases are restored.";
 "There was nothing to restore." = "There was nothing to restore.";
 "Couldn't reach the App Store. Please try again." = "Couldn't reach the App Store. Please try again.";
+
+/* Name pages (ADR 014) */
+"Color a name" = "Color a name";

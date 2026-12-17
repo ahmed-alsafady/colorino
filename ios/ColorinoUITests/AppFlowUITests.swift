@@ -47,6 +47,21 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 10))
     }
 
+    /// Free name pages are generated on first launch and open for coloring
+    /// with one region per letter (ADR 014).
+    @MainActor
+    func testFreeNamePageOpensWithLetterRegions() throws {
+        let app = ColoringUITests.launch(page: nil)
+        let dima = element(app, "name.name_free_dima")
+        XCTAssertTrue(dima.waitForExistence(timeout: 20), "Home did not show the free name pages")
+        XCTAssertTrue(element(app, "name.name_free_eyad").exists)
+        XCTAssertTrue(element(app, "name.name_free_layan").exists)
+        dima.tap()
+        XCTAssertTrue(element(app, "region.name1_letter_01").waitForExistence(timeout: 15))
+        XCTAssertTrue(element(app, "region.name1_letter_04").exists)
+        XCTAssertTrue(app.staticTexts["Dima"].exists)
+    }
+
     @MainActor
     func testSplashHandsOverToHome() throws {
         let app = XCUIApplication()
