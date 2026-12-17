@@ -51,6 +51,8 @@ struct LaunchOptions {
     var resetArtworks = false
     var language: LanguageService.Language?
     var skipSplash = false
+    var splashVariant: SplashVariant?
+    var splashHold = false
     var skipParentalGate = false
     var openPage: String?
 
@@ -65,6 +67,10 @@ struct LaunchOptions {
         // Force a language: --language ar
         language = value(after: "--language").flatMap(LanguageService.Language.init(rawValue:))
         skipSplash = arguments.contains("--no-splash")
+        // Force a splash version: --splash full | short | still
+        splashVariant = value(after: "--splash").flatMap(SplashVariant.init(rawValue:))
+        // Keep the splash up until it is tapped (UI tests).
+        splashHold = arguments.contains("--splash-hold")
         skipParentalGate = arguments.contains("--skip-parental-gate")
         // Open straight onto a page: --open-page dinosaur_001
         openPage = value(after: "--open-page")
@@ -96,7 +102,7 @@ struct RootView: View {
                     }
             }
             if showingSplash {
-                SplashView {
+                SplashView(forced: launch.splashVariant, hold: launch.splashHold) {
                     withAnimation(.easeInOut(duration: 0.3)) { showingSplash = false }
                 }
                 .transition(.opacity)

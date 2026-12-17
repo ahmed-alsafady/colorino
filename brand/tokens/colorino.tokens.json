@@ -187,20 +187,45 @@
     "maxFlashesPerSecond": { "$value": 3 }
   },
   "splash": {
-    "$description": "In-app splash timeline in ms after the first frame. Both apps use these numbers. The native launch frame shows app-icon/splash-icon.svg (outline only) on color.base.cream (night in dark mode).",
-    "markSize": { "$type": "dimension", "$value": 120 },
-    "regionFill": [
-      { "region": "grape", "start": 150, "duration": 320 },
-      { "region": "tangerine", "start": 300, "duration": 320 },
-      { "region": "sunny", "start": 450, "duration": 320 }
-    ],
-    "sparkle": { "start": 700, "duration": 500 },
-    "wordmark": { "start": 600, "duration": 400, "rise": 14 },
-    "exitCrossfade": { "start": 1100, "duration": 300 },
-    "maxBeforeExitWhenReady": 1200,
+    "$description": "In-app splash, Rino draws the logo (ADR 012). Times in ms after the app's first frame. Geometry is the 120-unit logo box drawn inside the 240-unit launch canvas of app-icon/splash-icon.svg (circle 150 units wide), centred in the safe area, so the launch frame and the first app frame line up. Both apps copy these numbers.",
+    "launchCanvas": { "$type": "dimension", "$value": 240 },
+    "circleDiameter": { "$type": "dimension", "$value": 150 },
+    "guideOpacity": { "$value": 0.22, "$description": "The faint outline on the launch frame that Rino traces" },
+    "fullOncePerDay": { "$value": true, "$description": "The full show plays on the first launch of each local calendar day; later launches play the short version" },
+    "full": {
+      "rinoEnter": { "start": 0, "duration": 280 },
+      "outline": { "start": 280, "duration": 600 },
+      "vertical": { "start": 900, "duration": 160 },
+      "horizontal": { "start": 1090, "duration": 80 },
+      "scribble": [
+        { "region": "grape", "start": 1180, "duration": 330 },
+        { "region": "tangerine", "start": 1280, "duration": 330 },
+        { "region": "sunny", "start": 1380, "duration": 330 }
+      ],
+      "solid": { "start": 1600, "duration": 250 },
+      "wordmark": { "start": 1550, "duration": 450 },
+      "rinoWave": { "start": 1650, "duration": 450 },
+      "sparkle": { "start": 1700, "duration": 400 },
+      "exit": 2100
+    },
+    "short": {
+      "outline": { "start": 0, "duration": 150 },
+      "scribble": [
+        { "region": "grape", "start": 100, "duration": 250 },
+        { "region": "tangerine", "start": 180, "duration": 250 },
+        { "region": "sunny", "start": 260, "duration": 250 }
+      ],
+      "solid": { "start": 380, "duration": 150 },
+      "wordmark": { "start": 150, "duration": 350 },
+      "sparkle": { "start": 420, "duration": 180 },
+      "exit": 600
+    },
+    "exitCrossfade": { "duration": 300 },
+    "maxFullBeforeExit": 2200,
+    "maxShortBeforeExit": 600,
     "tapToSkip": true,
     "soundAtLaunch": false,
-    "reduceMotion": "Show the finished mark and wordmark at once; crossfade to Home only."
+    "reduceMotion": "Show the finished logo, Rino and the wordmark at once, hold 600 ms, then crossfade to Home."
   },
   "preferences": {
     "$description": "Defaults for settings the parent can change; the chosen value is persisted on the device.",

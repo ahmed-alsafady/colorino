@@ -36,7 +36,7 @@ struct ColorinoMark: View {
     nonisolated static let regionCenters = [CGPoint(x: 38, y: 40), CGPoint(x: 82, y: 40), CGPoint(x: 38, y: 82)]
 
     /// A quarter of the r = 46 circle around (60, 60), from `degrees` clockwise on screen.
-    nonisolated private static func quarter(_ path: inout Path, from degrees: Double) {
+    nonisolated static func quarter(_ path: inout Path, from degrees: Double) {
         let k = 0.5522847498 * 46
         let a = degrees * .pi / 180, b = (degrees + 90) * .pi / 180
         let p0 = CGPoint(x: 60 + 46 * cos(a), y: 60 + 46 * sin(a))
@@ -113,65 +113,5 @@ private struct MarkShape: Shape {
         }
         let t = CGAffineTransform(translationX: rect.midX - 60 * s, y: rect.midY - 60 * s).scaledBy(x: s, y: s)
         return base.applying(t)
-    }
-}
-
-/// The in-app splash (docs/BRAND.md §4, splash tokens): the outline mark from
-/// the launch frame fills grape, tangerine and sunny, the sparkle twinkles and
-/// the wordmark rises, then it hands over to Home. A tap skips it; Reduce
-/// Motion shows the finished frame at once. It never plays sound.
-struct SplashView: View {
-    let onFinish: () -> Void
-    @Environment(LanguageService.self) private var lang
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var fills: [Double] = [0, 0, 0]
-    @State private var sparkle: Double = 0
-    @State private var wordmark: Double = 0
-    @State private var finished = false
-
-    var body: some View {
-        ZStack {
-            Brand.cream.ignoresSafeArea()
-            VStack(spacing: 20) {
-                ColorinoMark(fills: fills, sparkle: sparkle)
-                    .frame(width: 120, height: 120)
-                Image(lang.language == .ar ? "WordmarkAR" : "WordmarkEN")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 64)
-                    .opacity(wordmark)
-                    .offset(y: 14 * (1 - wordmark))
-                    .accessibilityLabel(lang.language == .ar ? "كولورينو" : "Colorino")
-            }
-        }
-        .contentShape(Rectangle())
-        .onTapGesture { finish() }
-        .accessibilityIdentifier("splash")
-        .task { await run() }
-    }
-
-    private func run() async {
-        if reduceMotion {
-            fills = [1, 1, 1]
-            sparkle = 1
-            wordmark = 1
-            try? await Task.sleep(for: .milliseconds(600))
-            finish()
-            return
-        }
-        let pop = Animation.timingCurve(0.34, 1.56, 0.64, 1, duration: 0.32)
-        for (i, start) in [150, 300, 450].enumerated() {
-            withAnimation(pop.delay(Double(start) / 1000)) { fills[i] = 1 }
-        }
-        withAnimation(.easeOut(duration: 0.4).delay(0.6)) { wordmark = 1 }
-        withAnimation(.easeInOut(duration: 0.25).delay(0.7)) { sparkle = 1 }
-        try? await Task.sleep(for: .milliseconds(1100))
-        finish()
-    }
-
-    private func finish() {
-        guard !finished else { return }
-        finished = true
-        onFinish()
     }
 }

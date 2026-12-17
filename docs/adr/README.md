@@ -15,5 +15,6 @@ Short records of significant decisions: context, decision, consequences. A decis
 | [009](009-vector-pdf-export.md) | Vector PDF export through the shared renderer | Accepted |
 | [010](010-brand-identity.md) | Brand identity: logo, Arabic name, mascot, fonts, palette, splash, sound defaults | Accepted |
 | [011](011-page-background-target.md) | The page background is a colorable target with the reserved id `background` | Accepted |
+| [012](012-rino-splash.md) | Splash: Rino draws the logo, full once a day, short after (amends ADR 010) | Accepted |
 
 Template: [000-template.md](000-template.md).

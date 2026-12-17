@@ -46,6 +46,30 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertFalse(element(app, "splash").exists)
     }
 
+    /// The full Rino splash plays over Home and a tap skips it. `--splash-hold`
+    /// keeps it up until the tap, so the test does not race the 2 s timeline.
+    @MainActor
+    func testTapSkipsTheRinoSplash() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks", "--language", "en", "--splash", "full", "--splash-hold"]
+        app.launch()
+        let splash = element(app, "splash")
+        XCTAssertTrue(splash.waitForExistence(timeout: 15), "The splash did not show")
+        splash.tap()
+        XCTAssertTrue(splash.waitForNonExistence(timeout: 5), "A tap did not skip the splash")
+        XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 10))
+    }
+
+    /// Reduce Motion's still frame also hands over to Home.
+    @MainActor
+    func testStillSplashHandsOverToHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--reset-artworks", "--language", "ar", "--splash", "still"]
+        app.launch()
+        XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
+        XCTAssertFalse(element(app, "splash").exists)
+    }
+
     /// Printing and sharing leave the child area, so a grown-up must answer first.
     @MainActor
     func testPrintAsksForAGrownUpFirst() throws {

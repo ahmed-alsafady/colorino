@@ -87,13 +87,18 @@ describe('brand tokens', () => {
 
   it('splash stays short, skippable and silent', () => {
     const s = tokens.splash;
-    const end = Math.max(
-      ...s.regionFill.map((r: any) => r.start + r.duration),
-      s.sparkle.start + s.sparkle.duration,
-      s.wordmark.start + s.wordmark.duration,
-    );
-    expect(end).toBeLessThanOrEqual(s.maxBeforeExitWhenReady);
-    expect(s.exitCrossfade.start).toBeLessThanOrEqual(s.maxBeforeExitWhenReady);
+    const end = (phase: any) => {
+      const parts = Object.entries<any>(phase).flatMap(([key, value]) =>
+        key === 'exit' ? [] : Array.isArray(value) ? value : [value],
+      );
+      return Math.max(...parts.map((p: any) => p.start + p.duration));
+    };
+    expect(end(s.full)).toBeLessThanOrEqual(s.full.exit);
+    expect(end(s.short)).toBeLessThanOrEqual(s.short.exit);
+    expect(s.full.exit).toBeLessThanOrEqual(s.maxFullBeforeExit);
+    expect(s.short.exit).toBeLessThanOrEqual(s.maxShortBeforeExit);
+    expect(s.full.scribble.map((x: any) => x.region)).toEqual(['grape', 'tangerine', 'sunny']);
+    expect(s.fullOncePerDay.$value).toBe(true);
     expect(s.tapToSkip).toBe(true);
     expect(s.soundAtLaunch).toBe(false);
     expect(tokens.preferences.soundEffectsEnabled.$value).toBe(true);
