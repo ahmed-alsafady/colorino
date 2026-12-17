@@ -26,22 +26,35 @@ public enum ColoringRenderer {
     }
 
     /// Draws only what a stroke in progress changes, over a cached image of
-    /// the page without it: the stroke clipped to its region, then whatever
-    /// paints above it nearby (later regions with their strokes, line art).
-    /// The result equals `draw(_:state:liveStroke:in:)` inside the stroke's bounds.
+    /// the page without it. Inside the stroke's footprint everything is
+    /// repainted from scratch in paint order (only the regions, strokes and
+    /// line art near it), so the result equals a full render with the stroke
+    /// added, without drawing anything twice.
     public static func drawLive(_ stroke: Stroke, scene: RenderScene, state: ArtworkState, in context: CGContext) {
-        guard let index = scene.regions.firstIndex(where: { $0.id == stroke.regionID }) else { return }
+        guard scene.region(stroke.regionID) != nil else { return }
         let bounds = strokeBounds(stroke)
+        guard !bounds.isNull else { return }
         context.saveGState()
         defer { context.restoreGState() }
 
-        let region = scene.regions[index]
-        let fill = state.fills[region.id] ?? region.defaultColor
-        drawRegion(region, fill: fill, strokes: [stroke], fillFirst: false, in: context)
+        // Footprint: the stroke's outline grown by a unit, so its own
+        // anti-aliased edge lies inside the repainted area.
+        let footprint = centerline(stroke).copy(
+            strokingWithWidth: stroke.width + 2, lineCap: .round, lineJoin: .round, miterLimit: 10
+        )
+        if stroke.points.count == 2 {
+            context.addEllipse(in: bounds)
+        } else {
+            context.addPath(footprint)
+        }
+        context.clip()
 
-        for above in scene.regions[(index + 1)...] where above.path.boundingBoxOfPath.intersects(bounds) {
-            let strokes = state.strokes.filter { $0.regionID == above.id }
-            drawRegion(above, fill: state.fills[above.id] ?? above.defaultColor, strokes: strokes, in: context)
+        context.setFillColor(RGBColor.white.cgColor)
+        context.fill(bounds)
+        for region in scene.regions where region.path.boundingBoxOfPath.intersects(bounds) {
+            var strokes = state.strokes.filter { $0.regionID == region.id && strokeBounds($0).intersects(bounds) }
+            if region.id == stroke.regionID { strokes.append(stroke) }
+            drawRegion(region, fill: state.fills[region.id] ?? region.defaultColor, strokes: strokes, in: context)
         }
         for line in scene.lineArt where line.path.boundingBoxOfPath.intersects(bounds) {
             drawLineArt(line, in: context)
@@ -61,12 +74,10 @@ public enum ColoringRenderer {
         return CGRect(x: minX - r, y: minY - r, width: maxX - minX + 2 * r, height: maxY - minY + 2 * r)
     }
 
-    static func drawRegion(_ region: RenderScene.Region, fill: RGBColor, strokes: [Stroke], fillFirst: Bool = true, in context: CGContext) {
-        if fillFirst {
-            context.addPath(region.path)
-            context.setFillColor(fill.cgColor)
-            context.fillPath(using: region.fillRule)
-        }
+    static func drawRegion(_ region: RenderScene.Region, fill: RGBColor, strokes: [Stroke], in context: CGContext) {
+        context.addPath(region.path)
+        context.setFillColor(fill.cgColor)
+        context.fillPath(using: region.fillRule)
         guard !strokes.isEmpty else { return }
         context.saveGState()
         context.addPath(region.path)

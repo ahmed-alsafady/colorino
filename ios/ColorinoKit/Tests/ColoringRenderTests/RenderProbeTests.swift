@@ -288,12 +288,20 @@ struct LiveFrameTests {
         var base: CGImage?
         let fullTime = ms(clock.measure { base = BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 3) })
         let image = try #require(base)
+        let context = try #require(BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: 3))
+        context.saveGState()
+        context.concatenate(context.ctm.inverted())
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        context.restoreGState()
+
+        // On screen the cached image is composited by the system; the app's
+        // own work per touch move is drawLive.
         var times: [Double] = []
         for _ in 0 ..< 15 {
-            times.append(ms(clock.measure { _ = Self.liveFrame(base: image, art: art, state: state, canvas: canvas, scale: 3) }))
+            times.append(ms(clock.measure { ColoringRenderer.drawLive(Self.live, scene: art.scene, state: state, in: context) }))
         }
         let median = times.sorted()[times.count / 2]
-        print("390x844 @3x, 40 strokes x 300 points: full render \(fullTime) ms, live frame median \(median) ms")
+        print("390x844 @3x, 40 strokes x 300 points: full render \(fullTime) ms, live stroke draw median \(median) ms")
         // CI runners are slower and busier than devices: this guards against
         // regressions at a 30 fps bound. The 60 fps check is done on device.
         #expect(median < 33, "live frame median \(median) ms")
