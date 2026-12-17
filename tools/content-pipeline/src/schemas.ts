@@ -7,7 +7,7 @@ import { SCHEMA_DIR } from './paths.js';
 // ajv-formats ships CommonJS; normalise the default export under NodeNext.
 const addFormats = (addFormatsModule as unknown as { default?: typeof addFormatsModule }).default ?? addFormatsModule;
 
-export type SchemaName = 'illustration-manifest-v1' | 'artwork-v1' | 'stroke-v1' | 'catalog-v1';
+export type SchemaName = 'illustration-manifest-v1' | 'artwork-v1' | 'stroke-v1' | 'catalog-v1' | 'name-template-v1' | 'free-names-v1';
 
 let ajv: Ajv2020 | undefined;
 
@@ -15,7 +15,7 @@ function instance(): Ajv2020 {
   if (ajv) return ajv;
   ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
   (addFormats as unknown as (a: Ajv2020) => void)(ajv);
-  for (const name of ['stroke-v1', 'artwork-v1', 'illustration-manifest-v1', 'catalog-v1'] as const) {
+  for (const name of ['stroke-v1', 'artwork-v1', 'illustration-manifest-v1', 'catalog-v1', 'name-template-v1', 'free-names-v1'] as const) {
     const schema = JSON.parse(readFileSync(path.join(SCHEMA_DIR, `${name}.schema.json`), 'utf8'));
     ajv.addSchema(schema, `${name}.schema.json`);
   }

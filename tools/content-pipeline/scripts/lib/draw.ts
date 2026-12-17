@@ -389,8 +389,8 @@ function clampToViewBox(p: Poly): Poly {
   return p.map(([x, y]) => [Math.min(VIEW_BOX[0], Math.max(0, x)), Math.min(VIEW_BOX[1], Math.max(0, y))]);
 }
 
-/** Builds the SVG and manifest of one page and writes them to content/illustrations/<id>/. */
-export function writePage(page: Page, notes: string): { regions: number; lineArt: number; bytes: number } {
+/** Builds the SVG and manifest of one page and writes them to `<root>/<id>/` (default content/illustrations). */
+export function writePage(page: Page, notes: string, root = CONTENT_DIR): { regions: number; lineArt: number; bytes: number } {
   const W = page.lineWidth ?? 14;
   const lineart: string[] = [];
   const regions = page.regions;
@@ -446,7 +446,7 @@ export function writePage(page: Page, notes: string): { regions: number; lineArt
       notes,
     },
   };
-  const dir = path.join(CONTENT_DIR, page.id);
+  const dir = path.join(root, page.id);
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, `${page.id}.svg`), svg);
   writeFileSync(path.join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);

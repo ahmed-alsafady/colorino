@@ -1,0 +1,8 @@
+{
+  "blocklist_version": 1,
+  "note": "Whole words refused on name pages, in match form (spec/name-pages-v1.md §2.3). A safety net only: a grown-up types every custom name.",
+  "words": [
+    "arse", "arsehole", "ass", "asshole", "bastard", "bitch", "bollocks", "boobs", "butthole", "cock", "crap", "cunt", "damn", "dick", "dickhead", "dildo", "fag", "faggot", "fuck", "fucker", "fucking", "hitler", "horny", "jerk", "kill", "killer", "nazi", "nigga", "nigger", "penis", "piss", "poop", "porn", "prick", "pussy", "rape", "retard", "sex", "sexy", "shit", "slut", "stupid", "tits", "twat", "vagina", "wank", "wanker", "whore",
+    "حمار", "حيوان", "زب", "شرموط", "شرموطه", "طيز", "عاهره", "قحبه", "كلب", "كس", "متناك", "منيوك", "نيك", "خول", "زباله", "غبي", "اهبل"
+  ]
+}

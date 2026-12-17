@@ -1,0 +1,112 @@
+{
+  "illustration_id": "name_balloons",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_balloons.svg",
+  "svg_sha256": "101d090ea2dd9bace6077c5145d3a30308a9ee022bc5cd0fa7de3ac03c84e926",
+  "title": {
+    "en": "Balloons",
+    "ar": "البالونات"
+  },
+  "regions": [
+    {
+      "id": "grass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Grass",
+        "ar": "العشب"
+      }
+    },
+    {
+      "id": "cloud",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cloud",
+        "ar": "الغيمة"
+      }
+    },
+    {
+      "id": "balloon_left",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Left balloon",
+        "ar": "البالون الأيسر"
+      }
+    },
+    {
+      "id": "balloon_right",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Right balloon",
+        "ar": "البالون الأيمن"
+      }
+    },
+    {
+      "id": "balloon_middle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Middle balloon",
+        "ar": "البالون الأوسط"
+      }
+    },
+    {
+      "id": "flowers",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flowers",
+        "ar": "الأزهار"
+      }
+    },
+    {
+      "id": "flower_middles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flower middles",
+        "ar": "وسط الأزهار"
+      }
+    },
+    {
+      "id": "sparkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sparkles",
+        "ar": "اللمعات"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

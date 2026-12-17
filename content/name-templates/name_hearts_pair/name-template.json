@@ -1,0 +1,28 @@
+{
+  "template_id": "name_hearts_pair",
+  "version": 1,
+  "names": 2,
+  "title": {
+    "en": "Two names with a heart",
+    "ar": "اسمان وقلب"
+  },
+  "boxes": [
+    [
+      80,
+      220,
+      1040,
+      430
+    ],
+    [
+      80,
+      890,
+      1040,
+      420
+    ]
+  ],
+  "line_width": 14,
+  "max_em": 360,
+  "min_em": 110,
+  "line_pitch": 1.05,
+  "tracking_em": 0.06
+}

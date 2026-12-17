@@ -9,6 +9,7 @@ import { normalizeSvg } from './normalize/normalize.js';
 import { validateManifestSchema, type Manifest } from './manifest/validate-manifest.js';
 import { buildHitRegion, hitTest } from './geometry/hittest.js';
 import { formatSchemaErrors, validator } from './schemas.js';
+import { checkFreeNames, checkTemplateDir, loadBlocklist, NAMES_DIR, templateDirs, type NameTemplate } from './names/templates.js';
 
 function printIssues(label: string, issues: Issue[]): void {
   for (const issue of issues) {
@@ -44,6 +45,26 @@ program
       process.stdout.write(`${name}: ${bad ? 'FAILED' : 'ok'} (${report.issues.errors.length} errors, ${report.issues.warnings.length} warnings)\n`);
     }
     if (failed) process.exitCode = 1;
+  });
+
+program
+  .command('validate-names')
+  .description('Validate the name page templates (content/name-templates) and free names (content/names).')
+  .action(() => {
+    const templates = new Map<string, NameTemplate>();
+    let failed = false;
+    for (const dir of templateDirs()) {
+      const { template, issues } = checkTemplateDir(dir);
+      for (const i of issues) process.stderr.write(`${path.basename(dir)}: error ${i.code} [${i.where}]\n`);
+      if (template) templates.set(template.template_id, template);
+      if (issues.length > 0) failed = true;
+      process.stdout.write(`${path.basename(dir)}: ${issues.length > 0 ? 'FAILED' : 'ok'}\n`);
+    }
+    const free = JSON.parse(readFileSync(path.join(NAMES_DIR, 'free-names.json'), 'utf8')) as unknown;
+    const issues = checkFreeNames(free, templates, loadBlocklist());
+    for (const i of issues) process.stderr.write(`free-names.json: error ${i.code} [${i.where}]\n`);
+    process.stdout.write(`free-names.json: ${issues.length > 0 ? 'FAILED' : 'ok'}\n`);
+    if (failed || issues.length > 0) process.exitCode = 1;
   });
 
 program
