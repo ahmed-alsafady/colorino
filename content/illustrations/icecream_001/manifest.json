@@ -1,0 +1,64 @@
+{
+  "illustration_id": "icecream_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "icecream_001.svg",
+  "svg_sha256": "746d913e16e46b6c658ee0819f4252d722c75a82018845ce01353e61ce85dbfc",
+  "title": {
+    "en": "Ice Cream",
+    "ar": "البوظة"
+  },
+  "regions": [
+    {
+      "id": "cone",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cone",
+        "ar": "البسكويت"
+      }
+    },
+    {
+      "id": "bottom_scoop",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bottom scoop",
+        "ar": "الكرة السفلية"
+      }
+    },
+    {
+      "id": "top_scoop",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Top scoop",
+        "ar": "الكرة العلوية"
+      }
+    },
+    {
+      "id": "sprinkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sprinkles",
+        "ar": "الحلويات الملونة"
+      }
+    },
+    {
+      "id": "cherry",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cherry",
+        "ar": "الكرز"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

@@ -11,26 +11,22 @@ import SVGProfile
 @MainActor
 @Observable
 final class ColoringModel {
-    enum LoadError: Error, CustomStringConvertible {
-        case missingFile(String)
-        case invalidSVG([ProfileIssue])
-        case manifestMismatch(String)
-
-        var description: String {
-            switch self {
-            case let .missingFile(name): "Missing bundled file \(name)"
-            case let .invalidSVG(issues): "Invalid illustration: \(issues.map(\.description).joined(separator: "; "))"
-            case let .manifestMismatch(id): "Manifest does not match the SVG for \(id)"
-            }
-        }
-    }
-
     let document: ProfileDocument
     let manifest: IllustrationManifest
     let scene: RenderScene
     let hitTester: HitTester
-    /// Where VoiceOver and UI tests touch each region, in SVG units.
+    /// Where VoiceOver and UI tests touch each region and the page
+    /// background, in SVG units.
     let labelPoints: [String: Point]
+    /// Every target a child can color: the page background, then the regions.
+    var targetIDs: [String] { [Identifier.background] + document.regionIDs }
+
+    /// Counters the screen watches to play a sound and a haptic for each
+    /// fill and each undo or redo (docs/BRAND.md §9–10).
+    private(set) var fillEvents = 0
+    private(set) var historyEvents = 0
+    /// Told after each successful save (thumbnails refresh).
+    @ObservationIgnored var onSaved: (@MainActor (String) -> Void)?
 
     enum Tool: String, CaseIterable, Identifiable {
         case brush, eraser
@@ -93,6 +89,7 @@ final class ColoringModel {
             await previous?.value
             do {
                 try await store.save(snapshot)
+                self?.onSaved?(snapshot.illustrationID)
             } catch {
                 self?.saveProblem = String(describing: error)
             }
@@ -192,12 +189,12 @@ final class ColoringModel {
         hitTester = document.makeHitTester()
         var points: [String: Point] = [:]
         for id in document.regionIDs { points[id] = hitTester.labelPoint(for: id) }
+        points[Identifier.background] = hitTester.backgroundLabelPoint(viewBox: document.viewBox)
         labelPoints = points
     }
 
-    /// Loads a bundled illustration (Milestone 01 ships them inside the app).
-    /// Opens an illustration and restores its most recent artwork, reconciled
-    /// with the installed version (spec/artwork-format-v1.md §5).
+    /// Opens a bundled illustration and restores its most recent artwork,
+    /// reconciled with the installed version (spec/artwork-format-v1.md §5).
     static func open(_ id: String, store: ArtworkStore?, bundle: Bundle = .main) async throws -> ColoringModel {
         let blank = try load(id, bundle: bundle)
         guard let store, let saved = await store.latest(for: id) else {
@@ -213,24 +210,8 @@ final class ColoringModel {
     }
 
     static func load(_ id: String, bundle: Bundle = .main) throws -> ColoringModel {
-        guard let root = bundle.resourceURL?.appendingPathComponent("illustrations/\(id)") else {
-            throw LoadError.missingFile(id)
-        }
-        let manifestURL = root.appendingPathComponent("manifest.json")
-        guard let manifestData = try? Data(contentsOf: manifestURL) else { throw LoadError.missingFile("\(id)/manifest.json") }
-        let manifest = try IllustrationManifest.decode(manifestData)
-        guard let svg = try? Data(contentsOf: root.appendingPathComponent(manifest.svgFile)) else {
-            throw LoadError.missingFile("\(id)/\(manifest.svgFile)")
-        }
-        guard manifest.matches(svg: svg) else { throw LoadError.manifestMismatch(id) }
-        let document: ProfileDocument
-        do {
-            document = try ProfileReader.read(svg)
-        } catch let ProfileReader.ReadError.invalid(issues) {
-            throw LoadError.invalidSVG(issues)
-        }
-        guard manifest.matches(document) else { throw LoadError.manifestMismatch(id) }
-        return ColoringModel(document: document, manifest: manifest)
+        let loaded = try PageAssets.load(id, bundle: bundle)
+        return ColoringModel(document: loaded.document, manifest: loaded.manifest)
     }
 
     func transform(canvas: CGSize) -> ViewTransform {
@@ -241,10 +222,11 @@ final class ColoringModel {
         transform(canvas: canvas).svgPoint(fromCanvas: Point(x: location.x, y: location.y), view: view)
     }
 
-    /// Hit-test with the 12 pt nearest-edge fallback.
+    /// Hit-test with the 12 pt nearest-edge fallback, then the page
+    /// background inside the viewBox (spec/svg-profile-v1.md §8).
     func region(at location: CGPoint, canvas: CGSize) -> String? {
         let t = transform(canvas: canvas)
-        return hitTester.region(at: svgPoint(location, canvas: canvas), tolerance: t.tapTolerance(view))
+        return hitTester.target(at: svgPoint(location, canvas: canvas), tolerance: t.tapTolerance(view), viewBox: document.viewBox)
     }
 
     /// The active tool's tap action: fill, or clear the fill with the eraser.
@@ -386,12 +368,18 @@ final class ColoringModel {
 
     func undo() {
         guard capture == nil else { return }
-        if session.undo() { edited(immediately: true) }
+        if session.undo() {
+            historyEvents += 1
+            edited(immediately: true)
+        }
     }
 
     func redo() {
         guard capture == nil else { return }
-        if session.redo() { edited(immediately: true) }
+        if session.redo() {
+            historyEvents += 1
+            edited(immediately: true)
+        }
     }
 
     /// Clears the whole page; one undo brings everything back.
@@ -401,14 +389,23 @@ final class ColoringModel {
     }
 
     func fill(_ region: String) {
-        if session.fill(region: region, with: selectedColor) { edited() }
+        if session.fill(region: region, with: selectedColor) {
+            fillEvents += 1
+            edited()
+        }
     }
 
     func fillColor(of region: String) -> RGBColor? {
         session.state.fills[region]
     }
 
-    func label(of region: String, language: String) -> String {
-        manifest.regions.first { $0.id == region }?.label.text(for: language) ?? region
+    func label(of region: String, language: String, background: String) -> String {
+        if region == Identifier.background { return background }
+        return manifest.regions.first { $0.id == region }?.label.text(for: language) ?? region
+    }
+
+    /// The page as a vector PDF in memory, for printing.
+    func pdfData(_ mode: PDFExporter.Mode, language: String) -> Data? {
+        PDFExporter.data(scene, state: session.state, mode: mode, title: manifest.title.text(for: language))
     }
 }

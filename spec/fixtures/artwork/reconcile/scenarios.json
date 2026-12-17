@@ -1111,6 +1111,103 @@
         },
         "strokes_need_review": false
       }
+    },
+    {
+      "id": "page_background_kept",
+      "description": "The page background is not in the illustration's region list but always exists (spec/svg-profile-v1.md §8.1): its fill and strokes stay live.",
+      "artwork": {
+        "schema_version": 1,
+        "artwork_id": "3f2a7c1e-8b4d-4e6f-9a1b-2c3d4e5f6a7b",
+        "illustration_id": "dinosaur_001",
+        "illustration_version": 1,
+        "view_box": [
+          0,
+          0,
+          1200,
+          1600
+        ],
+        "created_at": "2026-12-16T12:00:00Z",
+        "updated_at": "2026-12-16T12:05:30Z",
+        "fills": {
+          "background": "#A9DDF5",
+          "head": "#B9A7F5"
+        },
+        "strokes": [
+          {
+            "id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "tool": "brush",
+            "region_id": "background",
+            "color": "#FFE49A",
+            "width": 30.0,
+            "points": [
+              100.0,
+              120.0,
+              180.5,
+              140.25
+            ]
+          }
+        ],
+        "orphaned": {
+          "fills": {},
+          "strokes": []
+        }
+      },
+      "current": {
+        "illustration_id": "dinosaur_001",
+        "version": 2,
+        "view_box": [
+          0,
+          0,
+          1200,
+          1600
+        ],
+        "region_ids": [
+          "tail",
+          "body",
+          "belly",
+          "spots",
+          "feet",
+          "head",
+          "eyes"
+        ]
+      },
+      "expected": {
+        "schema_version": 1,
+        "artwork_id": "3f2a7c1e-8b4d-4e6f-9a1b-2c3d4e5f6a7b",
+        "illustration_id": "dinosaur_001",
+        "illustration_version": 2,
+        "view_box": [
+          0,
+          0,
+          1200,
+          1600
+        ],
+        "created_at": "2026-12-16T12:00:00Z",
+        "updated_at": "2026-12-16T12:05:30Z",
+        "fills": {
+          "background": "#A9DDF5",
+          "head": "#B9A7F5"
+        },
+        "strokes": [
+          {
+            "id": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "tool": "brush",
+            "region_id": "background",
+            "color": "#FFE49A",
+            "width": 30.0,
+            "points": [
+              100.0,
+              120.0,
+              180.5,
+              140.25
+            ]
+          }
+        ],
+        "orphaned": {
+          "fills": {},
+          "strokes": []
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "catalog_version": 1,
+  "books": [
+    {
+      "book_id": "animal_friends",
+      "title": { "en": "Animal Friends", "ar": "أصدقاء الحيوانات" },
+      "color": "mint",
+      "pages": ["cat_001", "dinosaur_001", "fish_001", "owl_001"]
+    },
+    {
+      "book_id": "first_shapes",
+      "title": { "en": "First Shapes", "ar": "أشكالي الأولى" },
+      "color": "peach",
+      "pages": ["balloons_001", "star_001", "icecream_001"]
+    },
+    {
+      "book_id": "garden_and_sky",
+      "title": { "en": "Garden and Sky", "ar": "الحديقة والسماء" },
+      "color": "butter",
+      "pages": ["flower_001", "sun_001", "butterfly_001", "tree_001"]
+    },
+    {
+      "book_id": "lets_go",
+      "title": { "en": "Let's Go!", "ar": "هيا ننطلق!" },
+      "color": "sky",
+      "pages": ["car_001", "rocket_001", "boat_001", "house_001"]
+    }
+  ]
+}

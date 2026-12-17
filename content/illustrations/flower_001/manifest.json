@@ -1,0 +1,80 @@
+{
+  "illustration_id": "flower_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "flower_001.svg",
+  "svg_sha256": "c1afebbed00c24f40a3daa8e1233f751b1a3e79ccc424f6ea167d4ae8fe56d99",
+  "title": {
+    "en": "Smiling Flower",
+    "ar": "الزهرة المبتسمة"
+  },
+  "regions": [
+    {
+      "id": "stem",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stem",
+        "ar": "الساق"
+      }
+    },
+    {
+      "id": "leaves",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Leaves",
+        "ar": "الأوراق"
+      }
+    },
+    {
+      "id": "pot",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Pot",
+        "ar": "الأصيص"
+      }
+    },
+    {
+      "id": "pot_rim",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Pot rim",
+        "ar": "حافة الأصيص"
+      }
+    },
+    {
+      "id": "petals_back",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Back petals",
+        "ar": "البتلات الخلفية"
+      }
+    },
+    {
+      "id": "petals_front",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Front petals",
+        "ar": "البتلات الأمامية"
+      }
+    },
+    {
+      "id": "center",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flower centre",
+        "ar": "وسط الزهرة"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

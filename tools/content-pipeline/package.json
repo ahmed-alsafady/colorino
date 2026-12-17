@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate:content": "tsx src/cli.ts validate ../../content/illustrations",
-    "generate:samples": "tsx scripts/generate-samples.ts"
+    "generate:samples": "tsx scripts/generate-samples.ts",
+    "generate:starter": "tsx scripts/generate-starter-pages.ts"
   },
   "dependencies": {
     "ajv": "^8.20.0",

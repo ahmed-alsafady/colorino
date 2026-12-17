@@ -1,0 +1,80 @@
+{
+  "illustration_id": "boat_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "boat_001.svg",
+  "svg_sha256": "1c68f145eea34888b0c5cb38591eabef60e819b77e0f77d71d6f14a5f787913e",
+  "title": {
+    "en": "Sailboat",
+    "ar": "القارب الشراعي"
+  },
+  "regions": [
+    {
+      "id": "mast",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Mast",
+        "ar": "الصاري"
+      }
+    },
+    {
+      "id": "flag",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flag",
+        "ar": "العلم"
+      }
+    },
+    {
+      "id": "big_sail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Big sail",
+        "ar": "الشراع الكبير"
+      }
+    },
+    {
+      "id": "small_sail",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Small sail",
+        "ar": "الشراع الصغير"
+      }
+    },
+    {
+      "id": "hull",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Boat",
+        "ar": "القارب"
+      }
+    },
+    {
+      "id": "waves",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Waves",
+        "ar": "الأمواج"
+      }
+    },
+    {
+      "id": "sun",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun",
+        "ar": "الشمس"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

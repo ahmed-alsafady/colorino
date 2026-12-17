@@ -12,6 +12,7 @@
 		C0DE00000000000000000016 /* ColoringRender in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000015 /* ColoringRender */; };
 		C0DE00000000000000000025 /* ArtworkStorage in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000024 /* ArtworkStorage */; };
 		C0DE00000000000000000018 /* illustrations in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000017 /* illustrations */; };
+		C0DE00000000000000000027 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000026 /* catalog.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,6 +29,8 @@
 		C0DE00000000000000000019 /* ColorinoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ColorinoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000005 /* Colorino.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Colorino.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000017 /* illustrations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = illustrations; path = ../content/illustrations; sourceTree = SOURCE_ROOT; };
+		C0DE00000000000000000026 /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = catalog.json; path = ../content/catalog.json; sourceTree = SOURCE_ROOT; };
+		C0DE00000000000000000028 /* Colorino-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Colorino-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -70,6 +73,8 @@
 			children = (
 				C0DE00000000000000000003 /* Colorino */,
 				C0DE00000000000000000017 /* illustrations */,
+				C0DE00000000000000000026 /* catalog.json */,
+				C0DE00000000000000000028 /* Colorino-Info.plist */,
 				C0DE0000000000000000001A /* ColorinoUITests */,
 				C0DE00000000000000000004 /* Products */,
 			);
@@ -185,6 +190,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0DE00000000000000000018 /* illustrations in Resources */,
+				C0DE00000000000000000027 /* catalog.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -272,6 +278,8 @@
 		C0DE0000000000000000000F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -280,7 +288,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Colorino;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_FILE = "Colorino-Info.plist";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -298,6 +306,8 @@
 		C0DE00000000000000000010 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
@@ -306,7 +316,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Colorino;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_FILE = "Colorino-Info.plist";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (

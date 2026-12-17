@@ -1,0 +1,64 @@
+{
+  "illustration_id": "butterfly_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "butterfly_001.svg",
+  "svg_sha256": "e3b07d9feda44ced2f69ca02d045dcdecc667306da065a3e17098d1cbb96aee1",
+  "title": {
+    "en": "Butterfly",
+    "ar": "الفراشة"
+  },
+  "regions": [
+    {
+      "id": "lower_wings",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Lower wings",
+        "ar": "الجناحان السفليان"
+      }
+    },
+    {
+      "id": "upper_wings",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Upper wings",
+        "ar": "الجناحان العلويان"
+      }
+    },
+    {
+      "id": "wing_spots",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Wing spots",
+        "ar": "بقع الجناحين"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

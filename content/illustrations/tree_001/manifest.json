@@ -1,0 +1,56 @@
+{
+  "illustration_id": "tree_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "tree_001.svg",
+  "svg_sha256": "459bc2d0ec1589a082f0ec67dd0057fc3582f2f1bd31671362329aca0dd05d84",
+  "title": {
+    "en": "Apple Tree",
+    "ar": "شجرة التفاح"
+  },
+  "regions": [
+    {
+      "id": "trunk",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Trunk",
+        "ar": "الجذع"
+      }
+    },
+    {
+      "id": "leaves",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Leaves",
+        "ar": "الأوراق"
+      }
+    },
+    {
+      "id": "apples",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Apples",
+        "ar": "التفاحات"
+      }
+    },
+    {
+      "id": "grass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Grass",
+        "ar": "العشب"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

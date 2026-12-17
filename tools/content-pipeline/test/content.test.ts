@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTENT_DIR } from '../src/paths.js';
 import { findIllustrationDirs, validateIllustrationDir } from '../src/validate-illustration.js';
+import { validator } from '../src/schemas.js';
 
 const copy = (id: string) => {
   const dir = path.join(mkdtempSync(path.join(os.tmpdir(), 'colorino-')), id);
@@ -21,8 +22,10 @@ const codes = (dir: string, previous?: string) => validateIllustrationDir(dir, p
 describe('content/illustrations', () => {
   const dirs = findIllustrationDirs(CONTENT_DIR);
 
-  it('contains the dinosaur and the stress page', () => {
-    expect(dirs.map((d) => path.basename(d))).toEqual(['dinosaur_001', 'stress_001']);
+  it('contains the dinosaur, the stress page and the starter pages', () => {
+    const ids = dirs.map((d) => path.basename(d));
+    expect(ids).toEqual(expect.arrayContaining(['dinosaur_001', 'stress_001', 'cat_001', 'rocket_001']));
+    expect(ids.length).toBeGreaterThanOrEqual(15);
   });
 
   it.each(dirs.map((d) => [path.basename(d), d]))('%s passes validation', (_name, dir) => {
@@ -99,5 +102,32 @@ describe('manifest cross-checks', () => {
     });
     const dir = copy('dinosaur_001');
     expect(codes(dir, path.join(previous, 'manifest.json'))).toContain('manifest.version_not_incremented');
+  });
+});
+
+describe('content/catalog.json', () => {
+  const catalog = JSON.parse(readFileSync(path.join(CONTENT_DIR, '..', 'catalog.json'), 'utf8'));
+  const installed = new Set(findIllustrationDirs(CONTENT_DIR).map((d) => path.basename(d)));
+
+  it('matches the catalog schema', () => {
+    const validate = validator('catalog-v1');
+    expect(validate(catalog), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it('has unique book ids, and every page is an installed illustration in one book only', () => {
+    const bookIds = catalog.books.map((b: { book_id: string }) => b.book_id);
+    expect(new Set(bookIds).size).toBe(bookIds.length);
+    const pages: string[] = catalog.books.flatMap((b: { pages: string[] }) => b.pages);
+    expect(new Set(pages).size).toBe(pages.length);
+    for (const page of pages) expect(installed.has(page), page).toBe(true);
+  });
+
+  it('never lists the engine stress page', () => {
+    expect(catalog.books.flatMap((b: { pages: string[] }) => b.pages)).not.toContain('stress_001');
+  });
+
+  it('lists every child page that is installed', () => {
+    const pages = new Set(catalog.books.flatMap((b: { pages: string[] }) => b.pages));
+    for (const id of installed) if (id !== 'stress_001') expect(pages.has(id), id).toBe(true);
   });
 });

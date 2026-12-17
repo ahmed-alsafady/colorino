@@ -1,0 +1,56 @@
+{
+  "illustration_id": "star_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "star_001.svg",
+  "svg_sha256": "bda6e4419c659d185384b9069b4debf80b8b86db53b7148d190153de672e9c79",
+  "title": {
+    "en": "Smiling Star",
+    "ar": "النجمة المبتسمة"
+  },
+  "regions": [
+    {
+      "id": "little_stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little stars",
+        "ar": "النجوم الصغيرة"
+      }
+    },
+    {
+      "id": "cloud",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cloud",
+        "ar": "الغيمة"
+      }
+    },
+    {
+      "id": "star",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Big star",
+        "ar": "النجمة الكبيرة"
+      }
+    },
+    {
+      "id": "cheeks",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Cheeks",
+        "ar": "الخدّان"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

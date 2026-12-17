@@ -1,6 +1,7 @@
 import { flattenSubpath } from './flatten.js';
 import { boundaryDistance, bounds, containsPoint, rectContains } from './polygon.js';
 import type { FillRule, Point, Polygon, Rect, Subpath } from './types.js';
+import type { ViewBox } from './transform.js';
 import { PROFILE } from '../profile/rules.js';
 
 export interface HitRegion {
@@ -55,4 +56,16 @@ export function hitTest(regions: HitRegion[], p: Point, toleranceSvg: number): s
     }
   }
   return best;
+}
+
+/**
+ * The full touch target (spec/svg-profile-v1.md §8 step 5): a region as
+ * `hitTest` picks it; otherwise the page background when the point lies
+ * inside the viewBox; otherwise null.
+ */
+export function pickTarget(regions: HitRegion[], p: Point, toleranceSvg: number, viewBox: ViewBox): string | null {
+  const region = hitTest(regions, p, toleranceSvg);
+  if (region !== null) return region;
+  const inside = p.x >= 0 && p.y >= 0 && p.x <= viewBox.width && p.y <= viewBox.height;
+  return inside ? PROFILE.backgroundId : null;
 }

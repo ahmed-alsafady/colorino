@@ -46,6 +46,41 @@ public struct HitTester: Sendable {
         return best
     }
 
+    /// The full touch target (spec/svg-profile-v1.md §8 step 5): a region as
+    /// `region(at:tolerance:)` picks it, else the page background when `p`
+    /// lies inside the viewBox, else nil.
+    public func target(at p: Point, tolerance: Double, viewBox: Size) -> String? {
+        if let region = region(at: p, tolerance: tolerance) { return region }
+        let inside = p.x >= 0 && p.y >= 0 && p.x <= viewBox.width && p.y <= viewBox.height
+        return inside ? Identifier.background : nil
+    }
+
+    /// A point of the page background as far as possible from every region:
+    /// where VoiceOver and UI tests touch the background. Nil when regions
+    /// cover the whole page.
+    public func backgroundLabelPoint(viewBox: Size, grid: Int = 32) -> Point? {
+        var best: Point?
+        var bestScore = -Double.infinity
+        for i in 0 ... grid {
+            for j in 0 ... grid {
+                let p = Point(
+                    x: viewBox.width * (Double(i) + 0.5) / Double(grid + 1),
+                    y: viewBox.height * (Double(j) + 0.5) / Double(grid + 1)
+                )
+                guard exactRegion(at: p) == nil else { continue }
+                var score = min(p.x, p.y, viewBox.width - p.x, viewBox.height - p.y)
+                for region in regions where region.bounds.insetBy(-score).contains(p) {
+                    score = min(score, Polygons.boundaryDistance(region.polygons, p))
+                }
+                if score > bestScore {
+                    bestScore = score
+                    best = p
+                }
+            }
+        }
+        return best
+    }
+
     /// A visible point well inside the region, away from its edges and from
     /// any region drawn over it: where VoiceOver and UI tests touch it.
     /// Searches a `grid`×`grid` lattice over the region's bounds; nil when no

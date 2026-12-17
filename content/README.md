@@ -5,7 +5,12 @@ Source illustrations, one folder per illustration under `illustrations/<illustra
 | Illustration | Purpose |
 |---|---|
 | `dinosaur_001` | The Milestone 01 test page: tail, body (with neck and a belly hole), belly, spots, feet, head, eyes. Original work, drawn from geometric primitives by [`generate-samples.ts`](../tools/content-pipeline/scripts/generate-samples.ts). |
+| `cat_001`, `fish_001`, `owl_001`, `balloons_001`, `star_001`, `icecream_001`, `flower_001`, `sun_001`, `butterfly_001`, `tree_001`, `car_001`, `rocket_001`, `boat_001`, `house_001` | Starter pages. Original work, drawn from simple shapes by [`generate-starter-pages.ts`](../tools/content-pipeline/scripts/generate-starter-pages.ts). |
 | `stress_001` | Engine edge cases (tiny and thin regions, evenodd and nonzero holes, nesting, shared edges, quadratic curves). Not child content. |
+
+## Books
+
+[`catalog.json`](catalog.json) lists the books that ship in the apps and the pages in each ([schema](../spec/schemas/catalog-v1.schema.json)). Every child page belongs to exactly one book; `stress_001` is never listed. `npm test` in the pipeline checks this.
 
 ## Adding an illustration
 

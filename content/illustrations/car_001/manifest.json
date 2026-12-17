@@ -1,0 +1,72 @@
+{
+  "illustration_id": "car_001",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "car_001.svg",
+  "svg_sha256": "ca688da35f3365810e435ac0b50ae82a3ef6e66d0af4d9791b041fcc4abf7685",
+  "title": {
+    "en": "Little Car",
+    "ar": "السيارة الصغيرة"
+  },
+  "regions": [
+    {
+      "id": "road",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Road",
+        "ar": "الطريق"
+      }
+    },
+    {
+      "id": "car_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Car body",
+        "ar": "جسم السيارة"
+      }
+    },
+    {
+      "id": "windows",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Windows",
+        "ar": "النوافذ"
+      }
+    },
+    {
+      "id": "lights",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Lights",
+        "ar": "الأضواء"
+      }
+    },
+    {
+      "id": "wheels",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Wheels",
+        "ar": "العجلات"
+      }
+    },
+    {
+      "id": "hubcaps",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hubcaps",
+        "ar": "أغطية العجلات"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Drawn from geometric primitives by tools/content-pipeline/scripts/generate-starter-pages.ts."
+  }
+}

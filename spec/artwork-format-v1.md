@@ -30,7 +30,7 @@ One JSON document per artwork. Schema: [`schemas/artwork-v1.schema.json`](schema
 | `illustration_id`, `illustration_version` | The illustration and version this artwork was last reconciled with. |
 | `view_box` | The illustration viewBox the strokes were drawn on. |
 | `created_at`, `updated_at` | UTC ISO-8601 (`Z`). `updated_at` changes on every user edit. |
-| `fills` | Region id to `#RRGGBB`. A missing region uses its manifest `default_color`. |
+| `fills` | Region id to `#RRGGBB`. A missing region uses its manifest `default_color`. The key `background` is the page background ([svg-profile-v1.md §8.1](svg-profile-v1.md#81-page-background)); missing means white. |
 | `strokes` | Ordered list, oldest first (section 3). |
 | `orphaned` | Fills and strokes for regions the installed illustration no longer has (section 5). Never deleted automatically. |
 | `strokes_need_review` | Optional. `true` when the geometry changed incompatibly; the app hides strokes until the content team resolves it. |
@@ -46,6 +46,7 @@ Rules:
 - Tap-to-fill sets `fills[region] = color`.
 - Tapping a region with the color it already has records nothing.
 - Eraser tap removes `fills[region]`, returning the region to its default color.
+- The page background is a target like any region, with the id `background` and the default color white. A tap that picks no region but lands inside the viewBox fills it.
 
 ## 3. Strokes
 
@@ -65,7 +66,7 @@ Schema: [`schemas/stroke-v1.schema.json`](schemas/stroke-v1.schema.json).
 ### 3.1 Starting region and clipping
 
 - On touch-down with the brush or eraser, hit-test the start point (with the nearest-edge fallback). The result is the stroke's `region_id`. No region means no stroke.
-- Every stroke is clipped to its region's path when drawn, live and afterwards. Paint never crosses into another region or the background, whatever the finger does next. ([ADR 003](../docs/adr/003-brush-clipped-to-starting-region.md))
+- Every stroke is clipped to its region's path when drawn, live and afterwards. Paint never crosses into another region or the background, whatever the finger does next. A stroke that starts on the page background has `region_id` `background`, is clipped to the viewBox and is drawn under every region. ([ADR 003](../docs/adr/003-brush-clipped-to-starting-region.md))
 
 ### 3.2 Capture
 
@@ -124,7 +125,7 @@ On open:
 3. Migrate step by step by `schema_version` (none yet for v1).
 4. Reconcile with the installed illustration version:
    - Combine live and orphaned data; a live fill wins over an orphaned fill for the same region.
-   - Fills and strokes whose region exists go live; the rest go to `orphaned`.
+   - Fills and strokes whose region exists go live; the rest go to `orphaned`. The page background (`background`) always exists.
    - Orphaned strokes that come back are placed before the live strokes (they were drawn earlier).
    - If `view_box` differs: when the old version is in the manifest's `geometry_compatible_with`, adopt the new viewBox and set `strokes_need_review = false`; otherwise keep the old viewBox and set `strokes_need_review = true`.
    - Set `illustration_version` to the installed version.

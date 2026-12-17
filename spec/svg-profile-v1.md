@@ -81,6 +81,7 @@ Everything else is forbidden, including: `transform`, `style`, `class`, any `str
 
 - Region ids match `^[a-z][a-z0-9_]{0,47}$`.
 - Every `id` in the file is unique, and `regions` / `lineart` are reserved.
+- `background` is reserved for the page background (section 8.1) and MUST NOT be used as a region id (`region.id_reserved`).
 - A region id is **stable**: it keeps its meaning across versions. Renaming or removing a region requires listing the old id in the manifest's `retired_regions` (see [artwork-format-v1.md](artwork-format-v1.md#5-reading-and-reconciling)).
 
 ## 3. Path data
@@ -170,6 +171,15 @@ To pick the region under a touch:
 2. **Exact pass.** Walk regions from the top-most (last in file) to the bottom-most. Skip a region if its bounding box does not contain the point. Otherwise test the point against the region with its fill rule. The first hit wins.
 3. **Nearest-edge fallback.** If nothing contains the point (the finger landed on line art or in a gap), pick the region whose boundary is nearest, if that distance is at most `12 pt / (s·zoom)` SVG units. Ties go to the top-most region. If no region is that close, nothing happens.
 4. Line art is never a result.
+5. **Page background.** If steps 2 and 3 pick nothing and the point lies inside the viewBox, the target is the page background (section 8.1). Outside the viewBox, nothing happens.
+
+### 8.1 Page background
+
+Every page has one extra fillable target, the **page background**, with the reserved id `background`. It is not in the SVG or the manifest: it is the whole viewBox, behind every region. Children color it like any region (tap to fill, brush and eraser strokes, eraser tap to clear), and the artwork stores it under `background` like any region id ([artwork-format-v1.md](artwork-format-v1.md#2-fills)). Its default color is white.
+
+Because the background is only picked when no region is picked, it never takes a tap away from a region, including the nearest-edge fallback near line art. Its strokes are clipped to the viewBox and drawn before every region, so regions cover them.
+
+Fixture: [`fixtures/hittest/background.json`](fixtures/hittest/background.json) gives touches on `dinosaur_001` in canvas points and the expected target, `background` included.
 
 **Geometry for the test.** Curves are flattened to polygons with Wang's formula, `n = ceil(sqrt(d(d−1)/8 · M / tol))` uniform steps, where `d` is the curve degree, `M` the largest second difference of the control points and `tol = 0.25` SVG units. The point-in-polygon test uses the winding number summed over all subpaths: `nonzero` hits when it is not 0, `evenodd` when it is odd. iOS MAY use `CGPath.contains(_:using:)` instead, since the fixtures keep every exact point at least 1.5 SVG units from any edge, where flattening differences cannot change the answer.
 
@@ -192,7 +202,7 @@ Each app parses the profile once into native paths, caches them, and draws with 
 
 Paint order:
 
-1. White page background over the viewBox.
+1. Page background over the viewBox: its fill (white when unfilled), then its strokes clipped to the viewBox.
 2. For each region in file order: fill it with its current color (its manifest `default_color` when unfilled), then draw that region's strokes clipped to the region path.
 3. Line art on top, in file order.
 
@@ -237,6 +247,7 @@ Every finding has a stable code. Tests on every platform assert on codes, never 
 | `svg.fill_rule_invalid` | `fill-rule` other than `nonzero` / `evenodd`. |
 | `svg.no_regions` / `svg.too_many_regions` / `svg.too_many_points` | Region count or point count out of bounds. |
 | `region.id_missing` / `region.id_invalid` | Region without id, or id not matching the pattern. |
+| `region.id_reserved` | Region id `background`, which is reserved for the page background. |
 | `region.fill_rule_missing` | Region without explicit `fill-rule`. |
 | `lineart.fill_missing` / `lineart.fill_invalid` | Line art without a `#RRGGBB` fill. |
 | `path.empty` | Empty `d`. |

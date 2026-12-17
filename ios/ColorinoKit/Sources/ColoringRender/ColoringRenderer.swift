@@ -6,8 +6,8 @@ import CoreGraphics
 /// (spec/svg-profile-v1.md §10, spec/artwork-format-v1.md §3.4–3.5).
 /// It draws in SVG units: callers set the context's transform first.
 public enum ColoringRenderer {
-    /// Draws the page: white background, each region's fill then its clipped
-    /// strokes, then line art on top.
+    /// Draws the page: white, the page background's fill and clipped strokes,
+    /// each region's fill then its clipped strokes, then line art on top.
     public static func draw(_ scene: RenderScene, state: ArtworkState, liveStroke: Stroke? = nil, in context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
@@ -19,7 +19,7 @@ public enum ColoringRenderer {
         for stroke in state.strokes { strokesByRegion[stroke.regionID, default: []].append(stroke) }
         if let liveStroke { strokesByRegion[liveStroke.regionID, default: []].append(liveStroke) }
 
-        for region in scene.regions {
+        for region in [scene.background] + scene.regions {
             drawRegion(region, fill: state.fills[region.id] ?? region.defaultColor, strokes: strokesByRegion[region.id] ?? [], in: context)
         }
         for line in scene.lineArt { drawLineArt(line, in: context) }
@@ -45,7 +45,7 @@ public enum ColoringRenderer {
 
         context.setFillColor(RGBColor.white.cgColor)
         context.fill(rect)
-        for region in scene.regions where region.path.boundingBoxOfPath.intersects(rect) {
+        for region in [scene.background] + scene.regions where region.path.boundingBoxOfPath.intersects(rect) {
             var strokes = state.strokes.filter { $0.regionID == region.id && strokeBounds($0).intersects(rect) }
             if region.id == stroke.regionID { strokes.append(stroke) }
             drawRegion(region, fill: state.fills[region.id] ?? region.defaultColor, strokes: strokes, in: context)

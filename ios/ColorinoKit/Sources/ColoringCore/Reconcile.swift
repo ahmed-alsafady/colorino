@@ -25,7 +25,8 @@ public enum ArtworkReconciler {
         guard artwork.illustrationID == installed.illustrationID else {
             throw .wrongIllustration(artwork: artwork.illustrationID, installed: installed.illustrationID)
         }
-        let exists = Set(installed.regionIDs)
+        // The page background always exists (spec/svg-profile-v1.md §8.1).
+        let exists = Set(installed.regionIDs + [Identifier.background])
 
         // Live fills win over orphaned ones for the same region.
         let combinedFills = artwork.orphaned.fills.merging(artwork.fills) { _, live in live }

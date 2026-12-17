@@ -1,5 +1,9 @@
 /// Identifier rules from spec/svg-profile-v1.md §2.5.
 public enum Identifier {
+    /// The page background's target id (spec/svg-profile-v1.md §8.1). It is
+    /// reserved: no region may use it.
+    public static let background = "background"
+
     /// `^[a-z][a-z0-9_]{0,47}$`
     public static func isRegionID(_ text: String) -> Bool {
         matches(text, maxLength: 48)
