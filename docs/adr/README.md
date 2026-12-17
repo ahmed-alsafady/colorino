@@ -13,5 +13,6 @@ Short records of significant decisions: context, decision, consequences. A decis
 | [007](007-monorepo-and-git-workflow.md) | Private monorepo, pull-request workflow, secret scanning | Accepted |
 | [008](008-artwork-persistence.md) | Artwork as atomic JSON files, reconciled on open | Accepted |
 | [009](009-vector-pdf-export.md) | Vector PDF export through the shared renderer | Accepted |
+| [010](010-brand-identity.md) | Brand identity: logo, Arabic name, mascot, fonts, palette, splash, sound defaults | Accepted |
 
 Template: [000-template.md](000-template.md).

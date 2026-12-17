@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img">
+<title>Rino</title>
+<g transform="translate(60 64) scale(0.86) rotate(-28) translate(-60 -60)">
+<path d="M42 40 L56 14 Q60 7 64 14 L78 40 Z" fill="#9C86F7" stroke="#3E3654" stroke-width="5" stroke-linejoin="round"/>
+<path d="M53 20 Q60 8 67 20 Z" fill="#3E3654"/>
+<rect x="38" y="38" width="44" height="72" rx="12" fill="#6A4FE0" stroke="#3E3654" stroke-width="5"/>
+<rect x="40.5" y="86" width="39" height="12" fill="#F2B705"/>
+<circle cx="51" cy="58" r="4" fill="#FFFFFF"/><circle cx="69" cy="58" r="4" fill="#FFFFFF"/>
+<circle cx="51.8" cy="58.5" r="2.2" fill="#3E3654"/><circle cx="69.8" cy="58.5" r="2.2" fill="#3E3654"/>
+<path d="M52 68 Q60 76 68 68" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="45" cy="67" rx="4" ry="2.6" fill="#FF9EC0"/><ellipse cx="75" cy="67" rx="4" ry="2.6" fill="#FF9EC0"/>
+</g>
+</svg>

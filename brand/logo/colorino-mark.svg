@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img">
+<title>Colorino</title>
+<path d="M14 60 A46 46 0 0 1 60 14 C50 27 55 43.5 60 60 C43.5 56 27 52 14 60 Z" fill="#6A4FE0"/>
+<path d="M60 14 A46 46 0 0 1 106 60 C93 68 76.5 64 60 60 C55 43.5 50 27 60 14 Z" fill="#FF8A3D"/>
+<path d="M60 106 A46 46 0 0 1 14 60 C27 52 43.5 56 60 60 C65 76.5 70 93 60 106 Z" fill="#F2B705"/>
+<path d="M106 60 A46 46 0 0 1 60 106 C70 93 65 76.5 60 60 C76.5 64 93 68 106 60 Z" fill="#FFFFFF"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="#3E3654" stroke-width="6"/>
+<path d="M60 14 C40 40 80 80 60 106 M14 60 C40 44 80 76 106 60" fill="none" stroke="#3E3654" stroke-width="6" stroke-linecap="round"/>
+<path d="M100 10 L103 18 L111 21 L103 24 L100 32 L97 24 L89 21 L97 18 Z" fill="#E0457B"/>
+</svg>

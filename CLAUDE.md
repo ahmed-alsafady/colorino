@@ -8,6 +8,7 @@ Native coloring app for children (2–10): iOS in Swift/SwiftUI (iOS 17+), Andro
 - `spec/svg-profile-v1.md` and `spec/artwork-format-v1.md`: the binding contract for illustrations, hit-testing, strokes, undo, persistence and PDF.
 - `docs/adr/`: decisions and why. Do not reverse one without a new ADR.
 - `docs/PROJECT_GUIDELINES.md`: platform, child-safety, privacy and Git rules.
+- `docs/BRAND.md` and `brand/`: logo, fonts, colors, splash, sound and touch rules, and the design tokens both apps use.
 
 ## Rules
 

@@ -1,0 +1,133 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { REPO_ROOT } from '../src/paths.js';
+import { parseXml, type XmlElement } from '../src/xml/xml-tree.js';
+
+const BRAND_DIR = path.join(REPO_ROOT, 'brand');
+const tokens: any = JSON.parse(readFileSync(path.join(BRAND_DIR, 'tokens', 'colorino.tokens.json'), 'utf8'));
+
+/** Follows a `{group.name}` reference to its `$value`, recursively. */
+function resolve(value: unknown, seen: string[] = []): unknown {
+  if (typeof value !== 'string' || !/^\{[^}]+\}$/.test(value)) return value;
+  const ref = value.slice(1, -1);
+  if (seen.includes(ref)) throw new Error(`reference cycle: ${[...seen, ref].join(' -> ')}`);
+  let node: any = tokens;
+  for (const key of ref.split('.')) {
+    node = node?.[key];
+    if (node === undefined) throw new Error(`unknown token reference ${value}`);
+  }
+  return resolve(node.$value ?? node, [...seen, ref]);
+}
+
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Every leaf `$value` under the color group, with its dotted path. */
+function colorLeaves(node: any, prefix = 'color'): Array<[string, unknown]> {
+  if (node && typeof node === 'object' && '$value' in node) return [[prefix, node.$value]];
+  return Object.entries(node ?? {})
+    .filter(([key]) => !key.startsWith('$'))
+    .flatMap(([key, child]) => colorLeaves(child, `${prefix}.${key}`));
+}
+
+function walk(el: XmlElement, visit: (el: XmlElement) => void): void {
+  visit(el);
+  for (const child of el.children) walk(child, visit);
+}
+
+describe('brand tokens', () => {
+  it('every color resolves to a #RRGGBB value', () => {
+    const leaves = colorLeaves(tokens.color);
+    expect(leaves.length).toBeGreaterThan(20);
+    for (const [name, value] of leaves) {
+      expect(resolve(value), name).toMatch(/^#[0-9A-F]{6}$/);
+    }
+  });
+
+  const contrastPairs: Array<{ fg: string; bg: string; min: number; use: string }> = tokens.contrast.pairs;
+
+  it.each(contrastPairs.map((p) => ({ ...p })))('meets contrast: $use', (pair) => {
+    const fg = resolve(pair.fg) as string;
+    const bg = resolve(pair.bg) as string;
+    expect(contrast(fg, bg), `${pair.fg} on ${pair.bg}`).toBeGreaterThanOrEqual(pair.min);
+  });
+
+  it('typography uses only the three approved families and their shipped weights', () => {
+    const families: Record<string, number[]> = {};
+    for (const key of ['latin', 'arabicDisplay', 'arabicBody']) {
+      families[tokens.font.family[key].$value] = tokens.font.weight[key].$value;
+    }
+    expect(Object.keys(families).sort()).toEqual(['Baloo Bhaijaan 2', 'Nunito', 'Tajawal']);
+    for (const [role, spec] of Object.entries<any>(tokens.typography)) {
+      if (role.startsWith('$')) continue;
+      for (const script of ['latin', 'arabic']) {
+        const family = resolve(spec[script].family) as string;
+        expect(families[family], `${role}.${script}`).toBeDefined();
+        expect(families[family], `${role}.${script} weight`).toContain(spec[script].weight);
+      }
+      expect(resolve(spec.latin.family), `${role} latin`).toBe('Nunito');
+    }
+    expect(resolve(tokens.typography.body.arabic.family)).toBe('Tajawal');
+    expect(resolve(tokens.typography.title.arabic.family)).toBe('Baloo Bhaijaan 2');
+  });
+
+  it('child touch targets keep the ADR 004 minimum', () => {
+    expect(tokens.touch.childTool.$value).toBeGreaterThanOrEqual(56);
+    expect(tokens.touch.childPrimary.$value).toBeGreaterThanOrEqual(tokens.touch.childTool.$value);
+  });
+
+  it('splash stays short, skippable and silent', () => {
+    const s = tokens.splash;
+    const end = Math.max(
+      ...s.regionFill.map((r: any) => r.start + r.duration),
+      s.sparkle.start + s.sparkle.duration,
+      s.wordmark.start + s.wordmark.duration,
+    );
+    expect(end).toBeLessThanOrEqual(s.maxBeforeExitWhenReady);
+    expect(s.exitCrossfade.start).toBeLessThanOrEqual(s.maxBeforeExitWhenReady);
+    expect(s.tapToSkip).toBe(true);
+    expect(s.soundAtLaunch).toBe(false);
+    expect(tokens.preferences.soundEffectsEnabled.$value).toBe(true);
+    expect(tokens.preferences.backgroundMusic.$value).toBe(false);
+  });
+});
+
+describe('brand SVG masters', () => {
+  const files = ['logo', 'app-icon', 'mascot'].flatMap((dir) =>
+    readdirSync(path.join(BRAND_DIR, dir))
+      .filter((f) => f.endsWith('.svg'))
+      .map((f) => path.join(dir, f)),
+  );
+
+  it('exist', () => {
+    expect(files.length).toBeGreaterThanOrEqual(15);
+  });
+
+  it.each(files)('%s is plain, self-contained SVG', (file) => {
+    const root = parseXml(readFileSync(path.join(BRAND_DIR, file), 'utf8'));
+    expect(root.name).toBe('svg');
+    expect(root.attributes.viewBox).toMatch(/^0 0 \d+(\.\d+)? \d+(\.\d+)?$/);
+    const names = new Set<string>();
+    walk(root, (el) => {
+      names.add(el.name);
+      for (const [attr, value] of Object.entries(el.attributes ?? {})) {
+        if (attr === 'xmlns') continue;
+        expect(attr.startsWith('on'), `${file}: event handler ${attr}`).toBe(false);
+        expect(String(value), `${file}: external reference in ${attr}`).not.toMatch(/url\(|https?:|javascript:/i);
+      }
+    });
+    for (const banned of ['script', 'style', 'image', 'text', 'foreignObject', 'use']) {
+      expect(names.has(banned), `${file} contains <${banned}>`).toBe(false);
+    }
+    expect(names.has('title'), `${file} has no <title>`).toBe(true);
+  });
+});

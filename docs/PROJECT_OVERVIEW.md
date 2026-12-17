@@ -46,20 +46,21 @@ hardcode localized purchase prices.
 
 ## 5. Brand direction
 
--   Brand name: **Colorino**. Trademark, domain, app-store name, and
-    social-handle availability have not yet been verified.
--   Tagline: **Little colors. Big imagination.**
+-   Brand name: **Colorino**; Arabic: **كولورينو**. Trademark, domain,
+    app-store name, and social-handle availability have not yet been
+    verified.
+-   Tagline: **Little colors. Big imagination.** / **ألوان صغيرة. خيال كبير.**
 -   Personality: playful, friendly, calm, safe, creative, and premium.
--   Visual style: pastel colors, rounded shapes, friendly typography,
-    and an original mascot such as a smiling crayon or palette.
+-   Logo: the “Color-in O” mark. Mascot: **Rino**, a smiling crayon.
+-   Fonts: Nunito (English), Baloo Bhaijaan 2 (Arabic headings),
+    Tajawal (Arabic body). All SIL OFL 1.1.
+-   Palette: pastel surfaces, plum text, grape primary, crayon accents.
+-   Gentle sound effects on by default, with a mute the child can reach
+    and the parent's choice remembered.
 
-Suggested palette: - Lavender: `#B9A7F5` - Mint: `#A8E6CF` - Peach:
-`#FFBFA8` - Butter: `#FFE49A` - Sky: `#A9DDF5` - Cream: `#FFF9F2` - Dark
-plum: `#3E3654` - Soft lavender background: `#F1ECFA`
-
-Suggested fonts: - English: Nunito or another rounded, highly legible
-font. - Arabic: Tajawal or another legible Arabic font with good RTL
-support. - Confirm font licenses before commercial use.
+Decided in [ADR 010](adr/010-brand-identity.md). The full guide is
+[BRAND.md](BRAND.md); exact values are in
+[`brand/tokens/colorino.tokens.json`](../brand/tokens/colorino.tokens.json).
 
 ## 6. Content strategy
 

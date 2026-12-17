@@ -1,0 +1,211 @@
+{
+  "$description": "Colorino design tokens v1. Source of truth for colors, type, shape, touch sizes, motion and the splash timeline on iOS and Android. Format follows the W3C Design Tokens Community Group draft ($value/$type). Decided in ADR 010; explained in docs/BRAND.md.",
+  "color": {
+    "$type": "color",
+    "base": {
+      "cream": { "$value": "#FFF9F2", "$description": "Main background" },
+      "lavenderMist": { "$value": "#F1ECFA", "$description": "Panels, parent area" },
+      "white": { "$value": "#FFFFFF", "$description": "Cards, the coloring page" },
+      "plum": { "$value": "#3E3654", "$description": "All text, icons and outlines" },
+      "plumSoft": { "$value": "#6B6480", "$description": "Secondary text" },
+      "night": { "$value": "#2E2840", "$description": "Dark-mode background" },
+      "nightRaised": { "$value": "#3A3350", "$description": "Dark-mode cards" }
+    },
+    "pastel": {
+      "$description": "Surfaces only: tool chips, tiles, panels. Never text.",
+      "lavender": { "$value": "#B9A7F5" },
+      "mint": { "$value": "#A8E6CF" },
+      "peach": { "$value": "#FFBFA8" },
+      "butter": { "$value": "#FFE49A" },
+      "sky": { "$value": "#A9DDF5" }
+    },
+    "pastelEdge": {
+      "$description": "The darker 'sticker' bottom edge under a pastel surface.",
+      "lavender": { "$value": "#9884DB" },
+      "mint": { "$value": "#7CC7AB" },
+      "peach": { "$value": "#E59C82" },
+      "butter": { "$value": "#E3C46E" },
+      "sky": { "$value": "#7FB9D6" },
+      "neutral": { "$value": "#E2DAF0" }
+    },
+    "crayon": {
+      "$description": "Brand accents: the logo, celebrations, the primary button. Grape is the only one that carries text (white).",
+      "grape": { "$value": "#6A4FE0" },
+      "tangerine": { "$value": "#FF8A3D" },
+      "sunny": { "$value": "#F2B705" },
+      "berry": { "$value": "#E0457B" },
+      "teal": { "$value": "#1F9D8A" },
+      "ocean": { "$value": "#2C7FD6" }
+    },
+    "semantic": {
+      "light": {
+        "background": { "$value": "{color.base.cream}" },
+        "surface": { "$value": "{color.base.white}" },
+        "surfaceAlt": { "$value": "{color.base.lavenderMist}" },
+        "text": { "$value": "{color.base.plum}" },
+        "textSecondary": { "$value": "{color.base.plumSoft}" },
+        "outline": { "$value": "{color.base.plum}" },
+        "primary": { "$value": "{color.crayon.grape}" },
+        "onPrimary": { "$value": "{color.base.white}" },
+        "selectionRing": { "$value": "{color.crayon.grape}" }
+      },
+      "dark": {
+        "background": { "$value": "{color.base.night}" },
+        "surface": { "$value": "{color.base.nightRaised}" },
+        "surfaceAlt": { "$value": "{color.base.nightRaised}" },
+        "text": { "$value": "{color.base.cream}" },
+        "textSecondary": { "$value": "{color.pastel.lavender}" },
+        "outline": { "$value": "{color.base.cream}" },
+        "primary": { "$value": "{color.crayon.grape}" },
+        "onPrimary": { "$value": "{color.base.white}" },
+        "selectionRing": { "$value": "{color.pastel.lavender}" }
+      }
+    }
+  },
+  "contrast": {
+    "$description": "Pairs the apps rely on, with the WCAG 2.2 minimum each must meet. Checked by tools/content-pipeline/test/brand-tokens.test.ts.",
+    "pairs": [
+      { "fg": "{color.base.plum}", "bg": "{color.base.cream}", "min": 4.5, "use": "text on background" },
+      { "fg": "{color.base.plum}", "bg": "{color.base.white}", "min": 4.5, "use": "text on cards" },
+      { "fg": "{color.base.plum}", "bg": "{color.base.lavenderMist}", "min": 4.5, "use": "text on panels" },
+      { "fg": "{color.base.plumSoft}", "bg": "{color.base.cream}", "min": 4.5, "use": "secondary text" },
+      { "fg": "{color.base.plumSoft}", "bg": "{color.base.lavenderMist}", "min": 4.5, "use": "secondary text on panels" },
+      { "fg": "{color.base.white}", "bg": "{color.crayon.grape}", "min": 4.5, "use": "primary button label" },
+      { "fg": "{color.base.plum}", "bg": "{color.pastel.lavender}", "min": 4.5, "use": "icon or label on chip" },
+      { "fg": "{color.base.plum}", "bg": "{color.pastel.mint}", "min": 4.5, "use": "icon or label on chip" },
+      { "fg": "{color.base.plum}", "bg": "{color.pastel.peach}", "min": 4.5, "use": "icon or label on chip" },
+      { "fg": "{color.base.plum}", "bg": "{color.pastel.butter}", "min": 4.5, "use": "icon or label on chip" },
+      { "fg": "{color.base.plum}", "bg": "{color.pastel.sky}", "min": 4.5, "use": "icon or label on chip" },
+      { "fg": "{color.crayon.grape}", "bg": "{color.base.cream}", "min": 3, "use": "selection ring" },
+      { "fg": "{color.base.cream}", "bg": "{color.base.night}", "min": 4.5, "use": "dark text on background" },
+      { "fg": "{color.base.cream}", "bg": "{color.base.nightRaised}", "min": 4.5, "use": "dark text on cards" },
+      { "fg": "{color.pastel.lavender}", "bg": "{color.base.night}", "min": 4.5, "use": "dark secondary text" },
+      { "fg": "{color.pastel.lavender}", "bg": "{color.base.night}", "min": 3, "use": "dark selection ring" }
+    ]
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "latin": { "$value": "Nunito", "$description": "All English text" },
+      "arabicDisplay": { "$value": "Baloo Bhaijaan 2", "$description": "Arabic headings and playful titles; also the logo wordmark in both scripts (artwork, outlined)" },
+      "arabicBody": { "$value": "Tajawal", "$description": "Arabic body text, descriptions and labels" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$description": "The only weights the apps ship. Do not add others.",
+      "latin": { "$value": [400, 700, 800] },
+      "arabicDisplay": { "$value": [700, 800] },
+      "arabicBody": { "$value": [400, 500, 700] }
+    }
+  },
+  "typography": {
+    "$description": "Sizes in pt (iOS) and sp (Android). Each role names the family and weight per script. Parent-facing text scales with Dynamic Type / font scale.",
+    "display": {
+      "size": 40, "lineHeight": 1.15,
+      "latin": { "family": "{font.family.latin}", "weight": 800 },
+      "arabic": { "family": "{font.family.arabicDisplay}", "weight": 800, "lineHeight": 1.3 }
+    },
+    "title": {
+      "size": 28, "lineHeight": 1.2,
+      "latin": { "family": "{font.family.latin}", "weight": 800 },
+      "arabic": { "family": "{font.family.arabicDisplay}", "weight": 700, "lineHeight": 1.35 }
+    },
+    "headline": {
+      "size": 22, "lineHeight": 1.25,
+      "latin": { "family": "{font.family.latin}", "weight": 700 },
+      "arabic": { "family": "{font.family.arabicDisplay}", "weight": 700, "lineHeight": 1.4 }
+    },
+    "body": {
+      "size": 17, "lineHeight": 1.5,
+      "latin": { "family": "{font.family.latin}", "weight": 400 },
+      "arabic": { "family": "{font.family.arabicBody}", "weight": 400, "size": 18, "lineHeight": 1.7 }
+    },
+    "label": {
+      "size": 15, "lineHeight": 1.3,
+      "latin": { "family": "{font.family.latin}", "weight": 700 },
+      "arabic": { "family": "{font.family.arabicBody}", "weight": 700, "size": 16, "lineHeight": 1.5 }
+    },
+    "caption": {
+      "size": 13, "lineHeight": 1.35, "$description": "Parent area only",
+      "latin": { "family": "{font.family.latin}", "weight": 400 },
+      "arabic": { "family": "{font.family.arabicBody}", "weight": 500, "size": 14, "lineHeight": 1.55 }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "small": { "$value": 12 },
+    "tile": { "$value": 20 },
+    "card": { "$value": 28 },
+    "pill": { "$value": 999 }
+  },
+  "depth": {
+    "$description": "'Sticker' depth: a solid bottom edge in pastelEdge, no blur. Pressed state moves the surface down by pressOffset.",
+    "edge": { "$type": "dimension", "$value": 4 },
+    "edgeLarge": { "$type": "dimension", "$value": 6 },
+    "pressOffset": { "$type": "dimension", "$value": 3 },
+    "outlineWidth": { "$type": "dimension", "$value": 2.5 },
+    "selectionRingWidth": { "$type": "dimension", "$value": 4 },
+    "selectionRingOffset": { "$type": "dimension", "$value": 3 }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xs": { "$value": 4 },
+    "s": { "$value": 8 },
+    "m": { "$value": 12 },
+    "l": { "$value": 16 },
+    "xl": { "$value": 24 },
+    "xxl": { "$value": 32 }
+  },
+  "touch": {
+    "$type": "dimension",
+    "$description": "Minimum hit areas in pt/dp. Child sizes come from ADR 004.",
+    "childTool": { "$value": 56 },
+    "childPrimary": { "$value": 64 },
+    "childPrimaryLarge": { "$value": 72 },
+    "childGap": { "$value": 12 },
+    "parentIOS": { "$value": 44 },
+    "parentAndroid": { "$value": 48 }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "quick": { "$value": "150ms" },
+      "standard": { "$value": "250ms" },
+      "emphasis": { "$value": "350ms" },
+      "celebrationMax": { "$value": "1500ms" }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1] },
+      "pop": { "$value": [0.34, 1.56, 0.64, 1], "$description": "Small overshoot for taps and fills" }
+    },
+    "spring": {
+      "$description": "SwiftUI .spring(response:dampingFraction:) and Compose spring(dampingRatio, stiffness) equivalents",
+      "response": { "$value": 0.35 },
+      "dampingFraction": { "$value": 0.6 }
+    },
+    "maxFlashesPerSecond": { "$value": 3 }
+  },
+  "splash": {
+    "$description": "In-app splash timeline in ms after the first frame. Both apps use these numbers. The native launch frame shows app-icon/splash-icon.svg (outline only) on color.base.cream (night in dark mode).",
+    "markSize": { "$type": "dimension", "$value": 120 },
+    "regionFill": [
+      { "region": "grape", "start": 150, "duration": 320 },
+      { "region": "tangerine", "start": 300, "duration": 320 },
+      { "region": "sunny", "start": 450, "duration": 320 }
+    ],
+    "sparkle": { "start": 700, "duration": 500 },
+    "wordmark": { "start": 600, "duration": 400, "rise": 14 },
+    "exitCrossfade": { "start": 1100, "duration": 300 },
+    "maxBeforeExitWhenReady": 1200,
+    "tapToSkip": true,
+    "soundAtLaunch": false,
+    "reduceMotion": "Show the finished mark and wordmark at once; crossfade to Home only."
+  },
+  "preferences": {
+    "$description": "Defaults for settings the parent can change; the chosen value is persisted on the device.",
+    "soundEffectsEnabled": { "$value": true },
+    "hapticsEnabled": { "$value": true },
+    "backgroundMusic": { "$value": false }
+  }
+}
