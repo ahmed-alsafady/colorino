@@ -205,3 +205,45 @@ struct ManifestTests {
     }
 }
 #endif
+
+#if canImport(CoreGraphics)
+/// Frame-time budget check for live drawing (M01 step 7). CI machines are
+/// slower and busier than devices, so this guards against large regressions
+/// with a 30 fps bound and logs the time; the 60 fps check is done on device.
+@Suite("Render frame time")
+struct RenderFrameTimeTests {
+    @Test func busyPageRendersWithinBudget() throws {
+        let art = try Loaded("dinosaur_001")
+        var state = ArtworkState(fills: ["body": mint, "head": lavender, "belly": peach, "tail": sun])
+        var seed: UInt64 = 42
+        func next() -> Double {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Double(seed >> 11) / Double(1 << 53)
+        }
+        let regions = art.document.regionIDs
+        for i in 0 ..< 40 {
+            var points: [Double] = []
+            var x = 200 + next() * 800, y = 300 + next() * 1000
+            for _ in 0 ..< 300 {
+                x += (next() - 0.5) * 12
+                y += (next() - 0.5) * 12
+                points += [x, y]
+            }
+            state.strokes.append(Stroke(tool: i % 5 == 0 ? .eraser : .brush, regionID: regions[i % regions.count],
+                                        color: i % 5 == 0 ? nil : berry, width: 20, points: points))
+        }
+        let canvas = Size(width: 390, height: 844)
+        var times: [Double] = []
+        let clock = ContinuousClock()
+        for _ in 0 ..< 12 {
+            let elapsed = clock.measure {
+                _ = BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 3)
+            }
+            times.append(Double(elapsed.components.attoseconds) / 1e15 + Double(elapsed.components.seconds) * 1000)
+        }
+        let median = times.sorted()[times.count / 2]
+        print("render frame time (390x844 @3x, 40 strokes x 300 points): median \(median) ms")
+        #expect(median < 33, "median \(median) ms")
+    }
+}
+#endif

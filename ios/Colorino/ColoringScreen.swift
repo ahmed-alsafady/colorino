@@ -2,8 +2,8 @@ import ColoringCore
 import ColoringRender
 import SwiftUI
 
-/// Milestone 01 coloring screen: the page, tap-to-fill and the palette.
-/// Brush, eraser, undo and export controls arrive in steps 7 to 10.
+/// Milestone 01 coloring screen: the page, tools and the palette.
+/// Undo and export controls arrive in steps 8 to 10.
 struct ColoringScreen: View {
     @State private var model: ColoringModel?
     @State private var loadError: String?
@@ -45,6 +45,7 @@ struct ColoringPage: View {
                 .padding(.top, 8)
             ColoringCanvas(model: model, language: language)
                 .padding(12)
+            ToolBar(tool: $model.tool, size: $model.brushSize)
             PaletteBar(selected: $model.selectedColor, language: language)
         }
         .background(Color(red: 0.97, green: 0.96, blue: 0.99))
@@ -61,6 +62,7 @@ struct ColoringCanvas: View {
             let state = model.session.state
             let view = model.view
             let scene = model.scene
+            let live = model.capture?.live
             ZStack(alignment: .topLeading) {
                 Canvas { context, canvasSize in
                     context.withCGContext { cg in
@@ -68,13 +70,19 @@ struct ColoringCanvas: View {
                             canvas: Size(width: canvasSize.width, height: canvasSize.height),
                             viewBox: scene.viewBox, view: view
                         ))
-                        ColoringRenderer.draw(scene, state: state, in: cg)
+                        ColoringRenderer.draw(scene, state: state, liveStroke: live, in: cg)
                     }
                 }
-                .contentShape(Rectangle())
-                .onTapGesture(coordinateSpace: .local) { location in
-                    model.tap(at: location, canvas: size)
-                }
+                .accessibilityHidden(true)
+
+                TouchSurface(handlers: .init(
+                    began: { model.touchBegan(at: $0, time: $1, canvas: size) },
+                    moved: { model.touchMoved(to: $0, canvas: size) },
+                    ended: { model.touchEnded(at: $0, time: $1, canvas: size) },
+                    cancelled: { model.touchCancelled() },
+                    twoFingerBegan: { model.twoFingerBegan(centroid: $0, spread: $1) },
+                    twoFingerChanged: { model.twoFingerChanged(centroid: $0, spread: $1, canvas: size) }
+                ))
                 .accessibilityHidden(true)
 
                 // One accessibility element per region, placed inside it, so
@@ -111,6 +119,45 @@ struct RegionAccessibilityElement: View {
             .accessibilityValue(fill.map { $0.hex } ?? "not colored")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
+    }
+}
+
+struct ToolBar: View {
+    @Binding var tool: ColoringModel.Tool
+    @Binding var size: ColoringModel.BrushSize
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ForEach(ColoringModel.Tool.allCases) { option in
+                Button {
+                    tool = option
+                } label: {
+                    Image(systemName: option == .brush ? "paintbrush.pointed.fill" : "eraser.fill")
+                        .font(.title2)
+                        .frame(width: 52, height: 44)
+                        .background(tool == option ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12))
+                }
+                .accessibilityLabel(option == .brush ? "Brush" : "Eraser")
+                .accessibilityAddTraits(tool == option ? .isSelected : [])
+                .accessibilityIdentifier("tool.\(option.rawValue)")
+            }
+            Divider().frame(height: 28)
+            ForEach(ColoringModel.BrushSize.allCases) { option in
+                Button {
+                    size = option
+                } label: {
+                    Circle()
+                        .frame(width: option.rawValue * 0.9, height: option.rawValue * 0.9)
+                        .frame(width: 44, height: 44)
+                        .background(size == option ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12))
+                }
+                .accessibilityLabel(option == .small ? "Small brush" : option == .medium ? "Medium brush" : "Large brush")
+                .accessibilityAddTraits(size == option ? .isSelected : [])
+                .accessibilityIdentifier("size.\(String(describing: option))")
+            }
+        }
+        .foregroundStyle(.primary)
+        .padding(.top, 4)
     }
 }
 

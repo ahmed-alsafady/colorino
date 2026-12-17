@@ -30,9 +30,35 @@ final class ColoringModel {
     /// Where VoiceOver and UI tests touch each region, in SVG units.
     let labelPoints: [String: Point]
 
+    enum Tool: String, CaseIterable, Identifiable {
+        case brush, eraser
+        var id: String { rawValue }
+    }
+
+    /// Provisional brush sizes in screen points (spec §3.2).
+    enum BrushSize: Double, CaseIterable, Identifiable {
+        case small = 8, medium = 16, large = 28
+        var id: Double { rawValue }
+    }
+
+    /// Gesture thresholds (spec/svg-profile-v1.md §9).
+    static let tapMaxDuration: TimeInterval = 0.3
+    static let tapMaxMovement: CGFloat = 10
+    /// A second finger within this time of touch-down discards the stroke.
+    static let strokeCancelWindow: TimeInterval = 0.25
+
     private(set) var session = ColoringSession()
     var selectedColor: RGBColor = Palette.colors[0].color
+    var tool: Tool = .brush
+    var brushSize: BrushSize = .medium
     var view = ViewState.reset
+    /// The stroke being drawn, shown live and clipped like a stored one.
+    private(set) var capture: StrokeCapture?
+
+    @ObservationIgnored private var touchStart: (point: CGPoint, time: TimeInterval)?
+    @ObservationIgnored private var touchRegion: String?
+    @ObservationIgnored private var dragging = false
+    @ObservationIgnored private var lastPinch: (centroid: CGPoint, spread: CGFloat)?
 
     init(document: ProfileDocument, manifest: IllustrationManifest) {
         self.document = document
@@ -70,12 +96,104 @@ final class ColoringModel {
         ViewTransform(canvas: Size(width: canvas.width, height: canvas.height), viewBox: document.viewBox)
     }
 
-    /// Tap with the fill tool: hit-test with the 12 pt fallback, then fill.
-    func tap(at location: CGPoint, canvas: CGSize) {
+    private func svgPoint(_ location: CGPoint, canvas: CGSize) -> Point {
+        transform(canvas: canvas).svgPoint(fromCanvas: Point(x: location.x, y: location.y), view: view)
+    }
+
+    /// Hit-test with the 12 pt nearest-edge fallback.
+    func region(at location: CGPoint, canvas: CGSize) -> String? {
         let t = transform(canvas: canvas)
-        let p = t.svgPoint(fromCanvas: Point(x: location.x, y: location.y), view: view)
-        guard let region = hitTester.region(at: p, tolerance: t.tapTolerance(view)) else { return }
-        fill(region)
+        return hitTester.region(at: svgPoint(location, canvas: canvas), tolerance: t.tapTolerance(view))
+    }
+
+    /// The active tool's tap action: fill, or clear the fill with the eraser.
+    func tap(at location: CGPoint, canvas: CGSize) {
+        guard let region = region(at: location, canvas: canvas) else { return }
+        switch tool {
+        case .brush: fill(region)
+        case .eraser: session.clearFill(region: region)
+        }
+    }
+
+    // MARK: One finger
+
+    func touchBegan(at location: CGPoint, time: TimeInterval, canvas: CGSize) {
+        touchStart = (location, time)
+        touchRegion = region(at: location, canvas: canvas)
+        dragging = false
+        capture = nil
+    }
+
+    func touchMoved(to locations: [CGPoint], canvas: CGSize) {
+        guard let start = touchStart, let last = locations.last else { return }
+        if !dragging {
+            guard hypot(last.x - start.point.x, last.y - start.point.y) >= Self.tapMaxMovement else { return }
+            dragging = true
+            beginStroke(at: start.point, canvas: canvas)
+        }
+        guard var current = capture else { return }
+        for location in locations {
+            if let full = current.append(svgPoint(location, canvas: canvas)) { session.add(full) }
+        }
+        capture = current
+    }
+
+    func touchEnded(at location: CGPoint, time: TimeInterval, canvas: CGSize) {
+        defer { resetTouch() }
+        guard let start = touchStart else { return }
+        if dragging {
+            if let capture { session.add(capture.finish()) }
+        } else if time - start.time < Self.tapMaxDuration {
+            tap(at: start.point, canvas: canvas)
+        } else {
+            // A long press without moving leaves a single dot.
+            beginStroke(at: start.point, canvas: canvas)
+            if let capture { session.add(capture.finish()) }
+        }
+    }
+
+    func touchCancelled() {
+        resetTouch()
+    }
+
+    private func beginStroke(at location: CGPoint, canvas: CGSize) {
+        guard let region = touchRegion else { return }
+        let width = transform(canvas: canvas).svgLength(fromCanvas: brushSize.rawValue, view: view)
+        capture = StrokeCapture(
+            tool: tool == .brush ? .brush : .eraser, regionID: region,
+            color: selectedColor, width: width, start: svgPoint(location, canvas: canvas)
+        )
+    }
+
+    private func resetTouch() {
+        touchStart = nil
+        touchRegion = nil
+        dragging = false
+        capture = nil
+    }
+
+    // MARK: Two fingers
+
+    /// A second finger: keep a stroke that was well under way, drop one that
+    /// has only just begun (spec/svg-profile-v1.md §9), then pinch and pan.
+    func twoFingerBegan(centroid: CGPoint, spread: CGFloat, now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        if let start = touchStart, let capture, now - start.time >= Self.strokeCancelWindow {
+            session.add(capture.finish())
+        }
+        resetTouch()
+        lastPinch = (centroid, spread)
+    }
+
+    func twoFingerChanged(centroid: CGPoint, spread: CGFloat, canvas: CGSize) {
+        guard let last = lastPinch else {
+            lastPinch = (centroid, spread)
+            return
+        }
+        let t = transform(canvas: canvas)
+        var next = t.pinch(view, factor: spread / last.spread, anchor: Point(x: centroid.x, y: centroid.y))
+        next = t.pan(next, dx: centroid.x - last.centroid.x, dy: centroid.y - last.centroid.y)
+        view = next
+        lastPinch = (centroid, spread)
     }
 
     func fill(_ region: String) {
