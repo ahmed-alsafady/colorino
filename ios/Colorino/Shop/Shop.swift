@@ -3,9 +3,27 @@ import Foundation
 import Observation
 import StoreKit
 
+/// A verified store transaction that has not been finished yet. Consumables
+/// (name pages) are finished only after their page is saved (ADR 014).
+struct StoreTransaction: Sendable {
+    let productID: String
+    let transactionID: String
+    /// The token the purchase was made with; links a name page purchase to its request.
+    let token: UUID?
+    let finish: @Sendable () async -> Void
+}
+
 /// What happened to a purchase the parent started.
 enum PurchaseOutcome: Sendable {
-    case purchased, cancelled, pending, failed
+    case purchased(StoreTransaction), cancelled, pending, failed
+}
+
+/// Something the store reports outside a purchase call.
+enum StoreEvent: Sendable {
+    /// Entitlements may have changed (a refund, Ask to Buy for a pack, another device).
+    case entitlementsChanged
+    /// A consumable bought earlier (Ask to Buy approved, or unfinished after a crash).
+    case consumable(StoreTransaction)
 }
 
 /// The store the shop talks to. StoreKit 2 in the app; an in-memory fake in
@@ -15,12 +33,14 @@ protocol StoreBackend: Sendable {
     func displayPrices(for productIDs: [String]) async -> [String: String]
     /// Product ids with a verified, unrevoked entitlement.
     func ownedProductIDs() async -> Set<String>
-    func purchase(_ productID: String) async -> PurchaseOutcome
+    /// Buys a product. A purchased transaction is returned unfinished: the
+    /// caller delivers what was bought, then calls `finish`.
+    func purchase(_ productID: String, token: UUID?) async -> PurchaseOutcome
     /// Asks the store to sync purchases (may show a sign-in). False on failure.
     func restore() async -> Bool
-    /// Fires whenever a transaction arrives outside a purchase call
-    /// (Ask to Buy approval, a refund, a purchase on another device).
-    func transactionUpdates() -> AsyncStream<Void>
+    /// Transactions arriving outside a purchase call, starting with any
+    /// unfinished consumables. Non-consumables are finished by the backend.
+    func transactionUpdates() -> AsyncStream<StoreEvent>
 }
 
 /// StoreKit 2: non-consumable packs verified on the device (ADR 013).
@@ -40,13 +60,23 @@ struct StoreKitBackend: StoreBackend {
         return owned
     }
 
-    func purchase(_ productID: String) async -> PurchaseOutcome {
+    private static func pending(_ transaction: Transaction) -> StoreTransaction {
+        StoreTransaction(
+            productID: transaction.productID,
+            transactionID: String(transaction.id),
+            token: transaction.appAccountToken,
+            finish: { await transaction.finish() }
+        )
+    }
+
+    func purchase(_ productID: String, token: UUID?) async -> PurchaseOutcome {
         do {
             guard let product = try await Product.products(for: [productID]).first else { return .failed }
-            switch try await product.purchase() {
+            var options: Set<Product.PurchaseOption> = []
+            if let token { options.insert(.appAccountToken(token)) }
+            switch try await product.purchase(options: options) {
             case let .success(.verified(transaction)):
-                await transaction.finish()
-                return .purchased
+                return .purchased(Self.pending(transaction))
             case .success(.unverified):
                 return .failed
             case .userCancelled:
@@ -70,13 +100,20 @@ struct StoreKitBackend: StoreBackend {
         }
     }
 
-    func transactionUpdates() -> AsyncStream<Void> {
+    func transactionUpdates() -> AsyncStream<StoreEvent> {
         AsyncStream { continuation in
-            let task = Task {
-                for await result in Transaction.updates {
-                    if case let .verified(transaction) = result { await transaction.finish() }
-                    continuation.yield()
+            @Sendable func handle(_ result: VerificationResult<Transaction>) async {
+                guard case let .verified(transaction) = result else { return }
+                if transaction.productType == .consumable {
+                    if transaction.revocationDate == nil { continuation.yield(.consumable(Self.pending(transaction))) }
+                } else {
+                    await transaction.finish()
+                    continuation.yield(.entitlementsChanged)
                 }
+            }
+            let task = Task {
+                for await result in Transaction.unfinished { await handle(result) }
+                for await result in Transaction.updates { await handle(result) }
             }
             continuation.onTermination = { _ in task.cancel() }
         }
@@ -98,14 +135,14 @@ actor FakeStoreBackend: StoreBackend {
 
     func ownedProductIDs() async -> Set<String> { owned }
 
-    func purchase(_ productID: String) async -> PurchaseOutcome {
-        owned.insert(productID)
-        return .purchased
+    func purchase(_ productID: String, token: UUID?) async -> PurchaseOutcome {
+        if !productID.contains(".name.") { owned.insert(productID) }
+        return .purchased(StoreTransaction(productID: productID, transactionID: UUID().uuidString, token: token, finish: {}))
     }
 
     func restore() async -> Bool { true }
 
-    nonisolated func transactionUpdates() -> AsyncStream<Void> {
+    nonisolated func transactionUpdates() -> AsyncStream<StoreEvent> {
         AsyncStream { _ in }
     }
 }
@@ -133,6 +170,9 @@ final class Shop {
     @ObservationIgnored private let backend: StoreBackend
     @ObservationIgnored private var updates: Task<Void, Never>?
     @ObservationIgnored private var accessCache: (owned: Set<String>, access: [String: PageAccess])?
+    /// Delivers a consumable bought outside a purchase call; true when it was
+    /// delivered and the transaction may be finished. Set by the app.
+    @ObservationIgnored var deliverConsumable: (@MainActor (StoreTransaction) async -> Bool)?
 
     init(catalog: Catalog, backend: StoreBackend) {
         self.catalog = catalog
@@ -144,7 +184,14 @@ final class Shop {
         guard updates == nil else { return }
         let stream = backend.transactionUpdates()
         updates = Task { [weak self] in
-            for await _ in stream { await self?.refreshOwnership() }
+            for await event in stream {
+                switch event {
+                case .entitlementsChanged:
+                    await self?.refreshOwnership()
+                case let .consumable(transaction):
+                    if await self?.deliverConsumable?(transaction) == true { await transaction.finish() }
+                }
+            }
         }
         await refreshOwnership()
         loaded = true
@@ -182,8 +229,9 @@ final class Shop {
         guard busyPack == nil, !owns(pack) else { return }
         busyPack = pack.id
         defer { busyPack = nil }
-        switch await backend.purchase(pack.productID) {
-        case .purchased:
+        switch await backend.purchase(pack.productID, token: nil) {
+        case let .purchased(transaction):
+            await transaction.finish()
             await refreshOwnership()
             notice = .purchased(pack.id)
         case .pending:
@@ -193,6 +241,17 @@ final class Shop {
         case .cancelled:
             break
         }
+    }
+
+    /// Localized prices of other products (name pages), by product id.
+    func prices(for productIDs: [String]) async -> [String: String] {
+        await backend.displayPrices(for: productIDs)
+    }
+
+    /// Buys a consumable and returns it unfinished, so the caller can save
+    /// what was bought first. Call only after the parental gate.
+    func buyConsumable(_ productID: String, token: UUID) async -> PurchaseOutcome {
+        await backend.purchase(productID, token: token)
     }
 
     /// Call only after the parental gate.

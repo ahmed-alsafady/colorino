@@ -62,6 +62,32 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Dima"].exists)
     }
 
+    /// A grown-up makes a page with a custom name: refused words show a
+    /// message, a good name shows the page, and buying opens it (ADR 014).
+    @MainActor
+    func testNameMakerBuysAndOpensACustomPage() throws {
+        let app = ColoringUITests.launch(["--fake-store", "--skip-parental-gate"], page: nil)
+        let make = element(app, "names.make")
+        XCTAssertTrue(make.waitForExistence(timeout: 20))
+        make.tap()
+
+        let field = element(app, "maker.name1")
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Sam7")
+        XCTAssertTrue(element(app, "maker.problem").waitForExistence(timeout: 10), "A digit should be refused")
+        XCTAssertFalse(element(app, "maker.buy").isEnabled)
+
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertTrue(element(app, "maker.preview").waitForExistence(timeout: 10))
+        let buy = element(app, "maker.buy")
+        XCTAssertTrue(buy.isEnabled)
+        buy.tap()
+
+        XCTAssertTrue(element(app, "region.name1_letter_03").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Sam"].exists)
+    }
+
     @MainActor
     func testSplashHandsOverToHome() throws {
         let app = XCUIApplication()

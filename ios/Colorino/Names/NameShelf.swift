@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// "Color your name" on Home: the free name pages (Dima, Eyad, Layan) as
-/// big thumbnails with the name under each (ADR 014).
+/// "Color a name" on Home: a card for grown-ups to make a page with the
+/// child's own name, then the pages made so far and the free names (Dima,
+/// Eyad, Layan) with the name under each (ADR 014).
 struct NameShelf: View {
     let pageIDs: [String]
     let titles: [String: CatalogPage]
+    let onMake: () -> Void
     @Environment(LanguageService.self) private var lang
 
     var body: some View {
@@ -15,6 +17,27 @@ struct NameShelf: View {
                 .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Brand.Spacing.l) {
+                    Button(action: onMake) {
+                        VStack(spacing: Brand.Spacing.s) {
+                            VStack(spacing: Brand.Spacing.s) {
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.system(size: 40))
+                                    .foregroundStyle(Brand.grape)
+                                Text(lang.text("Your name"))
+                                    .brandFont(.label)
+                                    .foregroundStyle(Brand.plum)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(width: 120, height: 160)
+                            .background(StickerBackground(fill: Brand.lavenderMist, edge: Brand.neutralEdge, radius: Brand.Radius.small))
+                            Label(lang.text("Grown-ups"), systemImage: "lock.fill")
+                                .brandFont(.caption)
+                                .foregroundStyle(Brand.plumSoft)
+                                .frame(width: 120)
+                        }
+                    }
+                    .buttonStyle(PressableCardStyle())
+                    .accessibilityIdentifier("names.make")
                     ForEach(pageIDs, id: \.self) { id in
                         NavigationLink(value: Route.page(id)) {
                             VStack(spacing: Brand.Spacing.s) {

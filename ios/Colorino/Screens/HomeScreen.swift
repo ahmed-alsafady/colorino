@@ -19,6 +19,7 @@ struct HomeScreen: View {
     @Environment(AppNavigator.self) private var navigator
     @Environment(NamePageLibrary.self) private var names
     @State private var showingSettings = false
+    @State private var showingMaker = false
 
     /// Pages from the modern-style books that the child can open now.
     private var newPages: [String] {
@@ -30,7 +31,9 @@ struct HomeScreen: View {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
                 header
                 greeting
-                if !names.readyFreePages.isEmpty { NameShelf(pageIDs: names.readyFreePages, titles: names.pages) }
+                NameShelf(pageIDs: names.customPages + names.readyFreePages, titles: names.pages) {
+                    gate.request { showingMaker = true }
+                }
                 if !library.recent.isEmpty { recent }
                 if !newPages.isEmpty { newShelf }
                 VStack(alignment: .leading, spacing: Brand.Spacing.m) {
@@ -56,6 +59,9 @@ struct HomeScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .task { await library.refreshRecent(in: catalog) }
         .sheet(isPresented: $showingSettings) { SettingsScreen() }
+        .sheet(isPresented: $showingMaker) {
+            NameMakerScreen { pageID in navigator.colorPath.append(.page(pageID)) }
+        }
     }
 
     private var header: some View {

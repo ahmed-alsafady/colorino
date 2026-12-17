@@ -33,12 +33,18 @@ struct ColorinoApp: App {
         _settings = State(initialValue: settings)
         _sound = State(initialValue: SoundPlayer(settings: settings))
         _language = State(initialValue: LanguageService(override: launch.language))
-        _library = State(initialValue: PageLibrary(store: root.map { ArtworkStore(root: $0) }))
-        _names = State(initialValue: NamePageLibrary(store: namesRoot.map { NamePageStore(root: $0) }))
+        let library = PageLibrary(store: root.map { ArtworkStore(root: $0) })
+        _library = State(initialValue: library)
+        let names = NamePageLibrary(store: namesRoot.map { NamePageStore(root: $0) })
+        _names = State(initialValue: names)
+        names.onChange = { [weak names, weak library] in library?.extraPages = names?.pages ?? [:] }
         _gate = State(initialValue: ParentGate(alwaysOpen: launch.skipParentalGate))
         let catalog = Catalog.loadBundled()
         self.catalog = catalog
-        _shop = State(initialValue: Shop(catalog: catalog, backend: Self.storeBackend(launch)))
+        let shop = Shop(catalog: catalog, backend: Self.storeBackend(launch))
+        // Name pages bought outside the maker are delivered before finishing (ADR 014).
+        shop.deliverConsumable = { [weak names] transaction in await names?.deliver(transaction) ?? false }
+        _shop = State(initialValue: shop)
         _navigator = State(initialValue: AppNavigator(tab: launch.tab ?? .color))
     }
 
