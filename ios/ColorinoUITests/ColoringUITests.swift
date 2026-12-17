@@ -31,4 +31,53 @@ final class ColoringUITests: XCTestCase {
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
+
+    /// Step 8: several undos and redos, and reset with confirmation.
+    @MainActor
+    func testUndoRedoAndResetWithConfirmation() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+
+        func value(_ id: String) -> String? { element(app, "region.\(id)").value as? String }
+        func fill(_ id: String, with swatch: (id: String, hex: String)) {
+            app.buttons["palette.\(swatch.id)"].tap()
+            element(app, "region.\(id)").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        let (a, b, c) = (Self.swatches[0], Self.swatches[1], Self.swatches[2])
+        fill("body", with: a)
+        fill("head", with: b)
+        fill("body", with: c)
+        XCTAssertEqual(value("body"), c.hex)
+
+        let undo = app.buttons["history.undo"], redo = app.buttons["history.redo"]
+        undo.tap()
+        XCTAssertEqual(value("body"), a.hex)
+        undo.tap()
+        XCTAssertEqual(value("head"), "not colored")
+        XCTAssertEqual(value("body"), a.hex)
+        redo.tap()
+        XCTAssertEqual(value("head"), b.hex)
+        redo.tap()
+        XCTAssertEqual(value("body"), c.hex)
+        XCTAssertFalse(redo.isEnabled)
+
+        // Cancelling the confirmation keeps the picture.
+        app.buttons["history.reset"].tap()
+        let keep = app.buttons["Keep coloring"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 5))
+        keep.tap()
+        XCTAssertEqual(value("body"), c.hex)
+
+        app.buttons["history.reset"].tap()
+        let confirm = app.buttons["Start over"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertEqual(value("body"), "not colored")
+        XCTAssertEqual(value("head"), "not colored")
+
+        undo.tap()
+        XCTAssertEqual(value("body"), c.hex)
+        XCTAssertEqual(value("head"), b.hex)
+    }
 }

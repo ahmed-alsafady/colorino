@@ -2,8 +2,8 @@ import ColoringCore
 import ColoringRender
 import SwiftUI
 
-/// Milestone 01 coloring screen: the page, tools and the palette.
-/// Undo and export controls arrive in steps 8 to 10.
+/// Milestone 01 coloring screen: the page, history controls, tools and the
+/// palette. Saving and export arrive in steps 9 and 10.
 struct ColoringScreen: View {
     @State private var model: ColoringModel?
     @State private var loadError: String?
@@ -40,8 +40,12 @@ struct ColoringPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(model.manifest.title.text(for: language))
-                .font(.title2.bold())
+            HistoryBar(model: model)
+                .overlay {
+                    Text(model.manifest.title.text(for: language))
+                        .font(.title2.bold())
+                        .allowsHitTesting(false)
+                }
                 .padding(.top, 8)
             ColoringCanvas(model: model, language: language)
                 .padding(12)
@@ -130,6 +134,45 @@ struct RegionAccessibilityElement: View {
             .accessibilityValue(fill.map { $0.hex } ?? "not colored")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
+    }
+}
+
+struct HistoryBar: View {
+    let model: ColoringModel
+    @State private var confirmingReset = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button { model.undo() } label: {
+                Image(systemName: "arrow.uturn.backward").font(.title2).frame(width: 44, height: 44)
+            }
+            .disabled(!model.canUndo)
+            .accessibilityLabel("Undo")
+            .accessibilityIdentifier("history.undo")
+
+            Button { model.redo() } label: {
+                Image(systemName: "arrow.uturn.forward").font(.title2).frame(width: 44, height: 44)
+            }
+            .disabled(!model.canRedo)
+            .accessibilityLabel("Redo")
+            .accessibilityIdentifier("history.redo")
+
+            Spacer()
+
+            Button(role: .destructive) { confirmingReset = true } label: {
+                Image(systemName: "trash").font(.title2).frame(width: 44, height: 44)
+            }
+            .disabled(!model.hasPaint)
+            .accessibilityLabel("Clear picture")
+            .accessibilityIdentifier("history.reset")
+            .confirmationDialog("Start this picture again?", isPresented: $confirmingReset, titleVisibility: .visible) {
+                Button("Start over", role: .destructive) { model.reset() }
+                Button("Keep coloring", role: .cancel) {}
+            } message: {
+                Text("You can still bring it back with Undo.")
+            }
+        }
+        .padding(.horizontal, 12)
     }
 }
 

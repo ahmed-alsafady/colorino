@@ -275,6 +275,28 @@ final class ColoringModel {
         lastPinch = (centroid, spread)
     }
 
+    // MARK: History
+
+    var canUndo: Bool { session.canUndo }
+    var canRedo: Bool { session.canRedo }
+    var hasPaint: Bool { session.state != .empty }
+
+    func undo() {
+        guard capture == nil else { return }
+        session.undo()
+    }
+
+    func redo() {
+        guard capture == nil else { return }
+        session.redo()
+    }
+
+    /// Clears the whole page; one undo brings everything back.
+    func reset() {
+        guard capture == nil else { return }
+        session.reset()
+    }
+
     func fill(_ region: String) {
         session.fill(region: region, with: selectedColor)
     }
