@@ -81,7 +81,7 @@ struct NameLayoutFixtureTests {
         #expect(cases.count >= 10)
         for c in cases {
             let label = c["name"] as? String ?? "?"
-            let b = (c["box"] as? [Any] ?? []).map(double)
+            let b = (c["box"] as? [Any] ?? []).map { double($0) }
             let p = c["params"] as? [String: Any] ?? [:]
             let params = NameLayout.Params(
                 lineWidth: double(p["line_width"]), maxEm: double(p["max_em"]),
@@ -89,7 +89,7 @@ struct NameLayoutFixtureTests {
             )
             let candidates = (c["candidates"] as? [[[String: Any]]] ?? []).map { lines in
                 lines.map { line in
-                    let ink = (line["ink"] as? [Any] ?? []).map(double)
+                    let ink = (line["ink"] as? [Any] ?? []).map { double($0) }
                     return NameLayout.Line(text: line["text"] as? String ?? "", ink: .init(minX: ink[0], minY: ink[1], maxX: ink[2], maxY: ink[3]))
                 }
             }
@@ -101,7 +101,7 @@ struct NameLayoutFixtureTests {
                 #expect(placement.candidate == expect["candidate"] as? Int, "\(label)")
                 #expect(placement.lines == expect["lines"] as? [String], "\(label)")
                 #expect(abs(placement.scale - double(expect["scale"])) < 1e-6, "\(label)")
-                let origins = (expect["origins"] as? [[Any]] ?? []).map { $0.map(double) }
+                let origins = (expect["origins"] as? [[Any]] ?? []).map { $0.map { double($0) } }
                 #expect(origins.count == placement.origins.count, "\(label)")
                 for (got, want) in zip(placement.origins, origins) {
                     #expect(abs(got.x - want[0]) < 1e-6 && abs(got.y - want[1]) < 1e-6, "\(label)")
