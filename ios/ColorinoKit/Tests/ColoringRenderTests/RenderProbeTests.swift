@@ -1,6 +1,6 @@
 #if canImport(CoreGraphics)
 import ColoringCore
-import ColoringRender
+@testable import ColoringRender
 import CoreGraphics
 import Foundation
 import SVGProfile
@@ -295,6 +295,46 @@ struct LiveFrameTests {
         let share = Double(different) / Double(fast.width * fast.height)
         print("live replay diff: \(different) px, box x \(minX)...\(maxX) y \(minY)...\(maxY); samples \(samples.prefix(12))")
         #expect(share < 0.002, "\(different) pixels differ")
+    }
+
+    @Test func liveDiagnostics() throws {
+        let art = try Loaded("dinosaur_001")
+        let state = Self.busyState(art)
+        let canvas = Size(width: 390, height: 844)
+        let base = try #require(BitmapRenderer.image(art.scene, state: state, canvas: canvas, scale: 2))
+        var full = state
+        full.strokes.append(Self.live)
+        let reference = try #require(PixelReader(BitmapRenderer.image(art.scene, state: full, canvas: canvas, scale: 2)!))
+
+        func onBase(_ body: (CGContext) -> Void) throws -> PixelReader {
+            let context = try #require(BitmapRenderer.makeContext(canvas: canvas, view: .reset, viewBox: art.document.viewBox, scale: 2))
+            context.saveGState()
+            context.concatenate(context.ctm.inverted())
+            context.draw(base, in: CGRect(x: 0, y: 0, width: base.width, height: base.height))
+            context.restoreGState()
+            body(context)
+            return try #require(PixelReader(context.makeImage()!))
+        }
+        func count(_ r: PixelReader) -> Int {
+            var n = 0
+            for y in 0 ..< r.height { for x in 0 ..< r.width where !close(r.color(x: x, y: y)!, reference.color(x: x, y: y)!, tolerance: 24) { n += 1 } }
+            return n
+        }
+        let redraw = try onBase { ColoringRenderer.draw(art.scene, state: full, in: $0) }
+        let once = try onBase { ColoringRenderer.drawLive(Self.live, scene: art.scene, state: state, in: $0) }
+        let noClip = try onBase { ctx in
+            for region in art.scene.regions {
+                var strokes = state.strokes.filter { $0.regionID == region.id }
+                if region.id == "body" { strokes.append(Self.live) }
+                ColoringRenderer.drawRegion(region, fill: state.fills[region.id] ?? region.defaultColor, strokes: strokes, in: ctx)
+            }
+            for line in art.scene.lineArt { ColoringRenderer.drawLineArt(line, in: ctx) }
+        }
+        let baseReader = try #require(PixelReader(base))
+        print("diag: full redraw over base \(count(redraw)), drawLive once \(count(once)), regions without white or clip \(count(noClip)), base alone \(count(baseReader))")
+        for (x, y) in [(323, 866), (410, 812), (437, 802)] {
+            print("diag px (\(x),\(y)): ref \(reference.color(x: x, y: y)!) base \(baseReader.color(x: x, y: y)!) once \(once.color(x: x, y: y)!) redraw \(redraw.color(x: x, y: y)!) noClip \(noClip.color(x: x, y: y)!)")
+        }
     }
 
     @Test func liveFrameIsFastEnough() throws {
