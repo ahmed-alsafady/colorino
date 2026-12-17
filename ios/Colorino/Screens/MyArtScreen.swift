@@ -69,6 +69,5 @@ struct MyArtScreen: View {
         .padding(Brand.Spacing.xl)
         .frame(maxWidth: .infinity)
         .background(StickerBackground(fill: Brand.lavenderMist, edge: Brand.neutralEdge, radius: Brand.Radius.card))
-        .accessibilityIdentifier("art.empty")
     }
 }

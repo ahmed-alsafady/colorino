@@ -57,7 +57,7 @@ final class TabsAndShopUITests: XCTestCase {
     func testMyArtFillsUpAfterColoring() throws {
         let app = ColoringUITests.launch(["--fake-store"], page: nil)
         tab(app, "My Art")
-        XCTAssertTrue(element(app, "art.empty").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, "art.start").waitForExistence(timeout: 10))
 
         element(app, "art.start").tap()
         let surprise = element(app, "home.surprise")
@@ -70,7 +70,7 @@ final class TabsAndShopUITests: XCTestCase {
         element(app, "nav.back").tap()
 
         tab(app, "My Art")
-        XCTAssertTrue(element(app, "art.empty").waitForNonExistence(timeout: 10), "The colored page did not show in My Art")
+        XCTAssertTrue(element(app, "art.start").waitForNonExistence(timeout: 10), "The colored page did not show in My Art")
     }
 
     @MainActor
@@ -90,7 +90,7 @@ final class TabsAndShopUITests: XCTestCase {
         XCTAssertFalse(element(app, "coloring.print").exists)
 
         element(app, "locked.ask").tap()
-        XCTAssertTrue(element(app, "shop.locked").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, "shop.open").waitForExistence(timeout: 10))
         XCTAssertFalse(element(app, "pack.ocean_pack.buy").exists)
     }
 
@@ -104,7 +104,7 @@ final class TabsAndShopUITests: XCTestCase {
         element(app, "gate.cancel").tap()
         XCTAssertTrue(element(app, "gate.question").waitForNonExistence(timeout: 5))
         XCTAssertFalse(element(app, "pack.ocean_pack.buy").exists)
-        XCTAssertTrue(element(app, "shop.locked").exists)
+        XCTAssertTrue(element(app, "shop.open").exists, "The shop stayed open without a grown-up")
     }
 
     @MainActor
