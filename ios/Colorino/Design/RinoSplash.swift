@@ -6,7 +6,8 @@ import SwiftUI
 // region in crayon, then hops aside and waves while the logo bounces like a
 // ball and the name pops in.
 // The full show plays once a day; later launches play a short fill.
-// A tap skips it, Reduce Motion shows the finished frame, and it is silent.
+// A tap skips it and Reduce Motion shows the finished frame. Soft sound cues
+// follow the drawing and the bounce when sound is on (`sound` below).
 
 /// Which version of the splash plays.
 enum SplashVariant: String {
@@ -178,6 +179,17 @@ enum RinoSplashTimeline {
         return CGSize(width: 1, height: 1)
     }
 
+    /// Sound cues (`splash.<variant>.sound` tokens): ms, effect, relative volume.
+    /// The full show scribbles, lands twice (the second softer) and twinkles;
+    /// the short version only twinkles, softly; the still frame is silent.
+    static func sound(_ variant: SplashVariant) -> [(Double, SoundPlayer.Effect, Float)] {
+        switch variant {
+        case .full: [(1180, .scribble, 1), (2110, .boing, 1), (2290, .boing, 0.5), (2240, .twinkle, 1)]
+        case .short: [(420, .twinkle, 0.6)]
+        case .still: []
+        }
+    }
+
     static let verticalCurve = [CGPoint(x: 60, y: 14), CGPoint(x: 40, y: 40), CGPoint(x: 80, y: 80), CGPoint(x: 60, y: 106)]
     static let horizontalCurve = [CGPoint(x: 14, y: 60), CGPoint(x: 40, y: 44), CGPoint(x: 80, y: 76), CGPoint(x: 106, y: 60)]
 
@@ -290,6 +302,7 @@ struct SplashView: View {
 
     @Environment(LanguageService.self) private var lang
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(SoundPlayer.self) private var sound
     @State private var variant: SplashVariant?
     @State private var start = Date()
     @State private var finished = false
@@ -324,7 +337,7 @@ struct SplashView: View {
             .offset(x: -insets.leading, y: -insets.top)
         }
         .contentShape(Rectangle())
-        .onTapGesture { finish() }
+        .onTapGesture { finish(skipped: true) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(lang.language == .ar ? "كولورينو" : "Colorino")
         .accessibilityIdentifier("splash")
@@ -425,14 +438,27 @@ struct SplashView: View {
         schedule.record(chosen)
         start = Date()
         variant = chosen
+        Task { await playCues(chosen) }
         guard !hold else { return }
         try? await Task.sleep(for: .milliseconds(Int(RinoSplashTimeline.exit(chosen))))
         finish()
     }
 
-    private func finish() {
+    /// Plays each cue at its time, stopping as soon as the splash is skipped or ends.
+    private func playCues(_ variant: SplashVariant) async {
+        for (at, effect, volume) in RinoSplashTimeline.sound(variant).sorted(by: { $0.0 < $1.0 }) {
+            let wait = at - Date().timeIntervalSince(start) * 1000
+            if wait > 0 { try? await Task.sleep(for: .milliseconds(Int(wait))) }
+            guard !finished else { return }
+            sound.play(effect, volume: volume)
+        }
+    }
+
+    /// A tap cuts the sounds off; at the natural end the last one is left to ring out.
+    private func finish(skipped: Bool = false) {
         guard !finished else { return }
         finished = true
+        if skipped { sound.stop([.scribble, .boing, .twinkle]) }
         onFinish()
     }
 }

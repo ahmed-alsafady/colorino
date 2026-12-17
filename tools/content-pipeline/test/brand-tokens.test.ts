@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REPO_ROOT } from '../src/paths.js';
@@ -85,7 +85,7 @@ describe('brand tokens', () => {
     expect(tokens.touch.childPrimary.$value).toBeGreaterThanOrEqual(tokens.touch.childTool.$value);
   });
 
-  it('splash stays short, skippable and silent', () => {
+  it('splash stays short and skippable, with only a few soft sound cues', () => {
     const s = tokens.splash;
     const end = (phase: any) => {
       const parts = Object.entries<any>(phase).flatMap(([key, value]) =>
@@ -108,7 +108,19 @@ describe('brand tokens', () => {
     expect(b.squash.at(-1)).toMatchObject({ scaleX: 1, scaleY: 1 });
     expect(s.fullOncePerDay.$value).toBe(true);
     expect(s.tapToSkip).toBe(true);
-    expect(s.soundAtLaunch).toBe(false);
+    // Splash sound: a few soft cues inside the show, none under Reduce Motion, never louder than normal.
+    for (const variant of ['full', 'short'] as const) {
+      for (const cue of s.sound[variant]) {
+        expect(cue.at).toBeLessThan(s[variant].exit);
+        expect(cue.volume).toBeGreaterThan(0);
+        expect(cue.volume).toBeLessThanOrEqual(1);
+        expect(['scribble', 'boing', 'twinkle']).toContain(cue.effect);
+        expect(existsSync(path.join(REPO_ROOT, 'ios/Colorino/Resources/Sounds', `${cue.effect}.wav`))).toBe(true);
+      }
+    }
+    expect(s.sound.full.length).toBeLessThanOrEqual(4);
+    expect(s.sound.short.length).toBeLessThanOrEqual(1);
+    expect(s.sound.still).toEqual([]);
     expect(tokens.preferences.soundEffectsEnabled.$value).toBe(true);
     expect(tokens.preferences.backgroundMusic.$value).toBe(false);
   });

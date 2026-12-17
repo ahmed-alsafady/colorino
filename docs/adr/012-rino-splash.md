@@ -13,7 +13,8 @@ The first splash (ADR 010, shipped in PR 5) filled the logo's regions with a pop
 - The launch frame shows the **faint outline** of the mark (22% plum) on cream, so it reads as a guide that Rino traces.
 - In the app, Rino runs in, traces the circle and the two curves in bold, scribbles each region in crayon, the scribbles settle into solid color, the sparkle twinkles, Rino hops aside and waves, and the name pops in. Then the finished logo jumps like a ball: it stretches, takes off, lands with a squash and four small dust puffs, makes a second small hop and settles with the sparkle. A soft shadow under it shrinks as it rises. It lasts about 2.45 s.
 - The full show plays on the **first launch of each local calendar day**. Later launches play a **0.6 s short version** without Rino, so a child who opens the app often never waits.
-- Unchanged from ADR 010: a tap skips to Home, Reduce Motion / Remove animations shows the finished frame, there is no sound at launch, and no spinner.
+- Unchanged from ADR 010: a tap skips to Home, Reduce Motion / Remove animations shows the finished frame, and there is no spinner.
+- **Sound (amended 2026-12-17):** after seeing the bounce Ahmed asked for sound effects on the splash. This replaces ADR 010's "no sound at launch". While sound effects are on, the full show plays four soft cues (crayon scribble, two boings on landing, the second softer, and a twinkle); the short version plays one quiet twinkle; Reduce Motion plays none. They use the same sound switch, the `.ambient` session (so the silent switch mutes them) and original synthesized files (`tools/sounds/synthesize.py`). A tap stops them. Cue times are in the `splash.sound` tokens.
 - The timeline lives in the `splash` tokens. Both apps copy the numbers.
 
 ## Consequences

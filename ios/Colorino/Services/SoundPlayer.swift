@@ -4,7 +4,8 @@ import Observation
 
 /// Short, soft sound effects (docs/BRAND.md §9). The `.ambient` session lets
 /// the silent switch mute the app and other audio keep playing. Sounds play
-/// only after a tap by the child and only while sound is on.
+/// only while sound is on: after a tap by the child, and the splash's own
+/// short cues (ADR 012).
 @MainActor
 @Observable
 final class SoundPlayer {
@@ -17,6 +18,12 @@ final class SoundPlayer {
         case swoosh
         /// A page started over, a print or share ready.
         case chime
+        /// Splash: Rino scribbling the colors in.
+        case scribble
+        /// Splash: the logo landing.
+        case boing
+        /// Splash: the sparkle.
+        case twinkle
     }
 
     @ObservationIgnored private let settings: SettingsStore
@@ -27,12 +34,19 @@ final class SoundPlayer {
         self.settings = settings
     }
 
-    func play(_ effect: Effect) {
+    /// Plays an effect. `volume` is relative to the effect's normal level.
+    func play(_ effect: Effect, volume: Float = 1) {
         guard settings.soundEffects else { return }
         prepareSession()
         guard let player = player(for: effect) else { return }
+        player.volume = 0.8 * volume
         player.currentTime = 0
         player.play()
+    }
+
+    /// Stops the given effects at once, e.g. when the splash is skipped.
+    func stop(_ effects: [Effect]) {
+        for effect in effects { players[effect]?.stop() }
     }
 
     private func prepareSession() {
