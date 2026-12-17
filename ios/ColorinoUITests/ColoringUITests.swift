@@ -13,7 +13,7 @@ final class ColoringUITests: XCTestCase {
     @MainActor
     func testTappingEachRegionFillsItWithTheChosenColor() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks"]
+        app.launchArguments = ["--reset-artworks", "--language", "en"]
         app.launch()
         XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15), "coloring page did not appear")
 
@@ -37,7 +37,7 @@ final class ColoringUITests: XCTestCase {
     @MainActor
     func testUndoRedoAndResetWithConfirmation() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks"]
+        app.launchArguments = ["--reset-artworks", "--language", "en"]
         app.launch()
         XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
 
@@ -87,7 +87,7 @@ final class ColoringUITests: XCTestCase {
     @MainActor
     func testColoringIsRestoredAfterRelaunch() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks"]
+        app.launchArguments = ["--reset-artworks", "--language", "en"]
         app.launch()
         XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
         app.buttons["palette.\(Self.swatches[1].id)"].tap()
