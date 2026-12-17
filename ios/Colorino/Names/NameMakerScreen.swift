@@ -146,10 +146,10 @@ struct NameMakerScreen: View {
     private var previewCard: some View {
         ZStack {
             if let preview {
-                Image(decorative: preview, scale: displayScale)
+                // Not decorative: VoiceOver (and UI tests) should find the preview.
+                Image(preview, scale: displayScale, label: Text(lang.text("Preview of the page")))
                     .resizable()
                     .scaledToFit()
-                    .accessibilityLabel(lang.text("Preview of the page"))
                     .accessibilityIdentifier("maker.preview")
             } else {
                 Image(systemName: "textformat.abc")
