@@ -112,8 +112,9 @@ final class NamePageLibrary {
             do {
                 let page = try tools.generator.generate(pageID: pageID ?? NamePageStore.newPageID(), names: checked, template: template)
                 return .success(Draft(page: page, names: checked, template: template))
+            } catch let NamePageError.name(reason) {
+                return .failure(reason)
             } catch {
-                if case let .name(reason) = error { return .failure(reason) }
                 return .failure(.invalidCharacter)
             }
         }.value
