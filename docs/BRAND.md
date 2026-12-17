@@ -51,7 +51,7 @@ Splash behaviour: **Rino draws the logo, then it bounces** ([ADR 012](adr/012-ri
 
 1. The OS shows the launch frame: cream and the faint outline of the mark, centred in the safe area, with no text so it is never in the wrong language.
 2. The app's first frame draws the same faint outline in the same place. Rino runs in from the bottom corner and traces the circle and the two curves in bold, then scribbles grape, tangerine and sunny into their regions in crayon. The scribbles settle into solid color, the sparkle twinkles, Rino hops aside and waves, and the name pops in, in the app language. Then the logo jumps like a ball: a stretch, a jump, a squashed landing with small dust puffs, a second small hop, and it settles as the sparkle twinkles. A soft shadow underneath shrinks as it rises. There is no rainbow.
-3. The full show (about 2.45 s) plays on the first launch of each day. Later launches that day play a 0.6 s short version: the outline, quick scribbles, the sparkle and the name, without Rino or the bounce.
+3. The full show (about 2.45 s) plays on every launch. A parent can turn it off with **Opening animation** in the parent area; then the app goes from the launch frame straight to Home.
 4. Then it crossfades to Home. A tap anywhere skips straight to Home. Reduce Motion (iOS) or Remove animations (Android) shows the finished frame with Rino, holds it briefly and crossfades. When sound effects are on, the splash plays a few soft cues (below and §9); a tap stops them.
 
 Platform notes:
@@ -112,7 +112,7 @@ Platform notes:
 - Sounds are short, soft and pleasant: a soft “blop” on fill, a light tick on tool change, a small chime on save. No continuous brush sound, no repeated or attention-grabbing sounds, loudness matched across all effects.
 - A mute/unmute button is always reachable by the child on the coloring screen. The parent area has the same switch. The choice is saved on the device and restored on every launch.
 - No background music by default. Apart from the splash, sound never plays without a tap from the child.
-- **Splash cues** (Ahmed, 2026-12-17; ADR 012): the full show plays a quiet crayon scribble while Rino colors, a soft rubber-ball boing on each landing (the second at half volume) and a twinkle with the sparkle. The short version plays one quieter twinkle. Reduce Motion plays nothing. Timings in the `splash.sound` tokens. They obey the same sound switch and silent switch as every other sound.
+- **Splash cues** (Ahmed, 2026-12-17; ADR 012): the full show plays a quiet crayon scribble while Rino colors, a soft rubber-ball boing on each landing (the second at half volume) and a twinkle with the sparkle. Reduce Motion plays nothing. Timings in the `splash.sound` tokens. They obey the same sound switch and silent switch as every other sound.
 - iOS: `AVAudioSession` category `.ambient`, so the silent switch mutes the app and other audio keeps playing. Android: `SoundPool` with sonification audio attributes on the media volume.
 - Every sound file is original or commercially licensed, with its licence recorded next to it.
 

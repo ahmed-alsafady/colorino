@@ -5,7 +5,7 @@ import SwiftUI
 // the faint outline of the mark; Rino runs in, traces it, scribbles each
 // region in crayon, then hops aside and waves while the logo bounces like a
 // ball and the name pops in.
-// The full show plays once a day; later launches play a short fill.
+// It plays on every launch unless a parent turns "Opening animation" off.
 // A tap skips it and Reduce Motion shows the finished frame. Soft sound cues
 // follow the drawing and the bounce when sound is on (`sound` below).
 
@@ -13,33 +13,8 @@ import SwiftUI
 enum SplashVariant: String {
     /// Rino draws the logo, then it bounces, about 2.45 s.
     case full
-    /// The fills and the sparkle only, 0.6 s.
-    case short
     /// Reduce Motion: the finished frame, no movement.
     case still
-}
-
-/// Plays the full splash on the first launch of each local calendar day.
-struct SplashSchedule {
-    static let lastFullDayKey = "colorino.splash.lastFullDay"
-
-    let defaults: UserDefaults
-    var calendar: Calendar = .current
-
-    func variant(now: Date = .now, reduceMotion: Bool) -> SplashVariant {
-        if reduceMotion { return .still }
-        return defaults.string(forKey: Self.lastFullDayKey) == day(now) ? .short : .full
-    }
-
-    func record(_ variant: SplashVariant, now: Date = .now) {
-        guard variant == .full else { return }
-        defaults.set(day(now), forKey: Self.lastFullDayKey)
-    }
-
-    private func day(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
 }
 
 /// Everything the splash draws at one moment. Progress values run 0…1.
@@ -67,11 +42,10 @@ struct RinoSplashFrame {
 /// The splash timeline as pure functions of time, so it is the same on every
 /// device and easy to read against the tokens.
 enum RinoSplashTimeline {
-    /// Milliseconds before handing over to Home (`splash.full.exit` / `splash.short.exit`).
+    /// Milliseconds before handing over to Home (`splash.full.exit`; the still frame holds 600 ms).
     static func exit(_ variant: SplashVariant) -> Double {
         switch variant {
         case .full: 2450
-        case .short: 600
         case .still: 600
         }
     }
@@ -84,14 +58,6 @@ enum RinoSplashTimeline {
         switch variant {
         case .still:
             f = RinoSplashFrame(outline: 1, vertical: 1, horizontal: 1, scribbles: [1, 1, 1], solid: 1, sparkle: 1, wordmark: 1, rinoTip: rinoRest)
-        case .short:
-            f.outline = progress(t, 0, 150)
-            f.vertical = f.outline
-            f.horizontal = f.outline
-            f.scribbles = [progress(t, 100, 250), progress(t, 180, 250), progress(t, 260, 250)]
-            f.solid = easeOut(progress(t, 380, 150))
-            f.wordmark = progress(t, 150, 350)
-            f.sparkle = progress(t, 420, 180)
         case .full:
             f.outline = progress(t, 280, 600)
             f.vertical = progress(t, 900, 160)
@@ -179,13 +145,12 @@ enum RinoSplashTimeline {
         return CGSize(width: 1, height: 1)
     }
 
-    /// Sound cues (`splash.<variant>.sound` tokens): ms, effect, relative volume.
+    /// Sound cues (`splash.sound` tokens): ms, effect, relative volume.
     /// The full show scribbles, lands twice (the second softer) and twinkles;
-    /// the short version only twinkles, softly; the still frame is silent.
+    /// the still frame is silent.
     static func sound(_ variant: SplashVariant) -> [(Double, SoundPlayer.Effect, Float)] {
         switch variant {
         case .full: [(1180, .scribble, 1), (2110, .boing, 1), (2290, .boing, 0.5), (2240, .twinkle, 1)]
-        case .short: [(420, .twinkle, 0.6)]
         case .still: []
         }
     }
@@ -303,6 +268,7 @@ struct SplashView: View {
     @Environment(LanguageService.self) private var lang
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(SoundPlayer.self) private var sound
+    @Environment(SettingsStore.self) private var settings
     @State private var variant: SplashVariant?
     @State private var start = Date()
     @State private var finished = false
@@ -433,9 +399,9 @@ struct SplashView: View {
     }
 
     private func run() async {
-        let schedule = SplashSchedule(defaults: .standard)
-        let chosen = forced ?? schedule.variant(reduceMotion: reduceMotion)
-        schedule.record(chosen)
+        // Turned off in the parent area: hand straight over to Home from the launch frame.
+        guard forced != nil || settings.openingAnimation else { return finish() }
+        let chosen = forced ?? (reduceMotion ? .still : .full)
         start = Date()
         variant = chosen
         Task { await playCues(chosen) }

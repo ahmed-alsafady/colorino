@@ -67,7 +67,7 @@ struct LaunchOptions {
         // Force a language: --language ar
         language = value(after: "--language").flatMap(LanguageService.Language.init(rawValue:))
         skipSplash = arguments.contains("--no-splash")
-        // Force a splash version: --splash full | short | still
+        // Force a splash version: --splash full | still
         splashVariant = value(after: "--splash").flatMap(SplashVariant.init(rawValue:))
         // Keep the splash up until it is tapped (UI tests).
         splashHold = arguments.contains("--splash-hold")
