@@ -269,6 +269,44 @@ enum RinoSplashArt {
     }
 }
 
+/// The splash's own clock. It counts only time the app could actually draw:
+/// a step longer than `maxStep` (the main thread was busy, for example while
+/// a fresh install loads) counts as one short step, so a stall pauses the
+/// show instead of skipping Rino's drawing.
+@MainActor
+final class SplashClock {
+    static let maxStep = 0.05
+    private var last: Date?
+    private(set) var elapsed: TimeInterval = 0
+
+    /// Moves the clock to `date` and returns the show time in milliseconds.
+    @discardableResult
+    func advance(to date: Date) -> Double {
+        if let last, date > last { elapsed += min(date.timeIntervalSince(last), Self.maxStep) }
+        if last == nil || date > last! { last = date }
+        return elapsed * 1000
+    }
+
+    func start(at date: Date) {
+        last = date
+        elapsed = 0
+    }
+
+    /// Waits until the main thread runs smoothly: `needed` short sleeps in a
+    /// row that each come back within a frame or two. Gives up after `limit`
+    /// so a slow device still gets its splash.
+    static func waitUntilSmooth(needed: Int = 4, limit: Duration = .seconds(3)) async {
+        let clock = ContinuousClock()
+        let deadline = clock.now + limit
+        var smooth = 0
+        while smooth < needed, clock.now < deadline {
+            let before = clock.now
+            try? await Task.sleep(for: .milliseconds(16))
+            smooth = clock.now - before < .milliseconds(40) ? smooth + 1 : 0
+        }
+    }
+}
+
 /// The splash view. It sits over Home and calls `onFinish` when it is done or tapped.
 struct SplashView: View {
     /// Forces a version (UI tests); nil picks it from the schedule and Reduce Motion.
@@ -282,7 +320,7 @@ struct SplashView: View {
     @Environment(SoundPlayer.self) private var sound
     @Environment(SettingsStore.self) private var settings
     @State private var variant: SplashVariant?
-    @State private var start = Date()
+    @State private var clock = SplashClock()
     @State private var finished = false
 
     /// The launch canvas is 240 pt with the 92-unit circle drawn 150 pt wide (brand/app-icon/splash-icon.svg).
@@ -295,7 +333,7 @@ struct SplashView: View {
             let full = CGSize(width: geo.size.width + insets.leading + insets.trailing,
                               height: geo.size.height + insets.top + insets.bottom)
             TimelineView(.animation(paused: variant == nil || variant == .still)) { timeline in
-                let t = variant == .still ? 0 : RinoSplashTimeline.timeline(timeline.date.timeIntervalSince(start) * 1000)
+                let t = variant == .still ? 0 : RinoSplashTimeline.timeline(clock.advance(to: timeline.date))
                 let origin = CGPoint(x: center.x - 60 * scale, y: center.y - 60 * scale)
                 let offscreen = CGPoint(x: (full.width + 40 - origin.x) / scale, y: (full.height + 80 - origin.y) / scale)
                 let frame = RinoSplashTimeline.frame(at: t, variant: variant ?? .still, offscreen: offscreen)
@@ -414,19 +452,31 @@ struct SplashView: View {
         // Turned off in the parent area: hand straight over to Home from the launch frame.
         guard forced != nil || settings.openingAnimation else { return finish() }
         let chosen = forced ?? (reduceMotion ? .still : .full)
-        start = Date()
+        // The launch frame stays up while the app finishes loading (a first
+        // launch after install can block the main thread for seconds), then
+        // the show plays from its first frame.
+        if chosen == .full { await SplashClock.waitUntilSmooth() }
+        guard !finished else { return }
+        clock.start(at: Date())
         variant = chosen
         Task { await playCues(chosen) }
         guard !hold else { return }
-        try? await Task.sleep(for: .milliseconds(Int(RinoSplashTimeline.exit(chosen))))
+        // Show time, not wall time; but never more than twice the show in real time.
+        let exit = RinoSplashTimeline.exit(chosen)
+        let realLimit = Date().addingTimeInterval(2 * exit / 1000)
+        while clock.advance(to: Date()) < exit, Date() < realLimit, !finished {
+            try? await Task.sleep(for: .milliseconds(16))
+        }
         finish()
     }
 
     /// Plays each cue at its time, stopping as soon as the splash is skipped or ends.
     private func playCues(_ variant: SplashVariant) async {
         for (at, effect, volume) in RinoSplashTimeline.sound(variant).sorted(by: { $0.0 < $1.0 }) {
-            let wait = at * RinoSplashTimeline.pace - Date().timeIntervalSince(start) * 1000
-            if wait > 0 { try? await Task.sleep(for: .milliseconds(Int(wait))) }
+            // Follow the show clock, so a stall delays the sound with the picture.
+            while !finished, clock.advance(to: Date()) < at * RinoSplashTimeline.pace {
+                try? await Task.sleep(for: .milliseconds(16))
+            }
             guard !finished else { return }
             sound.play(effect, volume: volume)
         }

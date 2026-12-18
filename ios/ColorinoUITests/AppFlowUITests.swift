@@ -224,6 +224,41 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertEqual(element(again, "home.settings").label, "For grown-ups")
     }
 
+    /// The Sound effects switch in the parent area and the mute button on
+    /// the coloring screen are one setting: turning it off in one place shows
+    /// off in the other.
+    @MainActor
+    func testSoundSwitchInTheParentAreaMatchesTheMuteButton() throws {
+        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil)
+        let gear = element(app, "home.settings")
+        XCTAssertTrue(gear.waitForExistence(timeout: 15))
+        gear.tap()
+        let soundSwitch = app.switches["settings.sound"]
+        // Tap the switch knob at the trailing end of the row.
+        func flip() { soundSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+        XCTAssertTrue(soundSwitch.waitForExistence(timeout: 5))
+        if soundSwitch.value as? String == "0" { flip() }
+        XCTAssertEqual(soundSwitch.value as? String, "1")
+        flip()
+        XCTAssertEqual(soundSwitch.value as? String, "0")
+        element(app, "settings.done").tap()
+
+        element(app, "book.animal_friends").tap()
+        element(app, "page.dinosaur_001").tap()
+        let mute = element(app, "sound.toggle")
+        XCTAssertTrue(mute.waitForExistence(timeout: 15))
+        XCTAssertEqual(mute.label, "Sound off")
+        mute.tap()
+        XCTAssertEqual(mute.label, "Sound on")
+
+        element(app, "nav.back").tap()
+        element(app, "nav.back").tap()
+        XCTAssertTrue(gear.waitForExistence(timeout: 5))
+        gear.tap()
+        XCTAssertTrue(soundSwitch.waitForExistence(timeout: 5))
+        XCTAssertEqual(soundSwitch.value as? String, "1", "the mute button changed the parent switch too")
+    }
+
     /// Parent settings sit behind the gate too.
     @MainActor
     func testParentAreaIsBehindTheGate() throws {
