@@ -62,6 +62,12 @@ jobs:
         run: |
           npm ci
           npx tsx src/cli.ts validate "$RUNNER_TEMP/name-pages"
+      - name: Keep the generated name pages for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-name-pages
+          path: ${{ runner.temp }}/name-pages
+          retention-days: 14
       - name: Build the app and run UI tests on an iOS Simulator
         run: |
           # Use the first available iPhone simulator of the newest iOS runtime.

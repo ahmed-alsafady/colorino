@@ -8,7 +8,7 @@ import { REPO_ROOT } from '../paths.js';
 import { formatSchemaErrors, validator } from '../schemas.js';
 import { validateIllustrationDir } from '../validate-illustration.js';
 import type { Rect, Subpath } from '../geometry/types.js';
-import type { Box } from './layout.js';
+import { bentBox, type Box } from './layout.js';
 import { checkName } from './name-rules.js';
 
 export const NAME_TEMPLATE_DIR = path.join(REPO_ROOT, 'content', 'name-templates');
@@ -25,6 +25,8 @@ export interface NameTemplate {
   min_em: number;
   line_pitch: number;
   tracking_em: number;
+  style?: 'plain' | 'arc' | 'letter_balloons' | 'patterns';
+  arc_radius?: number;
 }
 
 export interface TemplateIssue {
@@ -76,11 +78,26 @@ export function checkTemplateDir(dir: string): { template?: NameTemplate; issues
   }
   if (t.boxes.length !== t.names) add('template.box_count', `${t.boxes.length} boxes`);
   const { width, height } = report.document.viewBox;
+  const style = t.style ?? 'plain';
+  if ((style === 'letter_balloons' || style === 'patterns') && t.names !== 1) add('template.style', `${style} with ${t.names} names`);
+  if (style === 'arc') {
+    const R = t.arc_radius!;
+    t.boxes.forEach(([, , w, h], i) => {
+      if (!(R > h / 2) || !(w / (2 * R) < Math.PI / 2)) add('template.arc', `box ${i}`);
+    });
+  }
+  /** The area a name may cover: its box, or for an arc its bent box grown by the line width (§3). */
+  const nameArea = (b: Box): Rect => {
+    if (style !== 'arc') return boxRect(b);
+    const [minX, minY, maxX, maxY] = bentBox(b, t.arc_radius!);
+    const g = t.line_width;
+    return { minX: minX - g, minY: minY - g, maxX: maxX + g, maxY: maxY + g };
+  };
   t.boxes.forEach((b, i) => {
-    const r = boxRect(b);
+    const r = nameArea(b);
     if (r.minX < 0 || r.minY < 0 || r.maxX > width || r.maxY > height) add('template.box_outside', `box ${i}`);
     t.boxes.forEach((other, j) => {
-      if (j > i && meets(r, boxRect(other))) add('template.box_overlap', `box ${i} and box ${j}`);
+      if (j > i && meets(r, nameArea(other))) add('template.box_overlap', `box ${i} and box ${j}`);
     });
     for (const region of report.document!.regions) {
       if (region.subpaths.some((sp) => meets(hull(sp), r))) add('template.box_overlap', `${region.id} and box ${i}`);

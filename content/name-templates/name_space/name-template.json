@@ -1,0 +1,24 @@
+{
+  "template_id": "name_space",
+  "version": 1,
+  "names": 1,
+  "title": {
+    "en": "Space Adventure",
+    "ar": "مغامرة في الفضاء"
+  },
+  "boxes": [
+    [
+      120,
+      330,
+      960,
+      380
+    ]
+  ],
+  "line_width": 14,
+  "max_em": 440,
+  "min_em": 130,
+  "line_pitch": 1.05,
+  "tracking_em": 0.06,
+  "style": "arc",
+  "arc_radius": 900
+}

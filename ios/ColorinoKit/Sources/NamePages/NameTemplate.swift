@@ -19,6 +19,17 @@ public struct NameTemplate: Decodable, Equatable, Sendable {
     public let minEm: Double
     public let linePitch: Double
     public let trackingEm: Double
+    public let style: Style
+    /// Radius of the arch for `.arc` (spec §4.1).
+    public let arcRadius: Double?
+
+    /// How the name is drawn (spec/name-pages-v1.md §3, §4).
+    public enum Style: String, Decodable, Sendable {
+        case plain
+        case arc
+        case letterBalloons = "letter_balloons"
+        case patterns
+    }
 
     enum CodingKeys: String, CodingKey {
         case version, names, title, boxes
@@ -28,6 +39,8 @@ public struct NameTemplate: Decodable, Equatable, Sendable {
         case minEm = "min_em"
         case linePitch = "line_pitch"
         case trackingEm = "tracking_em"
+        case style
+        case arcRadius = "arc_radius"
     }
 
     public init(from decoder: Decoder) throws {
@@ -47,6 +60,11 @@ public struct NameTemplate: Decodable, Equatable, Sendable {
         minEm = try c.decode(Double.self, forKey: .minEm)
         linePitch = try c.decode(Double.self, forKey: .linePitch)
         trackingEm = try c.decode(Double.self, forKey: .trackingEm)
+        style = try c.decodeIfPresent(Style.self, forKey: .style) ?? .plain
+        arcRadius = try c.decodeIfPresent(Double.self, forKey: .arcRadius)
+        if style == .arc, arcRadius == nil {
+            throw DecodingError.dataCorruptedError(forKey: .arcRadius, in: c, debugDescription: "An arc template needs arc_radius.")
+        }
     }
 
     public var layoutParams: NameLayout.Params {

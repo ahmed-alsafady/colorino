@@ -44,9 +44,11 @@ final class NamePageLibrary {
         records.values.filter { $0.source == .purchase }.sorted { $0.createdAt > $1.createdAt }.map(\.pageID)
     }
 
-    /// Free pages that are ready to open, in file order.
-    var readyFreePages: [String] {
-        freePages.map(\.pageID).filter { records[$0] != nil }
+    /// Free pages that are ready to open, in file order, spelled in the app's
+    /// language: Arabic names when the app is in Arabic, English otherwise.
+    func readyFreePages(language: String) -> [String] {
+        let script: NameScript = language == "ar" ? .arabic : .latin
+        return freePages.map(\.pageID).filter { records[$0]?.script == script }
     }
 
     /// Titles of every stored name page, for shelves and My Art.

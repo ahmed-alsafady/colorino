@@ -32,7 +32,7 @@ struct HomeScreen: View {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
                 header
                 greeting
-                NameShelf(pageIDs: names.customPages + names.readyFreePages, titles: names.pages) {
+                NameShelf(pageIDs: names.customPages + names.readyFreePages(language: lang.code), titles: names.pages) {
                     gate.request { showingMaker = true }
                 }
                 if !library.recent.isEmpty { recent }

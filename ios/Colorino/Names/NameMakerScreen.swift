@@ -22,6 +22,8 @@ struct NameMakerScreen: View {
     @State private var second = ""
     @State private var templateID = ""
     @State private var templates: [NameTemplate] = []
+    /// A small picture of each template's decorations, for the style picker.
+    @State private var thumbnails: [String: CGImage] = [:]
     @State private var draft: NamePageLibrary.Draft?
     @State private var preview: CGImage?
     @State private var problem: NameError?
@@ -48,22 +50,16 @@ struct NameMakerScreen: View {
                         nameField(lang.text("Second name"), text: $second, id: "maker.name2")
                     }
 
+                    Text(lang.text("Choose a style"))
+                        .brandFont(.label)
+                        .foregroundStyle(Brand.plum)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Brand.Spacing.s) {
                             ForEach(templates.filter { $0.names == count }, id: \.templateID) { t in
-                                Button {
-                                    templateID = t.templateID
-                                } label: {
-                                    Text(lang.code == "ar" ? t.title.ar : t.title.en)
-                                        .brandFont(.label)
-                                        .padding(.horizontal, Brand.Spacing.m)
-                                        .frame(minHeight: 44)
-                                        .foregroundStyle(templateID == t.templateID ? Brand.white : Brand.plum)
-                                        .background(Capsule().fill(templateID == t.templateID ? Brand.grape : Brand.lavenderMist))
-                                }
-                                .accessibilityIdentifier("maker.template.\(t.templateID)")
+                                styleCard(t)
                             }
                         }
+                        .padding(.vertical, 2)
                     }
 
                     previewCard
@@ -117,6 +113,10 @@ struct NameMakerScreen: View {
             if let tools = await names.loadTools() {
                 templates = tools.templates.map(\.template)
                 if templateID.isEmpty { templateID = templates.first { $0.names == count }?.templateID ?? "" }
+                // Small pictures, quick to draw: done here, once.
+                for bundle in tools.templates {
+                    thumbnails[bundle.template.templateID] = Self.thumbnail(bundle, scale: displayScale)
+                }
             }
             let ids = Array(NamePageLibrary.productIDs.values)
             prices = await shop.prices(for: ids)
@@ -142,6 +142,46 @@ struct NameMakerScreen: View {
             .padding(Brand.Spacing.m)
             .background(RoundedRectangle(cornerRadius: Brand.Radius.small).fill(Brand.white))
             .accessibilityIdentifier(id)
+    }
+
+    private func styleCard(_ t: NameTemplate) -> some View {
+        let selected = templateID == t.templateID
+        return Button {
+            templateID = t.templateID
+        } label: {
+            VStack(spacing: Brand.Spacing.xs) {
+                ZStack {
+                    if let image = thumbnails[t.templateID] {
+                        Image(image, scale: displayScale, label: Text(""))
+                            .resizable()
+                            .scaledToFit()
+                    }
+                }
+                .frame(width: 84, height: 112)
+                .background(RoundedRectangle(cornerRadius: Brand.Radius.small).fill(Brand.white))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Brand.Radius.small)
+                        .stroke(selected ? Brand.grape : Brand.neutralEdge, lineWidth: selected ? 4 : 1.5)
+                )
+                Text(lang.code == "ar" ? t.title.ar : t.title.en)
+                    .brandFont(.caption)
+                    .foregroundStyle(selected ? Brand.grape : Brand.plum)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .frame(width: 96)
+            }
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(lang.code == "ar" ? t.title.ar : t.title.en)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("maker.template.\(t.templateID)")
+    }
+
+    private static func thumbnail(_ bundle: NameTemplateBundle, scale: CGFloat) -> CGImage? {
+        let scene = RenderScene(document: bundle.document, defaultColors: bundle.manifest.defaultColors)
+        return BitmapRenderer.image(scene, state: .empty, canvas: Size(width: 84, height: 112), scale: scale)
     }
 
     private var previewCard: some View {

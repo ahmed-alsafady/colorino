@@ -114,63 +114,100 @@ public final class NamePageGenerator: @unchecked Sendable {
 
     // MARK: Page
 
+    /// A region the page adds on top of the template, with its manifest labels.
+    private struct AddedRegion {
+        let path: ProfileWriter.RegionPath
+        let en: String
+        let ar: String
+    }
+
+    static let maxRegions = 300
+
     /// Builds the page. `names` must already have passed `NameRules.check`.
     public func generate(pageID: String, names: [CheckedName], template bundle: NameTemplateBundle) throws(NamePageError) -> GeneratedNamePage {
         let template = bundle.template
         guard names.count == template.names, names.count == template.boxes.count else { throw .wrongNameCount }
+        if template.style == .letterBalloons || template.style == .patterns, names.count != 1 { throw .wrongNameCount }
         let viewBox = bundle.document.viewBox
 
-        var letterRegions: [ProfileWriter.RegionPath] = []
+        var added: [AddedRegion] = []
         var letters: [(id: String, text: String)] = []
-        var placedGlyphs: [CGPath] = []
+        /// Shapes outlined with a band `line_width` wide (§5.2).
+        var outlined: [CGPath] = []
+        /// Bands that are already stroked (strings, pattern pieces).
+        let extraBands = CGMutablePath()
 
-        for (k, checked) in names.enumerated() {
-            guard covers(checked.name.replacingOccurrences(of: " ", with: "")) else { throw .name(.invalidCharacter) }
-            var cache: [String: ShapedLine] = [:]
-            func shaped(_ text: String) throws(NamePageError) -> ShapedLine {
-                if let hit = cache[text] { return hit }
-                let line = try shape(text, script: checked.script, trackingEm: template.trackingEm)
-                cache[text] = line
-                return line
-            }
-            var candidates: [[ShapedLine]] = []
-            for texts in NameRules.lineCandidates(checked.name) {
-                var lines: [ShapedLine] = []
-                for text in texts { lines.append(try shaped(text)) }
-                candidates.append(lines)
-            }
-            let layoutCandidates = candidates.map { $0.map { NameLayout.Line(text: $0.text, ink: $0.ink) } }
-            let placement: NameLayout.Placement
-            switch NameLayout.layout(layoutCandidates, box: template.boxes[k], params: template.layoutParams) {
-            case let .success(p): placement = p
-            case let .failure(error): throw .name(error)
-            }
-            var number = 0
-            for (i, line) in candidates[placement.candidate].enumerated() {
-                let origin = placement.origins[i]
-                var t = CGAffineTransform(a: placement.scale, b: 0, c: 0, d: placement.scale, tx: origin.x, ty: origin.y)
-                for glyph in line.glyphs {
-                    guard let placed = glyph.path.copy(using: &t) else { continue }
-                    let subpaths = ProfileWriter.subpaths(of: placed, viewBox: viewBox)
-                    guard !subpaths.isEmpty else { continue }
-                    number += 1
-                    let id = String(format: "name%d_letter_%02d", k + 1, number)
-                    letterRegions.append(.init(id: id, fillRule: .nonzero, subpaths: subpaths))
-                    letters.append((id, glyph.text))
-                    placedGlyphs.append(placed)
+        func letterRegion(_ id: String, _ text: String, _ subpaths: [Subpath]) -> AddedRegion {
+            letters.append((id, text))
+            return AddedRegion(path: .init(id: id, fillRule: .nonzero, subpaths: subpaths), en: "Letter \(text)", ar: "حرف \(text)")
+        }
+
+        if template.style == .letterBalloons {
+            try buildBalloons(names[0], template: template, viewBox: viewBox, added: &added, outlined: &outlined, extraBands: extraBands, letterRegion: letterRegion)
+        } else {
+            var patternLetters: [(region: AddedRegion, glyph: CGPath, unit: Double, box: NameLayout.Box)] = []
+            for (k, checked) in names.enumerated() {
+                guard covers(checked.name.replacingOccurrences(of: " ", with: "")) else { throw .name(.invalidCharacter) }
+                var cache: [String: ShapedLine] = [:]
+                func shaped(_ text: String) throws(NamePageError) -> ShapedLine {
+                    if let hit = cache[text] { return hit }
+                    let line = try shape(text, script: checked.script, trackingEm: template.trackingEm)
+                    cache[text] = line
+                    return line
                 }
+                var candidates: [[ShapedLine]] = []
+                for texts in NameRules.lineCandidates(checked.name) {
+                    var lines: [ShapedLine] = []
+                    for text in texts { lines.append(try shaped(text)) }
+                    candidates.append(lines)
+                }
+                let layoutCandidates = candidates.map { $0.map { NameLayout.Line(text: $0.text, ink: $0.ink) } }
+                let box = template.boxes[k]
+                let placement: NameLayout.Placement
+                switch NameLayout.layout(layoutCandidates, box: box, params: template.layoutParams) {
+                case let .success(p): placement = p
+                case let .failure(error): throw .name(error)
+                }
+                var number = 0
+                for (i, line) in candidates[placement.candidate].enumerated() {
+                    let origin = placement.origins[i]
+                    var t = CGAffineTransform(a: placement.scale, b: 0, c: 0, d: placement.scale, tx: origin.x, ty: origin.y)
+                    for glyph in line.glyphs {
+                        guard var placed = glyph.path.copy(using: &t) else { continue }
+                        if template.style == .arc, let radius = template.arcRadius {
+                            placed = NameStyles.bent(placed, box: box, radius: radius)
+                        }
+                        let subpaths = ProfileWriter.subpaths(of: placed, viewBox: viewBox)
+                        guard !subpaths.isEmpty else { continue }
+                        number += 1
+                        let region = letterRegion(String(format: "name%d_letter_%02d", k + 1, number), glyph.text, subpaths)
+                        outlined.append(placed)
+                        if template.style == .patterns {
+                            patternLetters.append((region, placed, 0.11 * placement.scale * Self.em, box))
+                        } else {
+                            added.append(region)
+                        }
+                    }
+                }
+            }
+            if template.style == .patterns {
+                added += patternRegions(patternLetters, template: template, decorations: bundle.document.regions.count, viewBox: viewBox, extraBands: extraBands)
             }
         }
 
-        // One merged outline for every letter on the page (§5.2).
+        // One merged outline for the whole page (§5.2).
         var outline: CGPath?
-        for glyph in placedGlyphs {
-            let band = glyph.copy(strokingWithWidth: template.lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 4)
+        for shape in outlined {
+            let band = shape.copy(strokingWithWidth: template.lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 4)
             outline = outline.map { $0.union(band, using: .winding) } ?? band
+        }
+        if !extraBands.isEmpty {
+            let extras = extraBands.normalized(using: .winding)
+            outline = outline.map { $0.union(extras, using: .winding) } ?? extras
         }
 
         let regions = bundle.document.regions.map { ProfileWriter.RegionPath(id: $0.id, fillRule: $0.fillRule, subpaths: $0.subpaths) }
-            + letterRegions
+            + added.map(\.path)
         var lineArt = bundle.document.lineArt.map { ProfileWriter.LineArtPath(fill: $0.fill, fillRule: $0.fillRule, subpaths: $0.subpaths) }
         if let outline {
             // Merged contours never overlap, so even-odd fills exactly the bands.
@@ -191,13 +228,100 @@ public final class NamePageGenerator: @unchecked Sendable {
             svgSHA256: ProfileWriter.sha256(svg),
             title: .init(en: names.map(\.name).joined(separator: " & "), ar: names.map(\.name).joined(separator: " و ")),
             regions: bundle.manifest.regions.map { .init(id: $0.id, defaultColor: $0.defaultColor.hex, label: .init(en: $0.label.en, ar: $0.label.ar)) }
-                + letters.map { .init(id: $0.id, defaultColor: RGBColor.white.hex, label: .init(en: "Letter \($0.text)", ar: "حرف \($0.text)")) },
+                + added.map { .init(id: $0.path.id, defaultColor: RGBColor.white.hex, label: .init(en: $0.en, ar: $0.ar)) },
             notes: "Name page generated on the device from template \(template.templateID) v\(template.version)."
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         guard let manifestData = try? encoder.encode(manifest) else { throw .invalidOutput(["manifest.encode"]) }
         return GeneratedNamePage(pageID: pageID, svg: svg, manifest: manifestData, letters: letters)
+    }
+
+    // MARK: Styles
+
+    /// Letter balloons (§4.2): every letter shaped alone, in its own balloon.
+    private func buildBalloons(
+        _ checked: CheckedName,
+        template: NameTemplate,
+        viewBox: Size,
+        added: inout [AddedRegion],
+        outlined: inout [CGPath],
+        extraBands: CGMutablePath,
+        letterRegion: (String, String, [Subpath]) -> AddedRegion
+    ) throws(NamePageError) {
+        let characters = checked.name.filter { !$0.isWhitespace && $0 != "-" && $0 != "'" }
+        guard covers(String(characters)) else { throw .name(.invalidCharacter) }
+        var shapes: [ShapedLine] = []
+        for character in characters {
+            shapes.append(try shape(String(character), script: checked.script, trackingEm: 0))
+        }
+        let layout: NameLayout.Balloons
+        switch NameLayout.balloons(
+            shapes.map(\.ink), box: template.boxes[0], lineWidth: template.lineWidth,
+            maxEm: template.maxEm, minEm: template.minEm, rightToLeft: checked.script == .arabic
+        ) {
+        case let .success(l): layout = l
+        case let .failure(error): throw .name(error)
+        }
+        var balloons: [AddedRegion] = []
+        var letterRegions: [AddedRegion] = []
+        for (j, (character, line)) in zip(characters, shapes).enumerated() {
+            let b = layout.balloons[j]
+            let text = String(character)
+            let number = String(format: "%02d", j + 1)
+            let body = NameStyles.balloon(b, rx: layout.rx, ry: layout.ry)
+            balloons.append(AddedRegion(
+                path: .init(id: "name1_balloon_\(number)", fillRule: .nonzero, subpaths: ProfileWriter.subpaths(of: body, viewBox: viewBox)),
+                en: "Balloon \(text)", ar: "بالون \(text)"
+            ))
+            outlined.append(body.normalized(using: .winding))
+            let string = NameStyles.string(b, rx: layout.rx, ry: layout.ry, cellWidth: layout.cellWidth)
+            extraBands.addPath(string.copy(strokingWithWidth: 0.6 * template.lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 4))
+
+            let t = CGAffineTransform(a: layout.scale, b: 0, c: 0, d: layout.scale, tx: b.originX, ty: b.originY)
+            let letter = CGMutablePath()
+            for glyph in line.glyphs { letter.addPath(glyph.path, transform: t) }
+            let subpaths = ProfileWriter.subpaths(of: letter, viewBox: viewBox)
+            guard !subpaths.isEmpty else { continue }
+            letterRegions.append(letterRegion("name1_letter_\(number)", text, subpaths))
+            outlined.append(letter)
+        }
+        added += balloons + letterRegions
+    }
+
+    /// Pattern pieces (§4.3), each letter followed by its pieces, within the
+    /// profile's region limit.
+    private func patternRegions(
+        _ letters: [(region: AddedRegion, glyph: CGPath, unit: Double, box: NameLayout.Box)],
+        template: NameTemplate,
+        decorations: Int,
+        viewBox: Size,
+        extraBands: CGMutablePath
+    ) -> [AddedRegion] {
+        var budget = Self.maxRegions - decorations - letters.count
+        var out: [AddedRegion] = []
+        for (j, letter) in letters.enumerated() {
+            out.append(letter.region)
+            let u = letter.unit
+            let kind = NameStyles.Pattern(rawValue: j % 3)!
+            let shape = NameStyles.pattern(kind, covering: letter.glyph.boundingBoxOfPath, anchorX: letter.box.x, anchorY: letter.box.y, unit: u)
+            let pieces = letter.glyph.intersection(shape, using: .winding).componentsSeparated(using: .winding)
+            var number = 0
+            let text = String(letter.region.en.dropFirst("Letter ".count))
+            for piece in pieces where budget > 0 {
+                guard NameStyles.area(piece, viewBox: viewBox) >= 0.35 * u * u else { continue }
+                let subpaths = ProfileWriter.subpaths(of: piece, viewBox: viewBox)
+                guard !subpaths.isEmpty else { continue }
+                number += 1
+                budget -= 1
+                out.append(AddedRegion(
+                    path: .init(id: "\(letter.region.path.id)_part_\(String(format: "%02d", number))", fillRule: .nonzero, subpaths: subpaths),
+                    en: "Pattern on \(text)", ar: "نقش على \(text)"
+                ))
+                extraBands.addPath(piece.copy(strokingWithWidth: 0.5 * template.lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 4))
+            }
+        }
+        return out
     }
 }
 

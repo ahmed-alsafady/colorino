@@ -113,6 +113,61 @@ struct NameLayoutFixtureTests {
     }
 }
 
+@Suite("Name styles (spec/fixtures/names/bend.json, balloons.json)")
+struct NameStyleFixtureTests {
+    @Test func bend() throws {
+        let cases = try Repo.object("spec/fixtures/names/bend.json")["cases"] as? [[String: Any]] ?? []
+        #expect(cases.count >= 2)
+        for c in cases {
+            let label = c["name"] as? String ?? "?"
+            let b = (c["box"] as? [Any] ?? []).map { double($0) }
+            let box = NameLayout.Box(x: b[0], y: b[1], w: b[2], h: b[3])
+            let points = (c["points"] as? [[Any]] ?? []).map { $0.map { double($0) } }
+            let expect = (c["expect"] as? [[Any]] ?? []).map { $0.map { double($0) } }
+            #expect(points.count == expect.count, "\(label)")
+            for (p, want) in zip(points, expect) {
+                let got = NameLayout.bend((p[0], p[1]), box: box, radius: double(c["radius"]))
+                #expect(abs(got.x - want[0]) < 1e-6 && abs(got.y - want[1]) < 1e-6, "\(label)")
+            }
+        }
+    }
+
+    @Test func balloons() throws {
+        let cases = try Repo.object("spec/fixtures/names/balloons.json")["cases"] as? [[String: Any]] ?? []
+        #expect(cases.count >= 6)
+        for c in cases {
+            let label = c["name"] as? String ?? "?"
+            let b = (c["box"] as? [Any] ?? []).map { double($0) }
+            let p = c["params"] as? [String: Any] ?? [:]
+            let inks = (c["inks"] as? [[Any]] ?? []).map { $0.map { double($0) } }.map { NameLayout.InkBox(minX: $0[0], minY: $0[1], maxX: $0[2], maxY: $0[3]) }
+            let expect = c["expect"] as? [String: Any] ?? [:]
+            let result = NameLayout.balloons(
+                inks, box: .init(x: b[0], y: b[1], w: b[2], h: b[3]), lineWidth: double(p["line_width"]),
+                maxEm: double(p["max_em"]), minEm: double(p["min_em"]), rightToLeft: c["rtl"] as? Bool ?? false
+            )
+            switch result {
+            case let .success(l):
+                #expect(expect["error"] == nil, "\(label)")
+                #expect(l.rows == expect["rows"] as? Int && l.perRow == expect["per_row"] as? Int, "\(label)")
+                #expect(abs(l.rx - double(expect["rx"])) < 1e-6 && abs(l.ry - double(expect["ry"])) < 1e-6, "\(label)")
+                #expect(abs(l.scale - double(expect["scale"])) < 1e-6, "\(label)")
+                let want = expect["balloons"] as? [[String: Any]] ?? []
+                #expect(want.count == l.balloons.count, "\(label)")
+                for (got, w) in zip(l.balloons, want) {
+                    let center = (w["center"] as? [Any] ?? []).map { double($0) }
+                    let origin = (w["origin"] as? [Any] ?? []).map { double($0) }
+                    #expect(got.row == w["row"] as? Int, "\(label)")
+                    #expect(abs(got.centerX - center[0]) < 1e-6 && abs(got.centerY - center[1]) < 1e-6, "\(label)")
+                    #expect(abs(got.originX - origin[0]) < 1e-6 && abs(got.originY - origin[1]) < 1e-6, "\(label)")
+                    #expect(abs(got.stringEnd - double(w["string_end"])) < 1e-6, "\(label)")
+                }
+            case let .failure(error):
+                #expect(error.rawValue == expect["error"] as? String, "\(label)")
+            }
+        }
+    }
+}
+
 @Suite("Name page generator")
 struct NamePageGeneratorTests {
     let generator: NamePageGenerator
@@ -164,7 +219,7 @@ struct NamePageGeneratorTests {
 
     @Test func freeNamesFileMatchesTheTemplates() throws {
         let pages = try FreeNamePage.decodeList(Data(contentsOf: Repo.url("content/names/free-names.json")))
-        #expect(pages.map(\.names) == [["Dima"], ["Eyad"], ["Layan"]])
+        #expect(pages.map(\.names) == [["Dima"], ["Eyad"], ["Layan"], ["ديما"], ["إياد"], ["ليان"]])
         for page in pages {
             #expect(try Repo.template(page.template).template.names == page.names.count)
         }
@@ -187,6 +242,28 @@ struct NamePageGeneratorTests {
         #expect(page.letters.filter { $0.id.hasPrefix("name2_") }.count == 4)
         #expect(manifest.title.en == "Dima & Eyad")
         #expect(manifest.title.ar == "Dima و Eyad")
+    }
+
+    @Test(arguments: [("name_free_dima_ar", "ديما", "name_stars"), ("name_free_eyad_ar", "إياد", "name_balloons"), ("name_free_layan_ar", "ليان", "name_stars")])
+    func arabicFreeNames(id: String, name: String, template: String) throws {
+        let (page, document, manifest) = try generate(id, [name], template: template)
+        #expect(manifest.title.ar == name)
+        // Joined letters keep one region each (a ligature may hold two).
+        #expect((1 ... name.count).contains(page.letters.count))
+        // Laid out right to left inside the box: the first letter of the name is right-most.
+        let firstLetter = name.first.map(String.init) ?? ""
+        let regions = document.regions.filter { $0.id.hasPrefix("name1_") }
+        guard let first = page.letters.firstIndex(where: { $0.text.hasPrefix(firstLetter) }) else {
+            Issue.record("no region for the first letter")
+            return
+        }
+        let xs = regions.map { r in r.subpaths.flatMap { [$0.start] + $0.segments.map(\.end) }.map(\.x).max() ?? 0 }
+        #expect(xs[first] == xs.max())
+    }
+
+    @Test func arabicTwoWordNameWrapsInReadingOrder() throws {
+        let (page, _, _) = try generate("name_test_arabic_two", ["عبد الرحمن"], template: "name_stars")
+        #expect(page.letters.count >= 6)
     }
 
     @Test func arabicNameJoinsAndStaysValid() throws {
@@ -214,6 +291,88 @@ struct NamePageGeneratorTests {
         #expect(throws: NamePageError.name(.tooLong)) {
             try generator.generate(pageID: "name_test_x", names: [checked("Abcdefghijklmnopqrst")], template: bundle)
         }
+    }
+
+    // MARK: Styles
+
+    /// Centre of a region's points.
+    private func center(_ document: ProfileDocument, _ id: String) -> (x: Double, y: Double) {
+        let points = document.regions.first { $0.id == id }?.subpaths.flatMap { [$0.start] + $0.segments.map(\.end) } ?? []
+        let xs = points.map(\.x)
+        let ys = points.map(\.y)
+        return (((xs.min() ?? 0) + (xs.max() ?? 0)) / 2, ((ys.min() ?? 0) + (ys.max() ?? 0)) / 2)
+    }
+
+    @Test(arguments: [("name_test_sea", "Layan", "name_sea"), ("name_test_castle", "Dima", "name_castle"), ("name_test_sea_ar", "ليان", "name_sea"), ("name_test_castle_ar", "إياد", "name_castle")])
+    func sceneTemplates(id: String, name: String, template: String) throws {
+        let (page, _, _) = try generate(id, [name], template: template)
+        #expect(!page.letters.isEmpty)
+    }
+
+    @Test(arguments: [("name_test_space", "Layan"), ("name_test_space_long", "Alexandra"), ("name_test_space_ar", "ليان")])
+    func arcBendsTheNameIntoAnArch(id: String, name: String) throws {
+        let (page, document, _) = try generate(id, [name], template: "name_space")
+        let ys = page.letters.map { center(document, $0.id).y }
+        let middle = ys.min() ?? 0
+        // The ends of the name drop below its middle.
+        #expect(ys.first! > middle + 5 || page.letters.count < 3)
+        #expect(ys.last! > middle + 5 || page.letters.count < 3)
+    }
+
+    @Test(arguments: [("name_test_balloons", "Eyad"), ("name_test_balloons_ar", "إياد"), ("name_test_balloons_long", "Mary-Jane McKenzie"), ("name_test_balloons_one", "Al")])
+    func everyLetterGetsABalloon(id: String, name: String) throws {
+        let (page, document, manifest) = try generate(id, [name], template: "name_balloon_letters")
+        let letters = name.filter { !$0.isWhitespace && $0 != "-" && $0 != "'" }
+        #expect(page.letters.map(\.text) == letters.map(String.init))
+        let balloons = document.regionIDs.filter { $0.hasPrefix("name1_balloon_") }
+        #expect(balloons.count == letters.count)
+        // Balloons paint first, letters on top.
+        let lastBalloon = document.regionIDs.firstIndex(of: balloons.last!)!
+        let firstLetter = document.regionIDs.firstIndex(of: "name1_letter_01")!
+        #expect(lastBalloon < firstLetter)
+        #expect(manifest.regions.first { $0.id == "name1_balloon_01" }?.label.en == "Balloon \(letters.first!)")
+        // Each letter sits inside its balloon.
+        for (j, letter) in page.letters.enumerated() {
+            let l = center(document, letter.id)
+            let b = center(document, String(format: "name1_balloon_%02d", j + 1))
+            #expect(abs(l.x - b.x) < 30, "\(letter.id)")
+        }
+    }
+
+    @Test func arabicBalloonsRunRightToLeft() throws {
+        let (_, document, _) = try generate("name_test_balloons_ar_order", ["ليان"], template: "name_balloon_letters")
+        // Four letters make two rows of two; each row runs right to left.
+        let c = (1 ... 4).map { center(document, String(format: "name1_balloon_%02d", $0)) }
+        #expect(c[0].x > c[1].x && c[2].x > c[3].x)
+        #expect(c[2].y > c[0].y + 100)
+    }
+
+    @Test func longestNameStillFitsInBalloons() throws {
+        let (page, _, _) = try generate("name_test_balloons_20", ["Abcdefghijklmnopqrst"], template: "name_balloon_letters")
+        #expect(page.letters.count == 20)
+    }
+
+    @Test(arguments: [("name_test_patterns", "Dima"), ("name_test_patterns_ar", "ديما"), ("name_test_patterns_long", "Wolfgang")])
+    func patternsAddPiecesOnTopOfTheirLetter(id: String, name: String) throws {
+        let (page, document, manifest) = try generate(id, [name], template: "name_patterns")
+        let parts = document.regionIDs.filter { $0.contains("_part_") }
+        #expect(parts.count >= page.letters.count)
+        #expect(document.regions.count <= 300)
+        for part in parts {
+            let letter = String(part.prefix { $0 != "_" }) + "_" + part.split(separator: "_")[1] + "_" + part.split(separator: "_")[2]
+            let li = document.regionIDs.firstIndex(of: letter)
+            let pi = document.regionIDs.firstIndex(of: part)
+            #expect(li != nil && pi != nil && li! < pi!, "\(part)")
+        }
+        #expect(manifest.regions.contains { $0.label.en.hasPrefix("Pattern on ") })
+    }
+
+    @Test func patternAndBalloonTemplatesHoldOneName() throws {
+        let bundle = try Repo.template("name_patterns")
+        #expect(bundle.template.style == .patterns)
+        #expect(try Repo.template("name_balloon_letters").template.style == .letterBalloons)
+        #expect(try Repo.template("name_space").template.arcRadius == 900)
+        #expect(try Repo.template("name_stars").template.style == .plain)
     }
 
     @Test func wrongNameCount() throws {

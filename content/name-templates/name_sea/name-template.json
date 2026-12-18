@@ -1,0 +1,22 @@
+{
+  "template_id": "name_sea",
+  "version": 1,
+  "names": 1,
+  "title": {
+    "en": "Under the Sea",
+    "ar": "تحت البحر"
+  },
+  "boxes": [
+    [
+      80,
+      440,
+      1040,
+      520
+    ]
+  ],
+  "line_width": 14,
+  "max_em": 440,
+  "min_em": 130,
+  "line_pitch": 1.05,
+  "tracking_em": 0.06
+}

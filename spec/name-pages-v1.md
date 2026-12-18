@@ -86,6 +86,8 @@ A template is an illustration folder (profile SVG and manifest, holding only the
 | `max_em`, `min_em` | Largest and smallest allowed font size (em) in SVG units. Short names stop growing at `max_em`; a name that only fits below `min_em` is refused. |
 | `line_pitch` | Distance between the baselines of a name's two lines, in em. |
 | `tracking_em` | Extra space added after every Latin letter when shaping, in em, so neighbouring outlines do not merge. Arabic uses no tracking: its letters join. |
+| `style` | Optional, default `plain`. How the name is drawn: `plain` (section 4), `arc` (bent along an arch, section 4.1), `letter_balloons` (every letter in its own balloon, section 4.2) or `patterns` (stripes, dots and zigzags inside the letters, section 4.3). |
+| `arc_radius` | Required with `arc`, not allowed otherwise: the radius of the arch through the middle of the box, in SVG units. |
 
 Checks (in the content pipeline; the apps trust bundled templates):
 
@@ -97,6 +99,10 @@ Checks (in the content pipeline; the apps trust bundled templates):
 | `template.box_outside` | Every box lies inside the viewBox. |
 | `template.box_overlap` | No part (subpath) of any decoration region or line-art path has a bounding box that meets a name box, and boxes do not meet each other. Letters and decorations therefore never overlap. |
 | `template.reserved_id` | No decoration region id starts with `name1_` or `name2_`. |
+| `template.arc` | With `arc`: `arc_radius > h/2` and `w / (2·arc_radius) < π/2` for every box, so the arch never folds. |
+| `template.style` | `letter_balloons` and `patterns` templates hold one name. |
+
+For an `arc` template the **bent box** replaces the box in `template.box_outside` and `template.box_overlap`: the bounding box of the box after bending (section 4.1), grown by `line_width` on every side. With `R = arc_radius`, `cx = x + w/2`, `oy = y + h/2 + R`, `Ro = R + h/2`, `Ri = R − h/2` and `θm = w / (2R)`, it is `[cx − Ro·sin θm, oy − Ro, cx + Ro·sin θm, oy − Ri·cos θm]` before growing.
 
 The decoration illustration itself must pass every profile and manifest rule.
 
@@ -125,6 +131,59 @@ ty_i = y + h/2 − s·(top + bottom)/2 + s·i·P
 
 Fixtures: [`fixtures/names/layout.json`](fixtures/names/layout.json) give synthetic ink boxes, the template values and the expected lines, scale and origins (compare with a tolerance of 1e-6).
 
+### 4.1 Arc
+
+An `arc` page is laid out as above, then every point of the placed letters is bent onto an arch. With `R = arc_radius`, `cx = x + w/2` and `oy = y + h/2 + R` (the arch's centre, below the box):
+
+```
+θ = (px − cx) / R
+ρ = oy − py
+bent = (cx + ρ·sin θ, oy − ρ·cos θ)
+```
+
+The middle line of the box keeps its length and the name curves up in the middle, each letter leaning out from the centre. Joined Arabic letters stay joined, because the bend is one smooth map of the whole page.
+
+Before bending, every segment of a letter outline is split into `k = min(8, max(1, ceil(c / 40)))` pieces of equal parameter length (de Casteljau), where `c` is the distance from the segment's start to its end. Then every end point and control point is bent. This keeps straight strokes curved along the arch.
+
+Fixture: [`fixtures/names/bend.json`](fixtures/names/bend.json) gives points and their bent positions (tolerance 1e-6).
+
+### 4.2 Letter balloons
+
+A `letter_balloons` page puts every letter of the name in its own balloon. The **letters** are the name's characters (grapheme clusters) in reading order, without spaces, hyphens and apostrophes. Each letter is shaped on its own, so an Arabic letter shows its isolated form. `n` is the number of letters; `[x, y, w, h]` is the template's only box.
+
+**Rows.** For `r = 1 … min(4, n)`: `c = ceil(n / r)`, `cw = w / c`, `ch = h / r` and `rx = min(0.42·cw, 0.30·ch)`. The `r` with the largest `rx` wins; on a tie (difference under 1e-9) the smaller `r`. Then `ry = 1.2·rx`.
+
+**Slots.** Letter `j` (from 0) goes in row `i = floor(j / c)` at position `q = j − i·c`. The row holds `m = c` letters, except the last, which holds `m = n − i·c`, and is centred: its first slot starts at `x + (w − m·cw)/2`. Latin rows run left to right (slot `q`), Arabic rows right to left (slot `m − 1 − q`). The balloon's centre is
+
+```
+bx = rowStart + (slot + 0.5)·cw
+by = y + i·ch + line_width/2 + ry + (q odd ? 0.05·ch : 0)
+```
+
+**Letters.** Every letter is drawn at one shared scale so that all of them look the same size: with each letter's ink box `b_j` and `L = 1.24·rx`, `Lh = 1.24·ry`,
+
+```
+s = min over j of min((L − line_width) / (b_j.maxX − b_j.minX), (Lh − line_width) / (b_j.maxY − b_j.minY), max_em / 1000)
+```
+
+If `s × 1000 < min_em` the name is refused with `name.too_long`. Letter `j` is drawn with its ink box centred on its balloon: origin `(bx − s·(b_j.minX + b_j.maxX)/2, by − s·(b_j.minY + b_j.maxY)/2)`.
+
+**Balloon shape.** Body: an ellipse of radii `rx`, `ry` round `(bx, by)` as four cubic Béziers from the top, clockwise on screen, with control distance `0.5522847498` times the radius. Knot: the triangle `(bx, by + 0.96·ry)`, `(bx + 0.14·rx, by + ry + 0.18·rx)`, `(bx − 0.14·rx, by + ry + 0.18·rx)`, also clockwise. String (line art only): the cubic from `S = (bx, by + ry + 0.18·rx)` to `E = (bx, y + (i + 1)·ch − line_width/2)` with controls `(bx + 0.18·cw, S.y + (E.y − S.y)/3)` and `(bx − 0.18·cw, S.y + 2(E.y − S.y)/3)`.
+
+Fixture: [`fixtures/names/balloons.json`](fixtures/names/balloons.json) gives synthetic ink boxes and the expected rows, balloon centres, radii, scale and origins (tolerance 1e-6).
+
+### 4.3 Patterns
+
+A `patterns` page is laid out as in section 4. Then letter `j` (from 1, in paint order) is filled with a pattern, by `(j − 1) mod 3`: diagonal **stripes**, **dots** or a **zigzag**. With `u = 0.11 × s × 1000` (`s` the layout scale) and the box's top-left corner `(x, y)` as anchor:
+
+- Stripes: for every whole number `m`, the band of points where `((px − x) + (py − y)) / √2` lies in `[2m·u, 2m·u + u)`.
+- Dots: circles of radius `0.42·u` centred at `(x + a·1.8u + (b odd ? 0.9u : 0), y + b·1.56u)` for whole numbers `a`, `b`.
+- Zigzag: for every whole number `b`, the band between the zigzag line through `(x + a·u, y + 2b·u + (a even ? −0.4u : 0.4u))` (all whole `a`) and the same line moved down by `u`.
+
+A letter's **pattern pieces** are the connected parts of the letter's outline intersected with its pattern (the platform's path boolean operations: `CGPath.intersection` and `componentsSeparated` on iOS, `Path.op` on Android). Pieces with an area under `0.35·u²` are dropped, being too small to tap. The rest follow their letter, in the order the platform returns them (section 5.1).
+
+Because boolean operations differ a little between platforms, pattern pieces are not part of the fixtures; the generated page is stored (section 5.4), so this never changes a saved page.
+
 ## 5. Building the page
 
 ### 5.1 Regions
@@ -138,12 +197,19 @@ Each **glyph with ink** becomes one region: its outline from the font, placed by
 
 Letter region ids are `name<k>_letter_<nn>`: `k` is 1 or 2, `nn` counts from `01` in paint order. Manifest labels are `"Letter X"` and `"حرف X"`, where `X` is the text of the glyph's characters. Default color `#FFFFFF`.
 
+Styles add regions:
+
+- `letter_balloons`: each letter is shaped alone (section 4.2), so each letter is one region. Before the letters come the balloons, `name1_balloon_<nn>` in letter order, each its body and knot (`nonzero`), labelled `"Balloon X"` and `"بالون X"`.
+- `patterns`: right after each letter region come its pattern pieces, `name1_letter_<nn>_part_<pp>` with `pp` from `01`, labelled `"Pattern on X"` and `"نقش على X"`. Paint order puts them on top of their letter, so a tap on a piece fills the piece and a tap elsewhere on the letter fills the letter. When adding a piece would pass the profile's limit of 300 regions, no more pieces are added.
+
 ### 5.2 Line art
 
 1. The template's line art, in its order.
 2. One path for the letter outlines of the whole page: every letter outline stroked with a band `line_width` wide centred on it (round joins and caps), the bands merged into one shape, drawn in `#3E3654` with `fill-rule="evenodd"` (merged contours never overlap, so even-odd fills exactly the bands). Merging hides seams where joined Arabic letters meet and where Latin outlines touch.
 
 Letter fills reach the middle of their outline, so no unpainted seam shows (profile section 4.3).
+
+The merged shape also takes in, when the style has them: the balloon outlines (stroked like letters) and their strings (stroked `0.6 × line_width` wide), and the outlines of pattern pieces (stroked `0.5 × line_width` wide). On an `arc` page the letters are bent before stroking, so the outline keeps an even width.
 
 ### 5.3 Output rules
 
@@ -188,7 +254,7 @@ Page ids match `^name_free_[a-z0-9_]{1,40}$`. Checks:
 | `free.unknown_template` | The template exists. |
 | `free.name_count` | The template's `names` equals the number of names. |
 | `free.name_invalid` | Every name passes section 2 and normalizing leaves it unchanged. |
- The app generates a free page the first time it is opened and stores it like any other name page. Arabic spellings are separate entries.
+ The app generates a free page the first time it is opened and stores it like any other name page. Arabic spellings are separate entries; the app shows the free pages whose script matches its language (Arabic names in Arabic, Latin names otherwise).
 
 ## 7. Privacy
 

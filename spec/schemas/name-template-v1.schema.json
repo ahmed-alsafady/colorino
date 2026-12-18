@@ -40,6 +40,18 @@
     "max_em": { "type": "number", "exclusiveMinimum": 0 },
     "min_em": { "type": "number", "exclusiveMinimum": 0 },
     "line_pitch": { "type": "number", "minimum": 0.8, "maximum": 2 },
-    "tracking_em": { "type": "number", "minimum": 0, "maximum": 0.5 }
-  }
+    "tracking_em": { "type": "number", "minimum": 0, "maximum": 0.5 },
+    "style": {
+      "enum": ["plain", "arc", "letter_balloons", "patterns"],
+      "description": "How the name is drawn (spec/name-pages-v1.md §4). Default plain."
+    },
+    "arc_radius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Radius of the arch through the middle of the box; required with style arc, not allowed otherwise."
+    }
+  },
+  "if": { "properties": { "style": { "const": "arc" } }, "required": ["style"] },
+  "then": { "required": ["arc_radius"] },
+  "else": { "not": { "required": ["arc_radius"] } }
 }
