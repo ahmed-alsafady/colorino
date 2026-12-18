@@ -43,8 +43,9 @@ final class ColoringUITests: XCTestCase {
         let swatch = app.buttons["palette.\(id)"]
         XCTAssertTrue(swatch.waitForExistence(timeout: 5), "palette.\(id) missing")
         let palette = app.scrollViews.containing(.button, identifier: "palette.red").firstMatch
+        // A frame check: asking an off-screen swatch whether it is hittable fails the test.
         var tries = 0
-        while !swatch.isHittable, tries < 6 {
+        while !palette.frame.contains(swatch.frame), tries < 6 {
             palette.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
                 .press(forDuration: 0.05, thenDragTo: palette.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)))
             tries += 1
