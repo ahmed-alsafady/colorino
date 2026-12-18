@@ -79,6 +79,7 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertFalse(element(app, "maker.buy").isEnabled)
 
         field.typeText(XCUIKeyboardKey.delete.rawValue)
+        field.typeText("\n") // hide the keyboard so it does not cover the buy button
         XCTAssertTrue(element(app, "maker.preview").waitForExistence(timeout: 10))
         let buy = element(app, "maker.buy")
         XCTAssertTrue(buy.isEnabled)

@@ -137,6 +137,7 @@ struct NameMakerScreen: View {
             .textInputAutocapitalization(.words)
             .autocorrectionDisabled()
             .textContentType(.givenName)
+            .submitLabel(.done)
             .brandFont(.headline)
             .padding(Brand.Spacing.m)
             .background(RoundedRectangle(cornerRadius: Brand.Radius.small).fill(Brand.white))
@@ -208,8 +209,8 @@ struct NameMakerScreen: View {
         case let .purchased(transaction):
             if names.savePurchased(draft, transactionID: transaction.transactionID, token: token) {
                 await transaction.finish()
-                dismiss()
                 onMade(draft.page.pageID)
+                dismiss()
             } else {
                 // Left unfinished: the store delivers it again on the next launch.
                 notice = lang.text("The page could not be saved. It will be added the next time Colorino opens.")
