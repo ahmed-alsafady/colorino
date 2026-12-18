@@ -78,10 +78,13 @@ final class LargeScreenUITests: XCTestCase {
         let app = ColoringUITests.launch(page: nil)
         XCUIDevice.shared.orientation = .landscapeLeft
         let book = element(app, "book.animal_friends")
-        XCTAssertTrue(book.waitForExistence(timeout: 15), "a book on Home")
-        for _ in 0 ..< 8 where !book.isHittable {
+        XCTAssertTrue(element(app, "home.surprise").waitForExistence(timeout: 15), "Home")
+        // The book grid is lazy and a short landscape phone shows little of
+        // it: scroll until the book is on screen.
+        for _ in 0 ..< 8 where !(book.exists && book.isHittable) {
             app.swipeUp()
         }
+        XCTAssertTrue(book.exists && book.isHittable, "a book on Home")
         attachScreenshot("home-landscape")
         book.tap()
         let page = element(app, "page.cat_001")
