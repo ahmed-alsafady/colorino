@@ -36,6 +36,23 @@ final class ColoringUITests: XCTestCase {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
+    /// Chooses a crayon, scrolling the palette row when recent colors or
+    /// page colors have pushed it off screen, as a child would.
+    @MainActor
+    static func choose(_ app: XCUIApplication, _ id: String) {
+        let swatch = app.buttons["palette.\(id)"]
+        XCTAssertTrue(swatch.waitForExistence(timeout: 5), "palette.\(id) missing")
+        let palette = app.scrollViews.containing(.button, identifier: "palette.red").firstMatch
+        // A frame check: asking an off-screen swatch whether it is hittable fails the test.
+        var tries = 0
+        while !palette.frame.contains(swatch.frame), tries < 6 {
+            palette.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: palette.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)))
+            tries += 1
+        }
+        swatch.tap()
+    }
+
     @MainActor
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         Self.element(app, identifier)
@@ -48,7 +65,7 @@ final class ColoringUITests: XCTestCase {
 
         for (index, id) in Self.regions.enumerated() {
             let swatch = Self.swatches[index % Self.swatches.count]
-            app.buttons["palette.\(swatch.id)"].tap()
+            Self.choose(app, "\(swatch.id)")
 
             let region = element(app, "region.\(id)")
             XCTAssertEqual(region.value as? String, "not colored", "\(id) starts uncolored")
@@ -75,6 +92,80 @@ final class ColoringUITests: XCTestCase {
         XCTAssertTrue(celebration.waitForNonExistence(timeout: 5), "A tap did not dismiss the celebration")
     }
 
+    /// "Find missed spots" marks every region that is still empty, and only
+    /// those; on a finished page the button rests.
+    @MainActor
+    func testFindMissedSpotsMarksOnlyEmptyRegions() throws {
+        let app = Self.launch(["--celebration-hold"])
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        let colored = Array(Self.regions.dropLast(2))
+        let empty = Array(Self.regions.suffix(2))
+        for id in colored {
+            Self.tapCenter(element(app, "region.\(id)"))
+        }
+
+        let button = element(app, "coloring.missedSpots")
+        XCTAssertTrue(button.isEnabled)
+        button.tap()
+        let marker = element(app, "missed.\(empty[0])")
+        XCTAssertTrue(marker.waitForExistence(timeout: 3), "\(empty[0]) is not marked")
+        XCTAssertTrue(marker.label.hasPrefix("Missed spot"))
+        // All the markers in one look, before the glow fades.
+        let markers = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'missed.'"))
+        let marked = Set(markers.allElementsBoundByIndex.map(\.identifier))
+        XCTAssertEqual(marked, Set(empty.map { "missed.\($0)" }), "only the empty regions are marked")
+
+        // Coloring a marked region stops its glow; the glow fades by itself.
+        button.tap()
+        XCTAssertTrue(marker.waitForExistence(timeout: 3))
+        Self.tapCenter(element(app, "region.\(empty[0])"))
+        XCTAssertTrue(element(app, "missed.\(empty[0])").waitForNonExistence(timeout: 3))
+        XCTAssertTrue(element(app, "missed.\(empty[1])").waitForNonExistence(timeout: 8), "the glow did not fade")
+
+        Self.tapCenter(element(app, "region.\(empty[1])"))
+        let celebration = element(app, "celebration")
+        XCTAssertTrue(celebration.waitForExistence(timeout: 5))
+        celebration.tap()
+        XCTAssertTrue(celebration.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(button.isEnabled, "nothing is left to find on a finished page")
+    }
+
+    /// The last colors put on a page wait at the front of the palette, newest
+    /// first, and are still there after a relaunch.
+    @MainActor
+    func testRecentColorsComeFirstAndAreRemembered() throws {
+        let app = Self.launch()
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["palette.recent.0"].exists, "no recent colors before coloring")
+
+        Self.choose(app, "red")
+        Self.tapCenter(element(app, "region.body"))
+        Self.choose(app, "pink")
+        Self.tapCenter(element(app, "region.head"))
+        // Choosing a color without using it does not make it recent.
+        Self.choose(app, "orange")
+
+        let first = app.buttons["palette.recent.0"], second = app.buttons["palette.recent.1"]
+        XCTAssertTrue(first.waitForExistence(timeout: 3))
+        XCTAssertEqual(first.label, "Pink")
+        XCTAssertEqual(second.label, "Red")
+        XCTAssertFalse(app.buttons["palette.recent.2"].exists)
+        XCTAssertLessThan(first.frame.minX, app.buttons["palette.red"].frame.minX, "recent colors come first")
+
+        // Tapping a recent color chooses it.
+        second.tap()
+        Self.tapCenter(element(app, "region.belly"))
+        XCTAssertEqual(element(app, "region.belly").value as? String, "#E63946")
+        XCTAssertEqual(app.buttons["palette.recent.0"].label, "Red")
+        XCTAssertEqual(app.buttons["palette.recent.1"].label, "Pink")
+        app.terminate()
+
+        let again = Self.launch(reset: false)
+        XCTAssertTrue(element(again, "region.body").waitForExistence(timeout: 15))
+        XCTAssertEqual(again.buttons["palette.recent.0"].label, "Red")
+        XCTAssertEqual(again.buttons["palette.recent.1"].label, "Pink")
+    }
+
     /// The page background is a target too (spec/svg-profile-v1.md §8.1),
     /// and filling it leaves the regions alone.
     @MainActor
@@ -85,7 +176,7 @@ final class ColoringUITests: XCTestCase {
         XCTAssertEqual(background.label, "Page background")
         XCTAssertEqual(background.value as? String, "not colored")
 
-        app.buttons["palette.\(Self.swatches[2].id)"].tap()
+        Self.choose(app, "\(Self.swatches[2].id)")
         background.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertEqual(background.value as? String, Self.swatches[2].hex)
         XCTAssertEqual(element(app, "region.body").value as? String, "not colored")
@@ -102,7 +193,7 @@ final class ColoringUITests: XCTestCase {
 
         func value(_ id: String) -> String? { element(app, "region.\(id)").value as? String }
         func fill(_ id: String, with swatch: (id: String, hex: String)) {
-            app.buttons["palette.\(swatch.id)"].tap()
+            Self.choose(app, "\(swatch.id)")
             element(app, "region.\(id)").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
         let (a, b, c) = (Self.swatches[0], Self.swatches[1], Self.swatches[2])
@@ -146,7 +237,7 @@ final class ColoringUITests: XCTestCase {
     func testColoringIsRestoredAfterRelaunch() throws {
         let app = Self.launch()
         XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
-        app.buttons["palette.\(Self.swatches[1].id)"].tap()
+        Self.choose(app, "\(Self.swatches[1].id)")
         element(app, "region.head").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertEqual(element(app, "region.head").value as? String, Self.swatches[1].hex)
 
@@ -182,7 +273,7 @@ final class ColoringUITests: XCTestCase {
         XCTAssertEqual(app.buttons["palette.red"].label, "أحمر")
 
         // Tapping still fills in Arabic.
-        app.buttons["palette.orange"].tap()
+        Self.choose(app, "orange")
         head.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertEqual(head.value as? String, "#FF8A3D")
     }
@@ -193,7 +284,7 @@ final class ColoringUITests: XCTestCase {
         let app = Self.launch(page: "rocket_001")
         let title = app.staticTexts["Space Rocket"]
         XCTAssertTrue(title.waitForExistence(timeout: 15))
-        for id in ["nav.back", "sound.toggle", "coloring.print"] {
+        for id in ["nav.back", "sound.toggle", "coloring.missedSpots", "coloring.print"] {
             let button = element(app, id)
             XCTAssertTrue(button.exists, id)
             XCTAssertFalse(title.frame.intersects(button.frame), "title overlaps \(id)")

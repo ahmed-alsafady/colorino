@@ -82,6 +82,11 @@ jobs:
           grep -E "error:|failed|Test Case" xcodebuild-test.log || true
           echo "::endgroup::"
           exit "$status"
+      - name: Check the app ships its privacy manifest
+        run: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -type d -path '*Debug-iphonesimulator/Colorino.app' | head -n 1)
+          test -n "$APP" || { echo "::error::Colorino.app not found"; exit 1; }
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
 
   # The same UI tests on the largest iPad (ADR 015), in parallel with the
   # iPhone job. The screenshots the tests attach are kept in the result bundle.

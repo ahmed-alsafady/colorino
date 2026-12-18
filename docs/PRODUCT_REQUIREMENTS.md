@@ -80,7 +80,11 @@ This is the core experience. Requirements:
     the finger first touched; paint never crosses into a neighbouring
     region or the background (a stroke started on the dinosaur's body
     cannot color its head).
--   Color palette and custom color selection.
+-   Color palette and custom color selection. The last four colors
+    put on a page lead the palette, so a mixed custom color is easy to
+    find again.
+-   "Find missed spots": one button makes every region that is still
+    empty glow, so a child can finish a busy page.
 -   Eraser: dragging erases brush paint inside the starting region and
     reveals the region's fill; tapping a region clears its fill. The
     eraser never removes line art.

@@ -27,6 +27,9 @@ final class ColoringModel {
     private(set) var historyEvents = 0
     /// Told after each successful save (thumbnails refresh).
     @ObservationIgnored var onSaved: (@MainActor (String) -> Void)?
+    /// Told when a color goes onto the page, by a fill or a finished brush
+    /// stroke (recent colors in the palette).
+    @ObservationIgnored var onColorUsed: (@MainActor (RGBColor) -> Void)?
 
     enum Tool: String, CaseIterable, Identifiable {
         case brush, eraser
@@ -280,6 +283,7 @@ final class ColoringModel {
             if let capture {
                 session.add(capture.finish())
                 edited()
+                usedBrush()
             }
         } else if time - start.time < Self.tapMaxDuration {
             tap(at: start.point, canvas: canvas)
@@ -289,8 +293,13 @@ final class ColoringModel {
             if let capture {
                 session.add(capture.finish())
                 edited()
+                usedBrush()
             }
         }
+    }
+
+    private func usedBrush() {
+        if tool == .brush { onColorUsed?(selectedColor) }
     }
 
     func touchCancelled() {
@@ -397,15 +406,41 @@ final class ColoringModel {
         if session.fill(region: region, with: selectedColor) {
             fillEvents += 1
             edited()
+            onColorUsed?(selectedColor)
         }
     }
 
-    /// Every region of the drawing has been filled or brushed (the page
-    /// background is optional). Drives the celebration.
-    var isComplete: Bool {
+    /// Regions of the drawing with no fill and no brush stroke yet, in
+    /// document order (the page background is optional).
+    var missedRegionIDs: [String] {
         let state = session.state
         let brushed = Set(state.strokes.filter { $0.tool == .brush }.map(\.regionID))
-        return !document.regionIDs.isEmpty && document.regionIDs.allSatisfy { state.fills[$0] != nil || brushed.contains($0) }
+        return document.regionIDs.filter { state.fills[$0] == nil && !brushed.contains($0) }
+    }
+
+    /// Every region of the drawing has been filled or brushed. Drives the celebration.
+    var isComplete: Bool {
+        !document.regionIDs.isEmpty && missedRegionIDs.isEmpty
+    }
+
+    // MARK: Find missed spots
+
+    /// Bumped each time the child asks for the missed spots; the page glows
+    /// on the regions still missed while `showingMissedSpots` is true.
+    private(set) var missedSpotsRequest = 0
+    private(set) var showingMissedSpots = false
+
+    /// Zooms out so the whole page is in view and makes the empty regions
+    /// glow. Coloring one stops its glow; the rest fade after a few seconds.
+    func showMissedSpots() {
+        guard !missedRegionIDs.isEmpty else { return }
+        view = .reset
+        missedSpotsRequest += 1
+        showingMissedSpots = true
+    }
+
+    func hideMissedSpots() {
+        showingMissedSpots = false
     }
 
     func fillColor(of region: String) -> RGBColor? {

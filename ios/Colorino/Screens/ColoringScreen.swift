@@ -88,7 +88,7 @@ struct ColoringPage: View {
                         canvas
                         VStack(spacing: Brand.Spacing.m) {
                             if !split { ToolRow(model: model, layout: .grid) }
-                            PaletteBar(selected: $model.selectedColor, language: language, axis: .vertical)
+                            PaletteBar(selected: $model.selectedColor, language: language, recent: settings.recentColors, axis: .vertical)
                                 .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.tile, style: .continuous))
                         }
                         .frame(width: split ? PaletteBar.columnWidth(metrics) : max(2 * metrics.childTool + 12, PaletteBar.columnWidth(metrics)))
@@ -98,7 +98,7 @@ struct ColoringPage: View {
                 } else {
                     canvas
                     ToolRow(model: model)
-                    PaletteBar(selected: $model.selectedColor, language: language)
+                    PaletteBar(selected: $model.selectedColor, language: language, recent: settings.recentColors)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -117,6 +117,17 @@ struct ColoringPage: View {
             sound.play(.chime)
         }
         .sensoryFeedback(trigger: celebrating) { _, now in settings.haptics && now > 0 ? .success : nil }
+        .task(id: model.missedSpotsRequest) {
+            // The glow fades by itself after a few seconds.
+            guard model.showingMissedSpots else { return }
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.4)) { model.hideMissedSpots() }
+        }
+        .onAppear {
+            let settings = settings
+            model.onColorUsed = { settings.rememberColor($0) }
+        }
         .onChange(of: model.fillEvents) { sound.play(.fill) }
         .onChange(of: model.historyEvents) { sound.play(.swoosh) }
         .sensoryFeedback(trigger: model.fillEvents) { _, _ in settings.haptics ? .impact(weight: .light) : nil }
@@ -128,6 +139,16 @@ struct ColoringPage: View {
     private var topBar: some View {
         ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
             SoundToggle()
+            Button {
+                model.showMissedSpots()
+                sound.play(.twinkle)
+            } label: {
+                Image(systemName: "sparkle.magnifyingglass")
+            }
+            .buttonStyle(StickerButtonStyle(pastel: .mint))
+            .disabled(model.isComplete)
+            .accessibilityLabel(lang.text("Find missed spots"))
+            .accessibilityIdentifier("coloring.missedSpots")
             Button {
                 gate.request { printing = true }
             } label: {
@@ -248,6 +269,12 @@ struct ColoringCanvas: View {
                     page.draw(Image(decorative: base.image, scale: base.scale), in: CGRect(origin: .zero, size: base.size))
                 }
                 .accessibilityHidden(true)
+
+                if model.showingMissedSpots {
+                    MissedSpotsGlow(model: model, language: language)
+                        .id(model.missedSpotsRequest)
+                        .transition(.opacity)
+                }
 
                 TouchSurface(handlers: .init(
                     began: { model.touchBegan(at: $0, time: $1, canvas: size) },
@@ -442,6 +469,8 @@ extension ColoringModel.BrushSize {
 struct PaletteBar: View {
     @Binding var selected: RGBColor
     let language: String
+    /// The colors the child used last, newest first; shown before the crayons.
+    var recent: [RGBColor] = []
     var axis: Axis = .horizontal
     @Environment(LanguageService.self) private var lang
     @Environment(SoundPlayer.self) private var sound
@@ -490,6 +519,29 @@ struct PaletteBar: View {
 
     @ViewBuilder
     private var crayons: some View {
+        ForEach(Array(recent.prefix(SettingsStore.recentColorLimit).enumerated()), id: \.offset) { index, color in
+            let isSelected = color == selected
+            Button {
+                selected = color
+                sound.play(.tick)
+            } label: {
+                Swatch(color: color.swiftUIColor, selected: isSelected, size: swatch)
+                    .overlay(alignment: .bottomLeading) {
+                        if index == 0 { RecentBadge() }
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Self.name(of: color, language: language, custom: lang.text("Your color")))
+            .accessibilityHint(lang.text("Used recently"))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityIdentifier("palette.recent.\(index)")
+        }
+        if !recent.isEmpty, axis == .horizontal {
+            Capsule()
+                .fill(Brand.plum.opacity(0.2))
+                .frame(width: 3, height: swatch * 0.7)
+                .accessibilityHidden(true)
+        }
         ForEach(Palette.colors) { crayon in
             let isSelected = crayon.color == selected
             Button {
@@ -513,6 +565,82 @@ struct PaletteBar: View {
         .accessibilityIdentifier("palette.custom")
         .onChange(of: custom) { _, color in
             selected = RGBColor(color)
+        }
+    }
+
+    /// The crayon's name, or a word for a color the child mixed themselves.
+    static func name(of color: RGBColor, language: String, custom: String) -> String {
+        guard let crayon = Palette.colors.first(where: { $0.color == color }) else { return custom }
+        return language == "ar" ? crayon.arabicName : crayon.name
+    }
+}
+
+/// A small clock on the newest recent color.
+private struct RecentBadge: View {
+    var body: some View {
+        Image(systemName: "clock.arrow.circlepath")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(.white)
+            .padding(3)
+            .background(Circle().fill(Brand.grape))
+            .accessibilityHidden(true)
+    }
+}
+
+/// "Find missed spots": the regions that are still empty glow and pulse,
+/// with a sparkle on each so even a tiny one is easy to see. Coloring a
+/// region stops its glow. Under Reduce Motion the glow holds still.
+struct MissedSpotsGlow: View {
+    let model: ColoringModel
+    let language: String
+    @Environment(LanguageService.self) private var lang
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let missed = model.missedRegionIDs
+            let scene = model.scene
+            let view = model.view
+            ZStack(alignment: .topLeading) {
+                Canvas { context, canvasSize in
+                    let current = ColoringRenderer.transform(
+                        canvas: Size(width: canvasSize.width, height: canvasSize.height),
+                        viewBox: scene.viewBox, view: view
+                    )
+                    for id in missed {
+                        guard let region = scene.region(id) else { continue }
+                        let path = Path(region.path).applying(current)
+                        context.fill(path, with: .color(Brand.Pastel.butter.surface.opacity(0.6)), style: FillStyle(eoFill: region.fillRule == .evenOdd))
+                        context.stroke(path, with: .color(Brand.grape), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
+                    }
+                }
+                .opacity(pulse ? 1 : 0.35)
+
+                let transform = model.transform(canvas: size)
+                ForEach(missed, id: \.self) { id in
+                    if let p = model.labelPoints[id] {
+                        let c = transform.canvasPoint(fromSVG: p, view: view)
+                        Image(systemName: "sparkle")
+                            .font(.system(size: 20, weight: .heavy))
+                            .foregroundStyle(Brand.grape)
+                            .shadow(color: .white, radius: 2)
+                            .scaleEffect(pulse ? 1.15 : 0.85)
+                            .accessibilityLabel(lang.text("Missed spot") + ": " + model.label(of: id, language: language, background: ""))
+                            .accessibilityIdentifier("missed.\(id)")
+                            .position(x: c.x, y: c.y)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .onAppear {
+            if reduceMotion {
+                pulse = true
+            } else {
+                withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { pulse = true }
+            }
         }
     }
 }

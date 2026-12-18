@@ -30,6 +30,10 @@ struct ColorinoApp: App {
                 try? FileManager.default.removeItem(at: folder)
             }
         }
+        if launch.resetArtworks {
+            // A fresh start for UI tests has no recent colors either.
+            UserDefaults.standard.removeObject(forKey: SettingsStore.recentColorsKey)
+        }
         let settings = SettingsStore()
         _settings = State(initialValue: settings)
         _sound = State(initialValue: SoundPlayer(settings: settings))
