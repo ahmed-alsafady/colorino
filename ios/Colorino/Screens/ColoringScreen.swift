@@ -310,7 +310,9 @@ struct ToolRow: View {
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .frame(height: Brand.Touch.childTool + Brand.Depth.edge + 8)
-        .confirmationDialog(lang.text("Start this picture again?"), isPresented: $confirmingReset, titleVisibility: .visible) {
+        // An alert, not a confirmation dialog: on iPad a dialog becomes a
+        // popover that hides "Keep coloring" (ADR 015).
+        .alert(lang.text("Start this picture again?"), isPresented: $confirmingReset) {
             Button(lang.text("Start over"), role: .destructive) {
                 model.reset()
                 sound.play(.chime)

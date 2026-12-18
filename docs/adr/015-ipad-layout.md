@@ -29,6 +29,7 @@ The iOS app has always installed on iPad (device family iPhone and iPad, iPadOS 
 
 - Minimum touch sizes from ADR 004 still hold in both classes; regular sizes only grow.
 - CI runs the whole UI test suite on an iPad simulator (largest iPad Pro) as well as an iPhone, including rotation tests.
+- Questions to the child use alerts, not confirmation dialogs: on iPad a dialog turns into a popover with no visible cancel button.
 - The tab bar stays; there is no sidebar (it is harder for small children). On iPadOS 18 the system draws it as the floating bar at the top.
 
 ## Consequences
