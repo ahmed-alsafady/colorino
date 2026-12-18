@@ -195,6 +195,19 @@ Fixtures (both apps MUST pass all of them):
 | One finger, tap (shorter than 300 ms and moving less than 10 pt) | Active tool's tap action: fill, or eraser-tap (clear the region's fill). |
 | One finger, drag | Brush or eraser stroke (see [artwork-format-v1.md](artwork-format-v1.md#3-strokes)). |
 | Two fingers | Pinch-zoom and pan. A second finger landing cancels a stroke that has just begun. |
+| Stylus (Apple Pencil, Android stylus) | The tool, like one finger, and it wins over fingers (§9.1). |
+
+### 9.1 Touch routing and the stylus
+
+So that a hand resting on the screen never paints, each app routes touches with these rules. Fixture: `spec/fixtures/gestures/touch-routing.json`; reference: `tools/content-pipeline/src/gestures/touch-router.ts`.
+
+1. While no stylus is down, the first finger is the tool. A second finger cancels the tool's touch and starts a pinch with the first two fingers down; while pinching, a finger landing or lifting restarts the pinch with the first two fingers still down, and the pinch ends when the last finger lifts.
+2. A stylus landing ends a pinch or cancels a finger's tool touch (no tap, no stroke), and becomes the tool. Every finger already down, and every finger that lands while the stylus is down, is ignored until it lifts.
+3. After a stylus has touched the canvas, one finger does not start the tool while the stylus is down or for **3 seconds** after it lifts; two fingers still pinch. If the system's "only draw with the stylus" setting is on (iOS `UIPencilInteraction.prefersPencilOnlyDrawing`), that lasts for the rest of the screen's life.
+4. Before any stylus has touched the canvas, fingers behave as in rule 1, whatever the system setting.
+5. A system cancel of the tool's touch cancels it (no tap, no stroke).
+
+A stylus double-tap or squeeze switches between brush and eraser when the system setting for that gesture is "switch tool" or "switch to previous"; other settings are ignored. Pressure and tilt are not used: strokes keep one width (ADR 016).
 
 ## 10. Rendering
 
