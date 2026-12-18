@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_t",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_t.svg",
+  "svg_sha256": "1af2cc10e258804694da070f524df7c2c63cf23be6bfb9304e1241196b108587",
+  "title": {
+    "en": "Trace the Letter T",
+    "ar": "تتبّع الحرف T"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter T",
+        "ar": "الحرف T"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

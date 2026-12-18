@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_x",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_x.svg",
+  "svg_sha256": "f4d5aa22017ca633d7183905f1f60975d63f7cf70e7cc5f972ad5a98d8fbc34d",
+  "title": {
+    "en": "Trace the Letter X",
+    "ar": "تتبّع الحرف X"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
+      "label": {
+        "en": "Letter X",
+        "ar": "الحرف X"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

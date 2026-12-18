@@ -34,6 +34,17 @@ struct ArtworkStoreTests {
         #expect(await store.artworkIDs() == [artwork.artworkID])
     }
 
+    @Test func deleteAllRemovesOnlyThatIllustrationsArtwork() async throws {
+        let store = ArtworkStore(root: temporaryRoot())
+        try await store.save(sample("11111111-1111-4111-8111-111111111111"))
+        var other = sample("22222222-2222-4222-8222-222222222222")
+        other.illustrationID = "drawn_000000000001"
+        try await store.save(other)
+        try await store.deleteAll(for: "drawn_000000000001")
+        #expect(await store.artworkIDs() == ["11111111-1111-4111-8111-111111111111"])
+        #expect(await store.latest(for: "drawn_000000000001") == nil)
+    }
+
     @Test func missingArtworkIsNil() async throws {
         let store = ArtworkStore(root: temporaryRoot())
         #expect(try await store.load("nope") == nil)

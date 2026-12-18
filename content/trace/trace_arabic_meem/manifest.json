@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_meem",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_meem.svg",
+  "svg_sha256": "f1f4e92befd715508ecc85daca45a8ce64d5ce1055a3d4c20e53376da5c01a68",
+  "title": {
+    "en": "Trace the Letter م",
+    "ar": "تتبّع حرف الميم"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
+      "label": {
+        "en": "Letter م",
+        "ar": "الحرف م"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

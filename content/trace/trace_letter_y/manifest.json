@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_y",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_y.svg",
+  "svg_sha256": "2281ac3e49334e302b5badda491ea000ab8cfe9b2a4605e26f79f1ca871dacd3",
+  "title": {
+    "en": "Trace the Letter Y",
+    "ar": "تتبّع الحرف Y"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Letter Y",
+        "ar": "الحرف Y"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

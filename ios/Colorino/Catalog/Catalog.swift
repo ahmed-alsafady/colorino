@@ -223,6 +223,13 @@ final class PageLibrary {
         revisions[pageID, default: 0] += 1
     }
 
+    /// A page that no longer exists (a deleted drawing): drop it from the
+    /// recent list and its cached pictures.
+    func forget(_ pageID: String) {
+        recent.removeAll { $0 == pageID }
+        pageChanged(pageID)
+    }
+
     /// A page's title entry, from the catalog or the name pages.
     func page(_ id: String, in catalog: Catalog) -> CatalogPage? {
         catalog.pages[id] ?? extraPages[id]

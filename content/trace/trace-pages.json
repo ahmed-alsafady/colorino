@@ -48,6 +48,276 @@
     {
       "page_id": "trace_house_numbers",
       "level": "numbers"
+    },
+    {
+      "page_id": "trace_letter_a",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_b",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_c",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_d",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_e",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_f",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_g",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_h",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_i",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_j",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_k",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_l",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_m",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_n",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_o",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_p",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_q",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_r",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_s",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_t",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_u",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_v",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_w",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_x",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_y",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_letter_z",
+      "level": "dots",
+      "shelf": "abc"
+    },
+    {
+      "page_id": "trace_arabic_alif",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ba",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ta",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_tha",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_jeem",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_hha",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_kha",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_dal",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_thal",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ra",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_zay",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_seen",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_sheen",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_sad",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_dad",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_tta",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_dha",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ain",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ghain",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_fa",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_qaf",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_kaf",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_lam",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_meem",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_nun",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ha",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_waw",
+      "level": "dots",
+      "shelf": "arabic"
+    },
+    {
+      "page_id": "trace_arabic_ya",
+      "level": "dots",
+      "shelf": "arabic"
     }
   ]
 }

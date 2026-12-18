@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_ta",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_ta.svg",
+  "svg_sha256": "7b5e89c2adc33158c30bd69a0450ffeaf1a9e2765256ff91b77081ed9984f772",
+  "title": {
+    "en": "Trace the Letter ت",
+    "ar": "تتبّع حرف التاء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Letter ت",
+        "ar": "الحرف ت"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

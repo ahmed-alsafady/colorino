@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_f",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_f.svg",
+  "svg_sha256": "6be0b81477a74084662b3a74c0fe0c353533452638bf00a1c4746a852c6e43c2",
+  "title": {
+    "en": "Trace the Letter F",
+    "ar": "تتبّع الحرف F"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Letter F",
+        "ar": "الحرف F"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_seen",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_seen.svg",
+  "svg_sha256": "2f5f86ed5a9c04dd31e74e806a188d5ac875b154748155788c0a5c56fd279f16",
+  "title": {
+    "en": "Trace the Letter س",
+    "ar": "تتبّع حرف السين"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter س",
+        "ar": "الحرف س"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

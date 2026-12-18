@@ -84,6 +84,15 @@ public actor ArtworkStore {
         return best
     }
 
+    /// Deletes every saved artwork of an illustration (a drawing the child
+    /// removed). Folders that can't be read are left alone.
+    public func deleteAll(for illustrationID: String) throws {
+        for id in artworkIDs() {
+            guard let loaded = try? load(id), loaded.artwork.illustrationID == illustrationID else { continue }
+            try fileManager.removeItem(at: folder(id))
+        }
+    }
+
     /// Saves atomically. A readable current file first becomes the backup,
     /// so artwork.prev.json is always the last good copy.
     public func save(_ artwork: Artwork) throws(SaveError) {

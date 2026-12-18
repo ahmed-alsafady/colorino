@@ -86,6 +86,47 @@ final class DrawTraceUITests: XCTestCase {
     }
 
     @MainActor
+    func testAGrownUpCanDeleteADrawing() throws {
+        let app = ColoringUITests.launch(["--tab", "draw", "--skip-parental-gate"], page: nil)
+        XCTAssertTrue(element(app, "draw.blank").waitForExistence(timeout: 15))
+        XCTAssertFalse(element(app, "draw.deleteDrawings").exists, "Nothing to delete yet")
+        element(app, "draw.blank").tap()
+        let canvas = element(app, "drawing.canvas")
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10))
+        drag(canvas, from: (200, 800), to: (1000, 800))
+        element(app, "nav.back").tap()
+
+        let drawing = element(app, "draw.drawing.0")
+        XCTAssertTrue(drawing.waitForExistence(timeout: 10))
+        element(app, "draw.deleteDrawings").tap()
+        drawing.tap()
+        let delete = app.alerts.buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "No confirmation before deleting")
+        delete.tap()
+        XCTAssertTrue(drawing.waitForNonExistence(timeout: 10), "The drawing was not deleted")
+    }
+
+    @MainActor
+    func testLetterPagesOpenForTracing() throws {
+        let app = ColoringUITests.launch(["--tab", "draw"], page: nil)
+        XCTAssertTrue(element(app, "draw.section.abc").waitForExistence(timeout: 15), "No ABC shelf")
+        let letter = element(app, "draw.trace.trace_letter_a")
+        let window = app.windows.firstMatch.frame
+        var tries = 0
+        while !(letter.exists && window.insetBy(dx: 0, dy: 90).contains(letter.frame)), tries < 4 {
+            app.swipeUp()
+            tries += 1
+        }
+        XCTAssertTrue(letter.exists, "No letter A")
+        XCTAssertTrue(element(app, "draw.section.arabic").exists, "No Arabic letters shelf")
+        XCTAssertTrue(element(app, "draw.trace.trace_arabic_alif").exists, "No alif")
+        letter.tap()
+        XCTAssertTrue(element(app, "trace.canvas").waitForExistence(timeout: 10))
+        element(app, "trace.skip").tap()
+        XCTAssertTrue(element(app, "region.letter").waitForExistence(timeout: 15), "The letter did not open for coloring")
+    }
+
+    @MainActor
     func testSkipOpensATracePageForColoring() throws {
         let app = ColoringUITests.launch(["--tab", "draw"], page: nil)
         let card = element(app, "draw.trace.trace_ball")

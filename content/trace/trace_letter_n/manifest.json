@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_n",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_n.svg",
+  "svg_sha256": "f96156bc63f2d949348436ddcc3f50a329d42e3b4b0e9d585dc72167afc0f126",
+  "title": {
+    "en": "Trace the Letter N",
+    "ar": "تتبّع الحرف N"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Letter N",
+        "ar": "الحرف N"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

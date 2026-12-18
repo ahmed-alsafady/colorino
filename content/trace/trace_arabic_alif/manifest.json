@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_alif",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_alif.svg",
+  "svg_sha256": "5f9487e317fab4bb883fa213fdb8c8a8044e1f819212fc80f751498556b3356f",
+  "title": {
+    "en": "Trace the Letter ا",
+    "ar": "تتبّع حرف الألف"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Letter ا",
+        "ar": "الحرف ا"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

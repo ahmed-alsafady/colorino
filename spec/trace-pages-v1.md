@@ -21,8 +21,10 @@ Page ids match `^trace_[a-z0-9_]{1,40}$`. The pages are drawn by `tools/content-
 ## 2. trace-pages.json
 
 ```json
-{ "trace_pages_version": 1, "pages": [{ "page_id": "trace_ball", "level": "dots" }] }
+{ "trace_pages_version": 1, "pages": [{ "page_id": "trace_ball", "level": "dots" }, { "page_id": "trace_letter_a", "level": "dots", "shelf": "abc" }] }
 ```
+
+`shelf` (optional, default `pictures`) is the Draw-tab shelf: `pictures`, `abc` (English capitals A–Z, ids `trace_letter_<a-z>`) or `arabic` (the 28 Arabic letters in their isolated forms, ids `trace_arabic_<name>`). A letter's lines are its strokes in writing order (Arabic right to left, dots after the body; a dot is a small ring of radius 22 that a tap covers). Its one region, `letter`, is a bubble letter around the strokes.
 
 ## 3. trace.json
 

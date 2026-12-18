@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_d",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_d.svg",
+  "svg_sha256": "ebb657537c8113abd6819e671a50cb138e4e101eabd67b52285d72407ab377e4",
+  "title": {
+    "en": "Trace the Letter D",
+    "ar": "تتبّع الحرف D"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter D",
+        "ar": "الحرف D"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

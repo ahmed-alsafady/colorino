@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_ya",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_ya.svg",
+  "svg_sha256": "9ed9799f93686be6a1850ad1e3cfc2f7b00d038317d24b8e647a72312781537d",
+  "title": {
+    "en": "Trace the Letter ي",
+    "ar": "تتبّع حرف الياء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter ي",
+        "ar": "الحرف ي"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

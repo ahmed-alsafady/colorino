@@ -10,6 +10,11 @@ public enum TraceLevel: String, Codable, Sendable {
 }
 
 /// One guide line: a polyline in SVG units, closed or open (spec §3).
+/// Which Draw-tab shelf a trace page sits on (spec §2).
+public enum TraceShelf: String, Codable, Sendable {
+    case pictures, abc, arabic
+}
+
 public struct GuideLine: Equatable, Sendable {
     public let points: [Point]
     public let closed: Bool
@@ -186,13 +191,14 @@ public struct TracePage: Equatable, Sendable {
     }
 
     /// The pages in shelf order, from trace-pages.json (spec §2).
-    public static func decodeList(_ data: Data) throws -> [(pageID: String, level: TraceLevel)] {
+    public static func decodeList(_ data: Data) throws -> [(pageID: String, level: TraceLevel, shelf: TraceShelf)] {
         struct List: Decodable {
             struct Entry: Decodable {
                 let pageID: String
                 let level: TraceLevel
+                let shelf: TraceShelf?
                 enum CodingKeys: String, CodingKey {
-                    case level
+                    case level, shelf
                     case pageID = "page_id"
                 }
             }
@@ -206,7 +212,7 @@ public struct TracePage: Equatable, Sendable {
         }
         let list = try JSONDecoder().decode(List.self, from: data)
         guard list.tracePagesVersion == 1 else { throw DecodeError.unsupportedVersion(list.tracePagesVersion) }
-        return list.pages.map { ($0.pageID, $0.level) }
+        return list.pages.map { ($0.pageID, $0.level, $0.shelf ?? .pictures) }
     }
 }
 

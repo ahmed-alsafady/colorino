@@ -17,7 +17,8 @@
         "additionalProperties": false,
         "properties": {
           "page_id": { "type": "string", "pattern": "^trace_[a-z0-9_]{1,40}$" },
-          "level": { "enum": ["dots", "numbers"] }
+          "level": { "enum": ["dots", "numbers"] },
+          "shelf": { "enum": ["pictures", "abc", "arabic"], "default": "pictures" }
         }
       }
     }

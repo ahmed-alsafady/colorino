@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_dad",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_dad.svg",
+  "svg_sha256": "6cf1421c03c6b82fb529723ee91c0cbfcca8839fb011e5025645e26003d77875",
+  "title": {
+    "en": "Trace the Letter ض",
+    "ar": "تتبّع حرف الضاد"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Letter ض",
+        "ar": "الحرف ض"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

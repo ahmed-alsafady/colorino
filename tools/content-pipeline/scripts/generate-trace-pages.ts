@@ -12,12 +12,16 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { TRACE_DIR } from '../src/paths.js';
-import { blob, circle, clipHalfPlane, curve, cw, resample, writePage, type Page, type Poly, type Pt } from './lib/draw.js';
+import { labelLoops, type LabelGrid } from '../src/drawn/regions.js';
+import { COLOR_IDEAS, CRAYON } from './lib/color-ideas.js';
+import { blob, circle, clipHalfPlane, curve, cw, resample, signedArea, writePage, type Page, type Poly, type Pt } from './lib/draw.js';
+import { ARABIC_LETTERS, ENGLISH_LETTERS, type Letter } from './lib/trace-letters.js';
 
 const NOTES = 'Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts.';
 const W = 14;
 
 type Level = 'dots' | 'numbers';
+type Shelf = 'pictures' | 'abc' | 'arabic';
 
 interface Guide {
   points: Pt[];
@@ -27,6 +31,7 @@ interface Guide {
 interface TracePage {
   page: Page;
   level: Level;
+  shelf?: Shelf;
   guides: Guide[];
   /** Extra line art that is not traced: it appears with the finished page. */
   extras?: Pt[][];
@@ -284,7 +289,120 @@ const houseNumbers: TracePage = {
   ],
 };
 
-export const TRACE_PAGES: TracePage[] = [ball, heartPage, fish, house, sun, apple, cloud, tree, star, kite, boat, houseNumbers];
+// ---------------------------------------------------------------------------
+// Letters: trace each stroke in writing order, then color the bubble letter
+// ---------------------------------------------------------------------------
+
+/** How far the bubble letter reaches from its strokes. */
+const BUBBLE = 72;
+const BUBBLE_CELL = 6;
+const DOT_BUBBLE = 40;
+
+function segDist2(p: Pt, a: Pt, b: Pt): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  let t = len2 > 0 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  const x = a[0] + t * dx - p[0];
+  const y = a[1] + t * dy - p[1];
+  return x * x + y * y;
+}
+
+/** Corner-cutting smoothing for a closed loop. */
+function chaikin(loop: Pt[], rounds: number): Pt[] {
+  let p = loop;
+  for (let r = 0; r < rounds; r++) {
+    const out: Pt[] = [];
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i]!;
+      const b = p[(i + 1) % p.length]!;
+      out.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
+    }
+    p = out;
+  }
+  return p;
+}
+
+/** Drops points closer than `min` to the last kept one. */
+function thin(loop: Pt[], min: number): Pt[] {
+  const out: Pt[] = [];
+  for (const q of loop) {
+    const last = out[out.length - 1];
+    if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= min) out.push(q);
+  }
+  return out;
+}
+
+/** The fat "bubble" shape around a letter's strokes: outer loops and holes. */
+function bubble(strokes: Pt[][]): { shapes: Poly[]; holes: Poly[] } {
+  const cols = Math.ceil(1200 / BUBBLE_CELL);
+  const rows = Math.ceil(1600 / BUBBLE_CELL);
+  const labels = new Int32Array(cols * rows);
+  // An Arabic letter's dot gets a smaller bubble so dots stay apart.
+  const segments: Array<[Pt, Pt, number]> = strokes.flatMap((s) => {
+    const xs = s.map((q) => q[0]);
+    const ys = s.map((q) => q[1]);
+    const small = Math.max(...xs) - Math.min(...xs) < 80 && Math.max(...ys) - Math.min(...ys) < 80;
+    const r = small ? DOT_BUBBLE : BUBBLE;
+    return s.length === 1 ? [[s[0]!, s[0]!, r * r] as [Pt, Pt, number]] : s.slice(1).map((q, i) => [s[i]!, q, r * r] as [Pt, Pt, number]);
+  });
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const p: Pt = [(i + 0.5) * BUBBLE_CELL, (j + 0.5) * BUBBLE_CELL];
+      if (segments.some(([a, b, r2]) => segDist2(p, a, b) <= r2)) labels[j * cols + i] = 1;
+    }
+  }
+  const grid: LabelGrid = { cols, rows, labels, regionCount: 1 };
+  const shapes: Poly[] = [];
+  const holes: Poly[] = [];
+  for (const corners of labelLoops(grid, 1)) {
+    const loop = thin(chaikin(corners.map(([x, y]) => [x * BUBBLE_CELL, y * BUBBLE_CELL] as Pt), 3), 3);
+    // labelLoops runs outer loops one way and holes the other.
+    const outer = Math.sign(signedArea(loop)) === Math.sign(signedArea(cw(loop)));
+    if (outer) shapes.push(cw(loop));
+    else {
+      // A counter too small to tap is filled in with the letter.
+      const xs = loop.map((q) => q[0]);
+      const ys = loop.map((q) => q[1]);
+      if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) >= 70) holes.push(loop);
+    }
+  }
+  return { shapes, holes };
+}
+
+const LETTER_COLORS = [CRAYON.red, CRAYON.orange, CRAYON.yellow, CRAYON.green, CRAYON.blue, CRAYON.purple, CRAYON.pink, CRAYON.teal];
+const LETTER_BACKGROUNDS = [CRAYON.lightYellow, CRAYON.sky, CRAYON.mint, CRAYON.lavender];
+
+function letterPage(letter: Letter, shelf: 'abc' | 'arabic', index: number): TracePage {
+  const id = shelf === 'abc' ? `trace_letter_${letter.key}` : `trace_arabic_${letter.key}`;
+  const { shapes, holes } = bubble(letter.strokes);
+  const title =
+    shelf === 'abc'
+      ? { en: `Trace the Letter ${letter.glyph}`, ar: `تتبّع الحرف ${letter.glyph}` }
+      : { en: `Trace the Letter ${letter.glyph}`, ar: `تتبّع حرف ${letter.arName ?? letter.glyph}` };
+  COLOR_IDEAS[id] = {
+    background: LETTER_BACKGROUNDS[index % LETTER_BACKGROUNDS.length],
+    regions: { letter: LETTER_COLORS[index % LETTER_COLORS.length]! },
+  };
+  return {
+    level: 'dots',
+    shelf,
+    page: {
+      id,
+      title,
+      regions: [{ id: 'letter', en: `Letter ${letter.glyph}`, ar: `الحرف ${letter.glyph}`, shapes, holes }],
+    },
+    guides: letter.strokes.map(openGuide),
+  };
+}
+
+const LETTER_PAGES: TracePage[] = [
+  ...ENGLISH_LETTERS.map((l, i) => letterPage(l, 'abc', i)),
+  ...ARABIC_LETTERS.map((l, i) => letterPage(l, 'arabic', i)),
+];
+
+export const TRACE_PAGES: TracePage[] = [ball, heartPage, fish, house, sun, apple, cloud, tree, star, kite, boat, houseNumbers, ...LETTER_PAGES];
 
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 
@@ -323,7 +441,7 @@ function main(): void {
   }
   const list = {
     trace_pages_version: 1,
-    pages: TRACE_PAGES.map((t) => ({ page_id: t.page.id, level: t.level })),
+    pages: TRACE_PAGES.map((t) => ({ page_id: t.page.id, level: t.level, ...(t.shelf ? { shelf: t.shelf } : {}) })),
   };
   writeFileSync(path.join(TRACE_DIR, 'trace-pages.json'), `${JSON.stringify(list, null, 2)}\n`);
   console.log(`${TRACE_PAGES.length} trace pages in ${TRACE_DIR}`);

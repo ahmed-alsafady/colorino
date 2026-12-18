@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_z",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_z.svg",
+  "svg_sha256": "bada142eb51dfb596e365101ce7eff26c3817626aa09f942839bf74e695b2c0e",
+  "title": {
+    "en": "Trace the Letter Z",
+    "ar": "تتبّع الحرف Z"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Letter Z",
+        "ar": "الحرف Z"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

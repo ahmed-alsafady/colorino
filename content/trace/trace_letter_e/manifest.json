@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_e",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_e.svg",
+  "svg_sha256": "55026a45aadccb1588c6f053a3089c22dc0cc1518daf92a389eeebfa600c60eb",
+  "title": {
+    "en": "Trace the Letter E",
+    "ar": "تتبّع الحرف E"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Letter E",
+        "ar": "الحرف E"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

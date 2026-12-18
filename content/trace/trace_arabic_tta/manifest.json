@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_tta",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_tta.svg",
+  "svg_sha256": "75926462acedc218e339f77c58821d35c79c97b800a68661836e255b853ad208",
+  "title": {
+    "en": "Trace the Letter ط",
+    "ar": "تتبّع حرف الطاء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
+      "label": {
+        "en": "Letter ط",
+        "ar": "الحرف ط"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

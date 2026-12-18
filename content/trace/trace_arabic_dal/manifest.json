@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_dal",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_dal.svg",
+  "svg_sha256": "dbcd54cbeda5f32276b997981a2705caa74d1831144bef5291f03c9b60a6d820",
+  "title": {
+    "en": "Trace the Letter د",
+    "ar": "تتبّع حرف الدال"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
+      "label": {
+        "en": "Letter د",
+        "ar": "الحرف د"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

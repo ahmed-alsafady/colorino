@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_u",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_u.svg",
+  "svg_sha256": "299339c2bec17d845cadb96a503a1889316706b5055c14687d104b50128199b6",
+  "title": {
+    "en": "Trace the Letter U",
+    "ar": "تتبّع الحرف U"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Letter U",
+        "ar": "الحرف U"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

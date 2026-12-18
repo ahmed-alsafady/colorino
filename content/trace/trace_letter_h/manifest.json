@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_h",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_h.svg",
+  "svg_sha256": "83b5ff1d02329837ee307bd1e036f31f77f1da8edcaa44c126e696267646dcd1",
+  "title": {
+    "en": "Trace the Letter H",
+    "ar": "تتبّع الحرف H"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
+      "label": {
+        "en": "Letter H",
+        "ar": "الحرف H"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

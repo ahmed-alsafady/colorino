@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_ba",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_ba.svg",
+  "svg_sha256": "c4ae324510d8364220d73819e651d74eed3c7222ed326180e1ae9f1c44499e8f",
+  "title": {
+    "en": "Trace the Letter ب",
+    "ar": "تتبّع حرف الباء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Letter ب",
+        "ar": "الحرف ب"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

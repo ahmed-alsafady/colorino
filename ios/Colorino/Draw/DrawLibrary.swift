@@ -21,6 +21,7 @@ final class DrawLibrary {
     struct TraceEntry: Identifiable, Hashable {
         let id: String
         let level: TraceLevel
+        let shelf: TraceShelf
         let title: LocalizedName
     }
 
@@ -32,7 +33,7 @@ final class DrawLibrary {
             .flatMap { try? TracePage.decodeList($0) } ?? []
         tracePages = list.compactMap { entry in
             guard let manifest = try? PageAssets.manifest(entry.pageID, bundle: bundle) else { return nil }
-            return TraceEntry(id: entry.pageID, level: entry.level, title: LocalizedName(en: manifest.title.text(for: "en"), ar: manifest.title.text(for: "ar")))
+            return TraceEntry(id: entry.pageID, level: entry.level, shelf: entry.shelf, title: LocalizedName(en: manifest.title.text(for: "en"), ar: manifest.title.text(for: "ar")))
         }
         reload()
     }
@@ -74,6 +75,13 @@ final class DrawLibrary {
         record.updatedAt = DrawingRecord.timestamp(Date())
         try? store.save(record)
         reload()
+    }
+
+    /// Removes a drawing for good, with every saved coloring of it.
+    func deleteDrawing(_ pageID: String, artworks: ArtworkStore?) async {
+        try? await artworks?.deleteAll(for: pageID)
+        delete(pageID)
+        onPageBuilt?(pageID)
     }
 
     func delete(_ pageID: String) {
