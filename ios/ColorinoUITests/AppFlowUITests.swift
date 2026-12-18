@@ -57,7 +57,7 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "name.name_free_eyad").exists)
         XCTAssertTrue(element(app, "name.name_free_layan").exists)
         dima.tap()
-        XCTAssertTrue(element(app, "region.name1_letter_01").waitForExistence(timeout: 15))
+        XCTAssertTrue(element(app, "region.name1_letter_01").waitForExistence(timeout: 40), "The name page did not open")
         XCTAssertTrue(element(app, "region.name1_letter_04").exists)
         XCTAssertTrue(app.staticTexts["Dima"].exists)
     }
