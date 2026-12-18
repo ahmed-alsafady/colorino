@@ -224,6 +224,37 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertEqual(element(again, "home.settings").label, "For grown-ups")
     }
 
+    /// Sound effects are switched in the parent area only, and the choice
+    /// is remembered across launches.
+    @MainActor
+    func testSoundSwitchLivesInTheParentAreaAndIsRemembered() throws {
+        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil)
+        let gear = element(app, "home.settings")
+        XCTAssertTrue(gear.waitForExistence(timeout: 15))
+        gear.tap()
+        let soundSwitch = app.switches["settings.sound"]
+        // Tap the switch knob at the trailing end of the row.
+        func flip(_ toggle: XCUIElement) { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+        XCTAssertTrue(soundSwitch.waitForExistence(timeout: 5))
+        if soundSwitch.value as? String == "0" { flip(soundSwitch) }
+        XCTAssertEqual(soundSwitch.value as? String, "1")
+        flip(soundSwitch)
+        XCTAssertEqual(soundSwitch.value as? String, "0")
+        element(app, "settings.done").tap()
+        app.terminate()
+
+        let again = ColoringUITests.launch(["--skip-parental-gate"], page: nil, reset: false)
+        let gearAgain = element(again, "home.settings")
+        XCTAssertTrue(gearAgain.waitForExistence(timeout: 15))
+        gearAgain.tap()
+        let after = again.switches["settings.sound"]
+        XCTAssertTrue(after.waitForExistence(timeout: 5))
+        XCTAssertEqual(after.value as? String, "0", "sound off was not remembered")
+        flip(after) // leave sound on for other runs
+        XCTAssertEqual(after.value as? String, "1")
+        element(again, "settings.done").tap()
+    }
+
     /// Parent settings sit behind the gate too.
     @MainActor
     func testParentAreaIsBehindTheGate() throws {

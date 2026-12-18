@@ -3,7 +3,7 @@ import ColoringCore
 import ColoringRender
 import SwiftUI
 
-/// The coloring screen: a top bar (back, title, sound, print), the page, the
+/// The coloring screen: a top bar (back, title, color idea, missed spots, print), the page, the
 /// tools and the palette. Tapping outside the drawing colors the page
 /// background (spec/svg-profile-v1.md §8.1).
 struct ColoringScreen: View {
@@ -141,7 +141,6 @@ struct ColoringPage: View {
 
     private var topBar: some View {
         ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
-            SoundToggle()
             if offersIdeas {
                 Button {
                     withAnimation(Brand.spring) { showingIdea.toggle() }
@@ -284,27 +283,6 @@ struct ScreenTopBar<Actions: View>: View {
 extension ScreenTopBar where Actions == EmptyView {
     init(title: String, onBack: @escaping () -> Void) {
         self.init(title: title, onBack: onBack) { EmptyView() }
-    }
-}
-
-/// Mute and unmute, always in reach of the child (docs/BRAND.md §9). The
-/// choice is shared with the parent area and remembered.
-struct SoundToggle: View {
-    @Environment(SettingsStore.self) private var settings
-    @Environment(SoundPlayer.self) private var sound
-    @Environment(LanguageService.self) private var lang
-
-    var body: some View {
-        Button {
-            settings.soundEffects.toggle()
-            sound.play(.tick)
-        } label: {
-            Image(systemName: settings.soundEffects ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .contentTransition(.symbolEffect(.replace))
-        }
-        .buttonStyle(StickerButtonStyle(pastel: .butter))
-        .accessibilityLabel(lang.text(settings.soundEffects ? "Sound on" : "Sound off"))
-        .accessibilityIdentifier("sound.toggle")
     }
 }
 
