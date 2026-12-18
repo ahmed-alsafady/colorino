@@ -56,10 +56,13 @@ final class SettingsStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         // Gentle sound and haptics are on until a parent turns them off.
-        soundEffects = defaults.object(forKey: Self.soundKey) as? Bool ?? true
-        haptics = defaults.object(forKey: Self.hapticsKey) as? Bool ?? true
-        openingAnimation = defaults.object(forKey: Self.openingAnimationKey) as? Bool ?? true
-        colorIdeas = defaults.object(forKey: Self.colorIdeasKey) as? Bool ?? true
+        // `bool(forKey:)` also reads "YES"/"NO" given as launch arguments
+        // (`-colorino.openingAnimation NO`), which arrive as strings.
+        func flag(_ key: String) -> Bool { defaults.object(forKey: key) == nil ? true : defaults.bool(forKey: key) }
+        soundEffects = flag(Self.soundKey)
+        haptics = flag(Self.hapticsKey)
+        openingAnimation = flag(Self.openingAnimationKey)
+        colorIdeas = flag(Self.colorIdeasKey)
         let saved = defaults.stringArray(forKey: Self.recentColorsKey) ?? []
         recentColors = Array(saved.compactMap(RGBColor.init(hex:)).prefix(Self.recentColorLimit))
     }
