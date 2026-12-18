@@ -188,7 +188,7 @@ Page ids match `^name_free_[a-z0-9_]{1,40}$`. Checks:
 | `free.unknown_template` | The template exists. |
 | `free.name_count` | The template's `names` equals the number of names. |
 | `free.name_invalid` | Every name passes section 2 and normalizing leaves it unchanged. |
- The app generates a free page the first time it is opened and stores it like any other name page. Arabic spellings are separate entries.
+ The app generates a free page the first time it is opened and stores it like any other name page. Arabic spellings are separate entries; the app shows the free pages whose script matches its language (Arabic names in Arabic, Latin names otherwise).
 
 ## 7. Privacy
 

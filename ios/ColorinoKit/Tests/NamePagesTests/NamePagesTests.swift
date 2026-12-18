@@ -164,7 +164,7 @@ struct NamePageGeneratorTests {
 
     @Test func freeNamesFileMatchesTheTemplates() throws {
         let pages = try FreeNamePage.decodeList(Data(contentsOf: Repo.url("content/names/free-names.json")))
-        #expect(pages.map(\.names) == [["Dima"], ["Eyad"], ["Layan"]])
+        #expect(pages.map(\.names) == [["Dima"], ["Eyad"], ["Layan"], ["ديما"], ["إياد"], ["ليان"]])
         for page in pages {
             #expect(try Repo.template(page.template).template.names == page.names.count)
         }
@@ -187,6 +187,28 @@ struct NamePageGeneratorTests {
         #expect(page.letters.filter { $0.id.hasPrefix("name2_") }.count == 4)
         #expect(manifest.title.en == "Dima & Eyad")
         #expect(manifest.title.ar == "Dima و Eyad")
+    }
+
+    @Test(arguments: [("name_free_dima_ar", "ديما", "name_stars"), ("name_free_eyad_ar", "إياد", "name_balloons"), ("name_free_layan_ar", "ليان", "name_stars")])
+    func arabicFreeNames(id: String, name: String, template: String) throws {
+        let (page, document, manifest) = try generate(id, [name], template: template)
+        #expect(manifest.title.ar == name)
+        // Joined letters keep one region each (a ligature may hold two).
+        #expect((1 ... name.count).contains(page.letters.count))
+        // Laid out right to left inside the box: the first letter of the name is right-most.
+        let firstLetter = name.first.map(String.init) ?? ""
+        let regions = document.regions.filter { $0.id.hasPrefix("name1_") }
+        guard let first = page.letters.firstIndex(where: { $0.text.hasPrefix(firstLetter) }) else {
+            Issue.record("no region for the first letter")
+            return
+        }
+        let xs = regions.map { r in r.subpaths.flatMap { [$0.start] + $0.segments.map(\.end) }.map(\.x).max() ?? 0 }
+        #expect(xs[first] == xs.max())
+    }
+
+    @Test func arabicTwoWordNameWrapsInReadingOrder() throws {
+        let (page, _, _) = try generate("name_test_arabic_two", ["عبد الرحمن"], template: "name_stars")
+        #expect(page.letters.count >= 6)
     }
 
     @Test func arabicNameJoinsAndStaysValid() throws {

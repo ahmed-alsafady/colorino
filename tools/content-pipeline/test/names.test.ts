@@ -101,7 +101,7 @@ describe('name page templates and free names (content/)', () => {
   it('free-names.json is valid', () => {
     const doc = JSON.parse(readFileSync(path.join(NAMES_DIR, 'free-names.json'), 'utf8'));
     expect(checkFreeNames(doc, templates, blocklist)).toEqual([]);
-    expect(doc.pages.map((p: { names: string[] }) => p.names[0])).toEqual(['Dima', 'Eyad', 'Layan']);
+    expect(doc.pages.map((p: { names: string[] }) => p.names[0])).toEqual(['Dima', 'Eyad', 'Layan', 'ديما', 'إياد', 'ليان']);
   });
 });
 

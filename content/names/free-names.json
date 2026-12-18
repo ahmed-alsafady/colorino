@@ -3,6 +3,9 @@
   "pages": [
     { "page_id": "name_free_dima", "template": "name_stars", "names": ["Dima"] },
     { "page_id": "name_free_eyad", "template": "name_balloons", "names": ["Eyad"] },
-    { "page_id": "name_free_layan", "template": "name_stars", "names": ["Layan"] }
+    { "page_id": "name_free_layan", "template": "name_stars", "names": ["Layan"] },
+    { "page_id": "name_free_dima_ar", "template": "name_stars", "names": ["ديما"] },
+    { "page_id": "name_free_eyad_ar", "template": "name_balloons", "names": ["إياد"] },
+    { "page_id": "name_free_layan_ar", "template": "name_stars", "names": ["ليان"] }
   ]
 }
