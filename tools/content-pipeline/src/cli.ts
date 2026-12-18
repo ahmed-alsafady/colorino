@@ -9,6 +9,7 @@ import { normalizeSvg } from './normalize/normalize.js';
 import { validateManifestSchema, type Manifest } from './manifest/validate-manifest.js';
 import { buildHitRegion, hitTest } from './geometry/hittest.js';
 import { formatSchemaErrors, validator } from './schemas.js';
+import { measureTouchSpots, type PageTouchReport } from './measure.js';
 import { checkFreeNames, checkTemplateDir, loadBlocklist, NAMES_DIR, templateDirs, type NameTemplate } from './names/templates.js';
 
 function printIssues(label: string, issues: Issue[]): void {
@@ -151,6 +152,69 @@ program
     }
     const regions = result.document.regions.map((r) => buildHitRegion(r.id, r.fillRule, r.subpaths));
     process.stdout.write(`${hitTest(regions, { x, y }, opts.tolerance) ?? '(none)'}\n`);
+  });
+
+program
+  .command('measure')
+  .description('Finger-size report: the smallest tappable spot on each page and the youngest age it suits.')
+  .argument('<target>', 'illustration folder or parent folder')
+  .option('--catalog <file>', 'catalog.json: warn when a book is for younger children than its pages suit')
+  .option('--regions', 'list every region under the 24 pt tap target')
+  .option('--json', 'print the report as JSON')
+  .action((target: string, opts: { catalog?: string; regions?: boolean; json?: boolean }) => {
+    const dirs = findIllustrationDirs(path.resolve(target));
+    if (dirs.length === 0) {
+      process.stderr.write(`No illustration folders (with manifest.json) found in ${target}\n`);
+      process.exitCode = 1;
+      return;
+    }
+    const reports = new Map<string, PageTouchReport>();
+    for (const dir of dirs) {
+      const name = path.basename(dir);
+      const result = validateIllustrationDir(dir);
+      if (!result.document) {
+        printIssues(name, result.issues.errors);
+        process.exitCode = 1;
+        continue;
+      }
+      reports.set(result.manifest?.illustration_id ?? name, measureTouchSpots(result.document));
+    }
+    const pt = (n: number) => `${n.toFixed(1)} pt`;
+    const zoom = (z: number) => (Number.isFinite(z) ? `${z.toFixed(1)}x` : 'never');
+    const ageWarnings: string[] = [];
+    if (opts.catalog) {
+      const catalog = JSON.parse(readFileSync(opts.catalog, 'utf8')) as { books: { book_id: string; ages: [number, number]; pages: string[] }[] };
+      for (const book of catalog.books) {
+        for (const page of book.pages) {
+          const report = reports.get(page);
+          if (report && report.suggestedMinAge > book.ages[0]) {
+            ageWarnings.push(`${book.book_id}/${page}: book is for ages ${book.ages[0]}-${book.ages[1]}, but the page suits ${report.suggestedMinAge}+ (smallest spot ${pt(report.smallest?.diameterPt ?? 0)}, ${report.smallest?.id})`);
+          }
+        }
+      }
+    }
+    if (opts.json) {
+      process.stdout.write(`${JSON.stringify({ pages: Object.fromEntries(reports), ageWarnings }, (_k, v) => (v === Infinity ? null : v), 2)}\n`);
+      return;
+    }
+    for (const [id, r] of reports) {
+      const s = r.smallest;
+      process.stdout.write(
+        `${id}: ${r.regions.length} regions, smallest ${s ? `${pt(s.diameterPt)} (${s.id})` : '-'}, ` +
+          `${r.underTarget} under 24 pt, ${r.smallSpots} under 12 pt, zoom for 24 pt ${zoom(r.zoomNeeded)}, ages ${r.suggestedMinAge}+\n`,
+      );
+      if (Number.isFinite(r.zoomNeeded) && r.zoomNeeded > 6) {
+        process.stdout.write(`${id}: warning region.small_at_max_zoom: ${s?.id} is still under 24 pt at the 6x zoom limit\n`);
+      } else if (!Number.isFinite(r.zoomNeeded)) {
+        process.stdout.write(`${id}: warning region.covered: ${s?.id} has no spot left to tap (covered by later regions or line art)\n`);
+      }
+      if (opts.regions) {
+        for (const spot of r.regions.filter((x) => x.diameterPt < 24).sort((a, b) => a.diameterPt - b.diameterPt)) {
+          process.stdout.write(`  ${spot.id}: ${pt(spot.diameterPt)}\n`);
+        }
+      }
+    }
+    for (const w of ageWarnings) process.stdout.write(`warning page.too_detailed_for_age: ${w}\n`);
   });
 
 program.parse();
