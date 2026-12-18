@@ -258,27 +258,29 @@ function seaweed(x: number, bottom: number, height: number, sway: number, width:
   return tube(curve(pts), width);
 }
 
-/** A crown: a band with five points, each point topped by a ball. */
-function crown(cx: number, top: number, w: number, h: number): { body: Poly; balls: Poly[]; jewels: Poly[] } {
+/** A crown: five points topped by pearls, a band along the bottom and jewels on the band. */
+function crown(cx: number, top: number, w: number, h: number): { body: Poly; band: Poly; balls: Poly[]; jewels: Poly[] } {
   const x0 = cx - w / 2;
   const x1 = cx + w / 2;
   const base = top + h;
-  const valley = top + h * 0.45;
-  const pts: Pt[] = [[x0, base], [x0, top + h * 0.15]];
+  const valley = top + h * 0.5;
   const peaks = 5;
+  const tipY = (i: number) => (i === 0 || i === peaks - 1 ? top + h * 0.12 : top);
+  // Left edge up to the first tip, then valley and tip in turn, then down the right edge.
+  const pts: Pt[] = [[x0, base]];
   for (let i = 0; i < peaks; i++) {
     const a = x0 + (w * i) / (peaks - 1);
     if (i > 0) pts.push([a - w / (2 * (peaks - 1)), valley]);
-    pts.push([a, i === 0 || i === peaks - 1 ? top + h * 0.15 : top]);
+    pts.push([a, tipY(i)]);
   }
   pts.push([x1, base]);
-  const body = rounded(pts, 10);
-  const balls = Array.from({ length: peaks }, (_, i) => {
-    const a = x0 + (w * i) / (peaks - 1);
-    return circle(a, (i === 0 || i === peaks - 1 ? top + h * 0.15 : top) - 16, 20);
-  });
-  const jewels = [circle(cx, top + h * 0.72, 22), circle(cx - w * 0.28, top + h * 0.74, 16), circle(cx + w * 0.28, top + h * 0.74, 16)];
-  return { body, balls, jewels };
+  const body = rounded(pts, 8);
+  const bandTop = top + h * 0.7;
+  const band = roundRect(x0 - 10, bandTop, x1 + 10, base + 8, 10);
+  const balls = Array.from({ length: peaks }, (_, i) => circle(x0 + (w * i) / (peaks - 1), tipY(i) - 16, 18));
+  const mid = (bandTop + base + 8) / 2;
+  const jewels = [circle(cx, mid, 15), circle(cx - w * 0.3, mid, 12), circle(cx + w * 0.3, mid, 12)];
+  return { body, band, balls, jewels };
 }
 
 /** A tower: wall with battlements and a pointed roof. */
@@ -400,6 +402,7 @@ function sun(cx: number, cy: number, r: number): { disc: Poly; rays: Poly[] } {
         { id: 'windows', en: 'Windows', ar: 'النوافذ', shapes: [left.window, right.window] },
         { id: 'door', en: 'Door', ar: 'الباب', shapes: [rounded([[530, 1500], [530, 1360], [600, 1300], [670, 1360], [670, 1500]], 30)] },
         { id: 'crown', en: 'Crown', ar: 'التاج', shapes: [c.body] },
+        { id: 'crown_band', en: 'Crown band', ar: 'حزام التاج', shapes: [c.band] },
         { id: 'crown_balls', en: 'Crown pearls', ar: 'لآلئ التاج', shapes: c.balls },
         { id: 'jewels', en: 'Jewels', ar: 'الجواهر', shapes: c.jewels },
         { id: 'hearts', en: 'Hearts', ar: 'القلوب', shapes: [heart(170, 260, 120, -14), heart(1030, 260, 120, 14)] },
