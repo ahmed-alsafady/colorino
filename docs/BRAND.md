@@ -118,7 +118,7 @@ Platform notes:
 
 - Gentle sound effects are **on by default**.
 - Sounds are short, soft and pleasant: a soft “blop” on fill, a light tick on tool change, a small chime on save. No continuous brush sound, no repeated or attention-grabbing sounds, loudness matched across all effects.
-- A mute/unmute button is always reachable by the child on the coloring screen. The parent area has the same switch. The choice is saved on the device and restored on every launch.
+- Sound effects are switched on and off in the parent area only (**Sound and feel → Sound effects**); the child screens have no mute button (Ahmed's decision, 2026-12-18). The choice is saved on the device and restored on every launch.
 - No background music by default. Apart from the splash, sound never plays without a tap from the child.
 - **Splash cues** (Ahmed, 2026-12-17; ADR 012): the full show plays a quiet crayon scribble while Rino colors, a soft rubber-ball boing on each landing (the second at half volume) and a twinkle with the sparkle. Reduce Motion plays nothing. Timings in the `splash.sound` tokens. They obey the same sound switch and silent switch as every other sound.
 - iOS: `AVAudioSession` category `.ambient`, so the silent switch mutes the app and other audio keeps playing. Android: `SoundPool` with sonification audio attributes on the media volume.

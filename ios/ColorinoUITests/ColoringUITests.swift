@@ -345,29 +345,19 @@ final class ColoringUITests: XCTestCase {
         let app = Self.launch(page: "rocket_001")
         let title = app.staticTexts["Space Rocket"]
         XCTAssertTrue(title.waitForExistence(timeout: 15))
-        for id in ["nav.back", "sound.toggle", "coloring.colorIdea", "coloring.missedSpots", "coloring.print"] {
+        for id in ["nav.back", "coloring.colorIdea", "coloring.missedSpots", "coloring.print"] {
             let button = element(app, id)
             XCTAssertTrue(button.exists, id)
             XCTAssertFalse(title.frame.intersects(button.frame), "title overlaps \(id)")
         }
     }
 
+    /// Sound is a grown-up setting only: the coloring screen has no mute button.
     @MainActor
-    func testSoundToggleIsRemembered() throws {
+    func testColoringScreenHasNoSoundButton() throws {
         let app = Self.launch()
-        let toggle = element(app, "sound.toggle")
-        XCTAssertTrue(toggle.waitForExistence(timeout: 15))
-        if toggle.label == "Sound off" { toggle.tap() }
-        XCTAssertEqual(toggle.label, "Sound on")
-        toggle.tap()
-        XCTAssertEqual(toggle.label, "Sound off")
-        app.terminate()
-
-        let again = Self.launch(reset: false)
-        let after = element(again, "sound.toggle")
-        XCTAssertTrue(after.waitForExistence(timeout: 15))
-        XCTAssertEqual(after.label, "Sound off")
-        after.tap() // leave sound on for other runs
-        XCTAssertEqual(after.label, "Sound on")
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        XCTAssertTrue(element(app, "coloring.print").exists)
+        XCTAssertFalse(element(app, "sound.toggle").exists)
     }
 }
