@@ -59,7 +59,7 @@ final class LargeScreenUITests: XCTestCase {
         XCTAssertEqual(body.value as? String, "#E63946", "fills survive rotation")
         XCTAssertTrue(app.buttons["palette.orange"].isHittable, "palette reachable in landscape")
         XCTAssertTrue(app.buttons["history.undo"].isHittable, "undo reachable in landscape")
-        XCTAssertGreaterThan(app.buttons["tool.brush"].frame.minX, body.frame.maxX, "tools sit beside the page")
+        XCTAssertGreaterThan(app.buttons["palette.red"].frame.minX, body.frame.maxX, "the palette sits beside the page")
         attachScreenshot("coloring-landscape")
 
         app.buttons["palette.orange"].tap()
@@ -95,17 +95,17 @@ final class LargeScreenUITests: XCTestCase {
         XCTAssertTrue(element(app, "region.head").waitForExistence(timeout: 15))
     }
 
-    /// In Arabic the tools sit on the left of the page in landscape; the
+    /// In Arabic the palette sits on the left of the page in landscape; the
     /// page itself is not mirrored.
     @MainActor
-    func testArabicLandscapePutsToolsOnTheLeft() throws {
+    func testArabicLandscapePutsThePaletteOnTheLeft() throws {
         let app = ColoringUITests.launch(language: "ar")
         let body = element(app, "region.body")
         XCTAssertTrue(body.waitForExistence(timeout: 15))
         XCUIDevice.shared.orientation = .landscapeLeft
-        let brush = element(app, "tool.brush")
-        XCTAssertTrue(brush.waitForExistence(timeout: 5))
-        XCTAssertLessThan(brush.frame.maxX, body.frame.minX, "tools on the left in Arabic")
+        let red = element(app, "palette.red")
+        XCTAssertTrue(red.waitForExistence(timeout: 5))
+        XCTAssertLessThan(red.frame.maxX, body.frame.minX, "palette on the left in Arabic")
         attachScreenshot("coloring-landscape-ar")
     }
 }

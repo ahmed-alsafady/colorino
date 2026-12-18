@@ -73,18 +73,25 @@ struct ColoringPage: View {
             // Landscape-shaped windows put the tools beside the page so the
             // page keeps its height (ADR 015). In Arabic the HStack mirrors
             // and the tools sit on the left; the page itself never mirrors.
+            // A short window (a phone in landscape) has no room for the tools
+            // above the palette, so the tools move to the other side.
             let sideBySide = geo.size.width > geo.size.height * 1.15
+            let split = geo.size.height < 520
             VStack(spacing: 0) {
                 topBar
                 if sideBySide {
                     HStack(spacing: 0) {
+                        if split {
+                            ToolRow(model: model, layout: .grid)
+                                .padding(.leading, Brand.Spacing.m)
+                        }
                         canvas
                         VStack(spacing: Brand.Spacing.m) {
-                            ToolRow(model: model, layout: .grid)
+                            if !split { ToolRow(model: model, layout: .grid) }
                             PaletteBar(selected: $model.selectedColor, language: language, axis: .vertical)
                                 .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.tile, style: .continuous))
                         }
-                        .frame(width: max(2 * metrics.childTool + 12, PaletteBar.columnWidth(metrics)))
+                        .frame(width: split ? PaletteBar.columnWidth(metrics) : max(2 * metrics.childTool + 12, PaletteBar.columnWidth(metrics)))
                         .padding(.vertical, Brand.Spacing.s)
                         .padding(.trailing, Brand.Spacing.m)
                     }
