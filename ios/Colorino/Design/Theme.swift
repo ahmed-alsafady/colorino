@@ -77,8 +77,84 @@ enum Brand {
         static let parent: CGFloat = 44
     }
 
+    /// Sizes that grow on a large screen (ADR 015). Read them through
+    /// `@LayoutMetrics`, never by asking which device this is.
+    struct Metrics: Equatable {
+        let layout: LayoutClass
+        /// Square child tool buttons (top bar, keypad, shelves).
+        let childTool: CGFloat
+        /// Small grown-up badges on cards (print, shop).
+        let parentBadge: CGFloat
+        /// Page thumbnails on shelves (3:4).
+        let shelfThumbnail: CGSize
+        /// The large thumbnail on a single-page screen (3:4).
+        let heroThumbnail: CGSize
+        /// Narrowest card in an adaptive grid of pages.
+        let gridMinimum: CGFloat
+        /// Space between the screen edge and its content.
+        let screenPadding: CGFloat
+        /// Rino next to a message.
+        let mascot: CGFloat
+        /// Widest a single column of text and buttons gets.
+        let readableWidth: CGFloat
+
+        static let compact = Metrics(
+            layout: .compact,
+            childTool: Touch.childTool,
+            parentBadge: Touch.parent,
+            shelfThumbnail: CGSize(width: 120, height: 160),
+            heroThumbnail: CGSize(width: 210, height: 280),
+            gridMinimum: 150,
+            screenPadding: Spacing.l,
+            mascot: 64,
+            readableWidth: 520
+        )
+
+        static let regular = Metrics(
+            layout: .regular,
+            childTool: 68,
+            parentBadge: 52,
+            shelfThumbnail: CGSize(width: 168, height: 224),
+            heroThumbnail: CGSize(width: 300, height: 400),
+            gridMinimum: 200,
+            screenPadding: Spacing.xxl,
+            mascot: 88,
+            readableWidth: 680
+        )
+
+        static func of(_ layout: LayoutClass) -> Metrics {
+            layout == .regular ? .regular : .compact
+        }
+    }
+
     /// Springy and short (docs/BRAND.md §8).
     static var spring: Animation { .spring(response: 0.35, dampingFraction: 0.6) }
+}
+
+/// How much room a screen has (ADR 015). Regular only when the window is
+/// regular in both directions: an iPad full screen or a wide Split View.
+/// A phone in landscape, Slide Over and a narrow Split View stay compact.
+enum LayoutClass: Equatable {
+    case compact, regular
+
+    init(horizontal: UserInterfaceSizeClass?, vertical: UserInterfaceSizeClass?) {
+        self = horizontal == .regular && vertical == .regular ? .regular : .compact
+    }
+}
+
+/// The brand sizes for the window this view is in. It follows the size
+/// classes, so it changes live when the window is resized or rotated and is
+/// compact inside a form sheet.
+@propertyWrapper
+struct LayoutMetrics: DynamicProperty {
+    @Environment(\.horizontalSizeClass) private var horizontal
+    @Environment(\.verticalSizeClass) private var vertical
+
+    init() {}
+
+    var wrappedValue: Brand.Metrics {
+        .of(LayoutClass(horizontal: horizontal, vertical: vertical))
+    }
 }
 
 extension Color {
@@ -165,19 +241,41 @@ struct StickerBackground: View {
 /// and a check when selected (selection is never shown by color alone).
 struct StickerButtonStyle: ButtonStyle {
     var pastel: Brand.Pastel
-    var size: CGFloat
+    /// Leave out for the child tool size of this window (larger on iPad).
+    var fixedSize: CGFloat?
     var selected: Bool
-    @Environment(\.isEnabled) private var isEnabled
 
-    init(pastel: Brand.Pastel = .lavender, size: CGFloat = Brand.Touch.childTool, selected: Bool = false) {
+    init(pastel: Brand.Pastel = .lavender, size: CGFloat? = nil, selected: Bool = false) {
         self.pastel = pastel
-        self.size = size
+        self.fixedSize = size
         self.selected = selected
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        configuration.label
+        StickerButtonBody(
+            label: configuration.label,
+            pressed: configuration.isPressed,
+            pastel: pastel,
+            fixedSize: fixedSize,
+            selected: selected
+        )
+    }
+}
+
+/// The look of a `StickerButtonStyle` button. A view of its own so it can
+/// read the window's layout metrics.
+private struct StickerButtonBody<Content: View>: View {
+    let label: Content
+    let pressed: Bool
+    let pastel: Brand.Pastel
+    let fixedSize: CGFloat?
+    let selected: Bool
+    @Environment(\.isEnabled) private var isEnabled
+    @LayoutMetrics private var metrics
+
+    var body: some View {
+        let size = fixedSize ?? metrics.childTool
+        label
             .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
             .foregroundStyle(Brand.plum)
             .frame(width: size, height: size)

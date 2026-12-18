@@ -17,5 +17,6 @@ Short records of significant decisions: context, decision, consequences. A decis
 | [011](011-page-background-target.md) | The page background is a colorable target with the reserved id `background` | Accepted |
 | [012](012-rino-splash.md) | Splash: Rino draws the logo, then it bounces; every launch, parent switch to turn off (amends ADR 010) | Accepted |
 | [013](013-sections-styles-and-packs.md) | Tabs, book sections, classic and modern styles, paid packs with StoreKit 2 behind the parental gate | Accepted |
+| [015](015-ipad-layout.md) | iPad layout follows the window's size classes, not the device; larger regular-width sizes; iPad UI tests in CI | Accepted |
 
 Template: [000-template.md](000-template.md).

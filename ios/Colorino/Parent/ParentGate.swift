@@ -49,6 +49,7 @@ final class ParentGate {
 struct ParentGateView: View {
     let gate: ParentGate
     @Environment(LanguageService.self) private var lang
+    @LayoutMetrics private var metrics
     @State private var question = Question.random()
     @State private var entry = ""
     @State private var wrong = 0
@@ -104,7 +105,7 @@ struct ParentGateView: View {
             Spacer(minLength: 0)
         }
         .padding(Brand.Spacing.xl)
-        .frame(maxWidth: 460)
+        .frame(maxWidth: metrics.layout == .regular ? 560 : 460)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Brand.lavenderMist.ignoresSafeArea())
     }
@@ -137,6 +138,8 @@ private struct Keypad: View {
 
     let locale: Locale
     let action: (Key) -> Void
+    @LayoutMetrics private var metrics
+    private var keySize: CGFloat { metrics.layout == .regular ? 84 : 64 }
     private let rows: [[Key?]] = [
         [.digit(1), .digit(2), .digit(3)],
         [.digit(4), .digit(5), .digit(6)],
@@ -151,10 +154,10 @@ private struct Keypad: View {
                     ForEach(0 ..< 3, id: \.self) { c in
                         if let key = rows[r][c] {
                             Button { action(key) } label: { label(key) }
-                                .buttonStyle(StickerButtonStyle(pastel: .lavender, size: 64))
+                                .buttonStyle(StickerButtonStyle(pastel: .lavender, size: keySize))
                                 .accessibilityIdentifier(identifier(key))
                         } else {
-                            Color.clear.frame(width: 64, height: 64)
+                            Color.clear.frame(width: keySize, height: keySize)
                         }
                     }
                 }
@@ -167,7 +170,7 @@ private struct Keypad: View {
         switch key {
         case let .digit(d):
             Text(d.formatted(.number.locale(locale)))
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: keySize * 0.44, weight: .bold, design: .rounded))
         case .delete:
             Image(systemName: "delete.left.fill")
         }

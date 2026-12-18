@@ -8,6 +8,7 @@ struct NameShelf: View {
     let titles: [String: CatalogPage]
     let onMake: () -> Void
     @Environment(LanguageService.self) private var lang
+    @LayoutMetrics private var metrics
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Spacing.m) {
@@ -28,12 +29,12 @@ struct NameShelf: View {
                                     .foregroundStyle(Brand.plum)
                                     .multilineTextAlignment(.center)
                             }
-                            .frame(width: 120, height: 160)
+                            .frame(width: metrics.shelfThumbnail.width, height: metrics.shelfThumbnail.height)
                             .background(StickerBackground(fill: Brand.lavenderMist, edge: Brand.neutralEdge, radius: Brand.Radius.small))
                             Label(lang.text("Grown-ups"), systemImage: "lock.fill")
                                 .brandFont(.caption)
                                 .foregroundStyle(Brand.plumSoft)
-                                .frame(width: 120)
+                                .frame(width: metrics.shelfThumbnail.width)
                         }
                     }
                     .buttonStyle(PressableCardStyle())
@@ -42,12 +43,12 @@ struct NameShelf: View {
                         NavigationLink(value: Route.page(id)) {
                             VStack(spacing: Brand.Spacing.s) {
                                 PageThumbnail(pageID: id)
-                                    .frame(width: 120, height: 160)
+                                    .frame(width: metrics.shelfThumbnail.width, height: metrics.shelfThumbnail.height)
                                 Text(titles[id]?.title.text(for: lang.code) ?? "")
                                     .brandFont(.label)
                                     .foregroundStyle(Brand.plum)
                                     .lineLimit(1)
-                                    .frame(width: 120)
+                                    .frame(width: metrics.shelfThumbnail.width)
                             }
                         }
                         .buttonStyle(PressableCardStyle())
