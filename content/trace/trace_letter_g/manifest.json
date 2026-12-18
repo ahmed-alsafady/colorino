@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_g",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_g.svg",
+  "svg_sha256": "31b7c92bc5aae023e0299d6724d1a2babcdc5735383f27e35739b0b909016508",
+  "title": {
+    "en": "Trace the Letter G",
+    "ar": "تتبّع الحرف G"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Letter G",
+        "ar": "الحرف G"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

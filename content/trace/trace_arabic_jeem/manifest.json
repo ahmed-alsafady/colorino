@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_jeem",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_jeem.svg",
+  "svg_sha256": "a315132b3a93b4c5f1d6066c9c59c479ec4f66ac1ca50ce18d5335332c7de932",
+  "title": {
+    "en": "Trace the Letter ج",
+    "ar": "تتبّع حرف الجيم"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Letter ج",
+        "ar": "الحرف ج"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

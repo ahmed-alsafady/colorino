@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_star",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_star.svg",
+  "svg_sha256": "327dbf929cddd93df6a6ab042ef57bb3ff9778fc83128777036bce5bb1550fa6",
+  "title": {
+    "en": "Connect the Star",
+    "ar": "صِل نقاط النجمة"
+  },
+  "regions": [
+    {
+      "id": "star",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Star",
+        "ar": "النجمة"
+      }
+    }
+  ],
+  "suggested_background": "#27408B",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

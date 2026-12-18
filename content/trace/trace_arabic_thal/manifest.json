@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_thal",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_thal.svg",
+  "svg_sha256": "a3c29a2cbfd0357c1214b063f578d70eac0083bda64ebf7b4f793eb210bfb096",
+  "title": {
+    "en": "Trace the Letter ذ",
+    "ar": "تتبّع حرف الذال"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Letter ذ",
+        "ar": "الحرف ذ"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

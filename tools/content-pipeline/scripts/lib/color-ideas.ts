@@ -158,6 +158,19 @@ export const COLOR_IDEAS: Record<string, ColorIdeas> = {
     background: c.darkBlue,
     regions: { stars: c.lightYellow, earth: c.blue, land: c.green, ground: c.grey, craters: c.white, base: c.white, base_windows: c.sky, flag_pole: c.grey, flag: c.red, flag_star: c.yellow, dish: c.white, cabin: c.orange, cabin_window: c.sky, rover: c.yellow, wheels: c.black, hubcaps: c.grey },
   },
+  // Trace-the-dots pages (content/trace)
+  trace_ball: { background: c.sky, regions: { piece_1: c.red, piece_2: c.yellow, piece_3: c.blue, piece_4: c.white } },
+  trace_heart: { background: c.lightYellow, regions: { heart: c.red } },
+  trace_fish: { background: c.sky, regions: { tail: c.orange, body: c.yellow, eye: c.white } },
+  trace_house: { background: c.sky, regions: { walls: c.peach, roof: c.red, door: c.brown } },
+  trace_sun: { background: c.sky, regions: { sun: c.yellow } },
+  trace_apple: { background: c.lightYellow, regions: { apple: c.red, leaf: c.green } },
+  trace_cloud: { background: c.blue, regions: { cloud: c.white } },
+  trace_tree: { background: c.sky, regions: { trunk: c.brown, leaves: c.green } },
+  trace_star: { background: c.darkBlue, regions: { star: c.yellow } },
+  trace_kite: { background: c.sky, regions: { part_1: c.red, part_2: c.yellow, part_3: c.blue, part_4: c.green, bow_1: c.pink, bow_2: c.purple } },
+  trace_boat: { background: c.sky, regions: { hull: c.orange, sail: c.white } },
+  trace_house_numbers: { background: c.lightGreen, regions: { house: c.yellow, door: c.blue, window: c.sky } },
 };
 
 /** The manifest fields for one page; empty when the page has no color ideas. */

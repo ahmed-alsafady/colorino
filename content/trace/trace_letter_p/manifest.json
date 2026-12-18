@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_p",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_p.svg",
+  "svg_sha256": "62dada6b3a60fb46245c411a53e05f4d9d1e576cea5241a75279136b4bea7828",
+  "title": {
+    "en": "Trace the Letter P",
+    "ar": "تتبّع الحرف P"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
+      "label": {
+        "en": "Letter P",
+        "ar": "الحرف P"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

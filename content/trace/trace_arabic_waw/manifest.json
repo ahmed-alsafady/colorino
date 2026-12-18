@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_waw",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_waw.svg",
+  "svg_sha256": "1b053a14e7887be859dcd7a81ba45323aee9cf28f7c91f9f95642648c65c7dd4",
+  "title": {
+    "en": "Trace the Letter و",
+    "ar": "تتبّع حرف الواو"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Letter و",
+        "ar": "الحرف و"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

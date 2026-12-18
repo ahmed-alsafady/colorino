@@ -1,0 +1,61 @@
+{
+  "illustration_id": "trace_ball",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_ball.svg",
+  "svg_sha256": "ab83023e6db5e92fd937b9057e1e13ed8b1292878c9cea54c548c1438f77cac7",
+  "title": {
+    "en": "Trace a Ball",
+    "ar": "ارسم الكرة"
+  },
+  "regions": [
+    {
+      "id": "piece_1",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Ball piece 1",
+        "ar": "قطعة الكرة ١"
+      }
+    },
+    {
+      "id": "piece_2",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Ball piece 2",
+        "ar": "قطعة الكرة ٢"
+      }
+    },
+    {
+      "id": "piece_3",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Ball piece 3",
+        "ar": "قطعة الكرة ٣"
+      }
+    },
+    {
+      "id": "piece_4",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
+      "label": {
+        "en": "Ball piece 4",
+        "ar": "قطعة الكرة ٤"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

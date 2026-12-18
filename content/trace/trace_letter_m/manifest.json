@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_m",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_m.svg",
+  "svg_sha256": "bb89a5fe1acc262ebdb9b2b7803439758da9eead217359b2ad9d1d841f884330",
+  "title": {
+    "en": "Trace the Letter M",
+    "ar": "تتبّع الحرف M"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Letter M",
+        "ar": "الحرف M"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

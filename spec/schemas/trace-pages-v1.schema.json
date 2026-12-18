@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorino.app/schemas/trace-pages-v1.schema.json",
+  "title": "Colorino trace page list, version 1",
+  "description": "content/trace/trace-pages.json: the trace-the-dots pages in shelf order (spec/trace-pages-v1.md §2).",
+  "type": "object",
+  "required": ["trace_pages_version", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "trace_pages_version": { "const": 1 },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["page_id", "level"],
+        "additionalProperties": false,
+        "properties": {
+          "page_id": { "type": "string", "pattern": "^trace_[a-z0-9_]{1,40}$" },
+          "level": { "enum": ["dots", "numbers"] },
+          "shelf": { "enum": ["pictures", "abc", "arabic"], "default": "pictures" }
+        }
+      }
+    }
+  }
+}

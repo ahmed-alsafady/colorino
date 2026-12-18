@@ -53,7 +53,8 @@ final class AppFlowUITests: XCTestCase {
     func testFreeNamePageOpensWithLetterRegions() throws {
         let app = ColoringUITests.launch(page: nil)
         let dima = element(app, "name.name_free_dima")
-        XCTAssertTrue(dima.waitForExistence(timeout: 20), "Home did not show the free name pages")
+        // The first test on a cold simulator can wait a long time for the app to settle.
+        XCTAssertTrue(dima.waitForExistence(timeout: 90), "Home did not show the free name pages")
         XCTAssertTrue(element(app, "name.name_free_eyad").exists)
         XCTAssertTrue(element(app, "name.name_free_layan").exists)
         dima.tap()

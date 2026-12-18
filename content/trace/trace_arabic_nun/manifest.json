@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_nun",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_nun.svg",
+  "svg_sha256": "c89b3241aa5a16ccf64c9065fa254e9da68f180dc62083560a5e0f1e1f4e48d4",
+  "title": {
+    "en": "Trace the Letter ن",
+    "ar": "تتبّع حرف النون"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Letter ن",
+        "ar": "الحرف ن"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

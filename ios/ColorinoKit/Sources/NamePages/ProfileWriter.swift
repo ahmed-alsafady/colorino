@@ -6,23 +6,35 @@ import Foundation
 /// Writes Colorino SVG Profile v1 files (spec/svg-profile-v1.md §2–§3) from
 /// native paths: absolute M, L, Q, C, Z only, at most 3 decimals, every
 /// subpath closed, nothing outside the viewBox, no sliver under 1 square unit.
-enum ProfileWriter {
-    struct RegionPath {
-        let id: String
-        let fillRule: FillRule
-        let subpaths: [Subpath]
+package enum ProfileWriter {
+    package struct RegionPath {
+        package let id: String
+        package let fillRule: FillRule
+        package let subpaths: [Subpath]
+
+        package init(id: String, fillRule: FillRule, subpaths: [Subpath]) {
+            self.id = id
+            self.fillRule = fillRule
+            self.subpaths = subpaths
+        }
     }
 
-    struct LineArtPath {
-        let fill: RGBColor
-        let fillRule: FillRule
-        let subpaths: [Subpath]
+    package struct LineArtPath {
+        package let fill: RGBColor
+        package let fillRule: FillRule
+        package let subpaths: [Subpath]
+
+        package init(fill: RGBColor, fillRule: FillRule, subpaths: [Subpath]) {
+            self.fill = fill
+            self.fillRule = fillRule
+            self.subpaths = subpaths
+        }
     }
 
-    static let minSubpathArea = 1.0
+    package static let minSubpathArea = 1.0
 
     /// A number with at most 3 decimals and no trailing zeros ("12.5", "0", "-3.125").
-    static func number(_ value: Double) -> String {
+    package static func number(_ value: Double) -> String {
         let rounded = (value * 1000).rounded() / 1000
         if rounded == 0 { return "0" }
         var text = String(format: "%.3f", rounded)
@@ -32,7 +44,7 @@ enum ProfileWriter {
     }
 
     /// Path data for closed subpaths, single spaces between tokens.
-    static func pathData(_ subpaths: [Subpath]) -> String {
+    package static func pathData(_ subpaths: [Subpath]) -> String {
         var parts: [String] = []
         func p(_ point: Point) -> String { "\(number(point.x)) \(number(point.y))" }
         for sp in subpaths {
@@ -52,7 +64,7 @@ enum ProfileWriter {
     /// The closed subpaths of a native path, every coordinate rounded to 3
     /// decimals and clamped to the viewBox; slivers under 1 square unit and
     /// subpaths without segments are dropped.
-    static func subpaths(of path: CGPath, viewBox: Size) -> [Subpath] {
+    package static func subpaths(of path: CGPath, viewBox: Size) -> [Subpath] {
         func pt(_ p: CGPoint) -> Point {
             let x = min(max(Double(p.x), 0), viewBox.width)
             let y = min(max(Double(p.y), 0), viewBox.height)
@@ -94,7 +106,7 @@ enum ProfileWriter {
         return out.filter { abs(signedArea(Flattener.polygon($0))) >= minSubpathArea }
     }
 
-    static func signedArea(_ polygon: [Point]) -> Double {
+    package static func signedArea(_ polygon: [Point]) -> Double {
         guard polygon.count > 2 else { return 0 }
         var a = 0.0
         for i in polygon.indices {
@@ -106,9 +118,9 @@ enum ProfileWriter {
     }
 
     /// The whole profile SVG document.
-    static func svg(id: String, viewBox: Size, regions: [RegionPath], lineArt: [LineArtPath]) -> String {
+    package static func svg(id: String, version: Int = 1, viewBox: Size, regions: [RegionPath], lineArt: [LineArtPath]) -> String {
         var lines = [
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 \(number(viewBox.width)) \(number(viewBox.height))\" data-colorino-id=\"\(id)\" data-colorino-version=\"1\">",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 \(number(viewBox.width)) \(number(viewBox.height))\" data-colorino-id=\"\(id)\" data-colorino-version=\"\(version)\">",
             "  <g id=\"regions\">",
         ]
         for r in regions {
@@ -124,7 +136,7 @@ enum ProfileWriter {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    static func sha256(_ data: Data) -> String {
+    package static func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }

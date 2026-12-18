@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_heart",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_heart.svg",
+  "svg_sha256": "0f6de2c07a5c12d757e6dfd9b003fb57c1f9d0f2fc92acc5337a27c457c81b7f",
+  "title": {
+    "en": "Trace a Heart",
+    "ar": "ارسم القلب"
+  },
+  "regions": [
+    {
+      "id": "heart",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Heart",
+        "ar": "القلب"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

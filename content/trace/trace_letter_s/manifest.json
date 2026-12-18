@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_s",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_s.svg",
+  "svg_sha256": "a6b170f4d96c821cabdac867fe150dfd712d0db0de57786fc33731a764396a95",
+  "title": {
+    "en": "Trace the Letter S",
+    "ar": "تتبّع الحرف S"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Letter S",
+        "ar": "الحرف S"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_boat",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_boat.svg",
+  "svg_sha256": "6149cd35d9b4ef5ff6e72d4fcd69e06c431bbc2551ac2bb15d4eb4890a68b944",
+  "title": {
+    "en": "Connect the Boat",
+    "ar": "صِل نقاط القارب"
+  },
+  "regions": [
+    {
+      "id": "hull",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Boat",
+        "ar": "القارب"
+      }
+    },
+    {
+      "id": "sail",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
+      "label": {
+        "en": "Sail",
+        "ar": "الشراع"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

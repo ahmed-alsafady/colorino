@@ -327,16 +327,27 @@ public final class NamePageGenerator: @unchecked Sendable {
 
 /// The manifest written beside a generated page (schema
 /// spec/schemas/illustration-manifest-v1.schema.json).
-struct NamePageManifest: Encodable {
-    struct Text: Encodable {
+package struct NamePageManifest: Encodable {
+    package struct Text: Encodable {
         let en: String
         let ar: String
+
+        package init(en: String, ar: String) {
+            self.en = en
+            self.ar = ar
+        }
     }
 
-    struct Region: Encodable {
+    package struct Region: Encodable {
         let id: String
         let defaultColor: String
         let label: Text
+
+        package init(id: String, defaultColor: String, label: Text) {
+            self.id = id
+            self.defaultColor = defaultColor
+            self.label = label
+        }
 
         enum CodingKeys: String, CodingKey {
             case id, label
@@ -351,7 +362,7 @@ struct NamePageManifest: Encodable {
     }
 
     let illustrationID: String
-    let version = 1
+    let version: Int
     let profileVersion = 1
     let viewBox: [Double]
     let svgFile: String
@@ -369,13 +380,15 @@ struct NamePageManifest: Encodable {
         case svgSHA256 = "svg_sha256"
     }
 
-    init(pageID: String, viewBox: Size, svgSHA256: String, title: Text, regions: [Region], notes: String) {
+    package init(pageID: String, version: Int = 1, viewBox: Size, svgSHA256: String, title: Text, regions: [Region], notes: String,
+                 terms: String = "Original work created for Colorino. All rights reserved.") {
         illustrationID = pageID
+        self.version = version
         self.viewBox = [0, 0, viewBox.width, viewBox.height]
         svgFile = "\(pageID).svg"
         self.svgSHA256 = svgSHA256
         self.title = title
         self.regions = regions
-        license = License(owner: "Colorino", terms: "Original work created for Colorino. All rights reserved.", notes: notes)
+        license = License(owner: "Colorino", terms: terms, notes: notes)
     }
 }

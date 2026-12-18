@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_ra",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_ra.svg",
+  "svg_sha256": "b754f9f253b4688411d2bd0f06f96d15d90b1785746f6e0d0d2b675f82c18aef",
+  "title": {
+    "en": "Trace the Letter ر",
+    "ar": "تتبّع حرف الراء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Letter ر",
+        "ar": "الحرف ر"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

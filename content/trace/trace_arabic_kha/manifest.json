@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_kha",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_kha.svg",
+  "svg_sha256": "56849ba138fde0a6c33a4d205cc13135da208e6c786282de8a683c914e34e0e7",
+  "title": {
+    "en": "Trace the Letter خ",
+    "ar": "تتبّع حرف الخاء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Letter خ",
+        "ar": "الحرف خ"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

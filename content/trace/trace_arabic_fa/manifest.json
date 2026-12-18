@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_fa",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_fa.svg",
+  "svg_sha256": "35fb98e8b5f8f6be36295fd1b0a3bc78419de7da9f5068f850c0270b35bf4f86",
+  "title": {
+    "en": "Trace the Letter ف",
+    "ar": "تتبّع حرف الفاء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter ف",
+        "ar": "الحرف ف"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

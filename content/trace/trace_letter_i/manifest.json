@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_i",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_i.svg",
+  "svg_sha256": "ab7f55212a923e96edef38d9b28bbdf31ae0f6ff899c7f7834a69425b9e74f0d",
+  "title": {
+    "en": "Trace the Letter I",
+    "ar": "تتبّع الحرف I"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Letter I",
+        "ar": "الحرف I"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

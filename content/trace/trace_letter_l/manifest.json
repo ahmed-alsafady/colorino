@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_l",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_l.svg",
+  "svg_sha256": "2c4abe302556e42f7b858fe4e48792d820c5ea900a370bd45ddbde0592df2fb6",
+  "title": {
+    "en": "Trace the Letter L",
+    "ar": "تتبّع الحرف L"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter L",
+        "ar": "الحرف L"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

@@ -62,6 +62,7 @@ struct ColoringPage: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(SoundPlayer.self) private var sound
     @Environment(ParentGate.self) private var gate
+    @Environment(AppNavigator.self) private var navigator
     @State private var printing = false
     @State private var celebrating = 0
     @State private var showingIdea = false
@@ -141,6 +142,18 @@ struct ColoringPage: View {
 
     private var topBar: some View {
         ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
+            if model.manifest.illustrationID.hasPrefix("drawn_") {
+                // The child's own drawing: back to the pen (ADR 017).
+                Button {
+                    model.saveNow()
+                    navigator.replaceTop(with: .drawing(model.manifest.illustrationID))
+                } label: {
+                    Image(systemName: "pencil.line")
+                }
+                .buttonStyle(StickerButtonStyle(pastel: .lavender))
+                .accessibilityLabel(lang.text("Draw more"))
+                .accessibilityIdentifier("coloring.drawMore")
+            }
             if offersIdeas {
                 Button {
                     withAnimation(Brand.spring) { showingIdea.toggle() }

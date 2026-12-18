@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_v",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_v.svg",
+  "svg_sha256": "8ad6b2d1ee787338228b20f2e10e0807fdd2461b9911138fee9175b68ab45bc2",
+  "title": {
+    "en": "Trace the Letter V",
+    "ar": "تتبّع الحرف V"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Letter V",
+        "ar": "الحرف V"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

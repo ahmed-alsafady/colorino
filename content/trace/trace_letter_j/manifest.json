@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_j",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_j.svg",
+  "svg_sha256": "a191b23de7153109cfeb1b2baddc4c39b0a8fad725443b25b335007e3783d609",
+  "title": {
+    "en": "Trace the Letter J",
+    "ar": "تتبّع الحرف J"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Letter J",
+        "ar": "الحرف J"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

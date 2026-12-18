@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_hha",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_hha.svg",
+  "svg_sha256": "92a4ec65b9a86554220c3d69e7446f61aeeed99319f5906985e59c2e817b600a",
+  "title": {
+    "en": "Trace the Letter ح",
+    "ar": "تتبّع حرف الحاء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Letter ح",
+        "ar": "الحرف ح"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

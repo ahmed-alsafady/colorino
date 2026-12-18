@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_tha",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_tha.svg",
+  "svg_sha256": "e66ff138d7779acf045d20ff30cc279fb60d48dc111ff64d8155e9298ad905bd",
+  "title": {
+    "en": "Trace the Letter ث",
+    "ar": "تتبّع حرف الثاء"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Letter ث",
+        "ar": "الحرف ث"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

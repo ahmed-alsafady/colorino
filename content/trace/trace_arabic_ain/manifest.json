@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_ain",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_ain.svg",
+  "svg_sha256": "027124e110a858f2752f49df4d52fc4ed6dda719bc473cc5aa1e01fb415a7cc7",
+  "title": {
+    "en": "Trace the Letter ع",
+    "ar": "تتبّع حرف العين"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Letter ع",
+        "ar": "الحرف ع"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

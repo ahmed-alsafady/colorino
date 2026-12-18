@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_qaf",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_qaf.svg",
+  "svg_sha256": "7c6114bc04d74f3aeb912e4ba8c08e028c871d29601195f12232adeb57896884",
+  "title": {
+    "en": "Trace the Letter ق",
+    "ar": "تتبّع حرف القاف"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Letter ق",
+        "ar": "الحرف ق"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

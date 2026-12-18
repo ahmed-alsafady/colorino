@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_zay",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_zay.svg",
+  "svg_sha256": "b44bb3a344b3ae3d570dd606f5d656d150e466ba12176c1e0d1c4bb1a056a4ae",
+  "title": {
+    "en": "Trace the Letter ز",
+    "ar": "تتبّع حرف الزاي"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Letter ز",
+        "ar": "الحرف ز"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

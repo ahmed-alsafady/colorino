@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_house",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_house.svg",
+  "svg_sha256": "904a78109a395e1ebe6d2b5ed4ccb11b9760e305e67cef3798c595da8ef54f40",
+  "title": {
+    "en": "Trace a House",
+    "ar": "ارسم البيت"
+  },
+  "regions": [
+    {
+      "id": "walls",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFBFA8",
+      "label": {
+        "en": "Walls",
+        "ar": "الجدران"
+      }
+    },
+    {
+      "id": "roof",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Roof",
+        "ar": "السقف"
+      }
+    },
+    {
+      "id": "door",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
+      "label": {
+        "en": "Door",
+        "ar": "الباب"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

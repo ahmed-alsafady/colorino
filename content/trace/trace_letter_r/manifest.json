@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_r",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_r.svg",
+  "svg_sha256": "f418f1eb49baee365d9e92d590e1a52d3dbe01b974f26738f5df083729c858c4",
+  "title": {
+    "en": "Trace the Letter R",
+    "ar": "تتبّع الحرف R"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Letter R",
+        "ar": "الحرف R"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

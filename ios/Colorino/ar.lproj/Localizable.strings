@@ -125,3 +125,37 @@
 "Color ideas" = "أفكار للألوان";
 "Coloring" = "التلوين";
 "A colored example of the page and its colors in the palette. Turn off for children who like to choose every color themselves." = "مثال ملوّن للصفحة وألوانها في لوحة الألوان. أوقفها للأطفال الذين يحبون اختيار كل لون بأنفسهم.";
+
+/* Draw tab and trace pages (ADR 017) */
+"Draw" = "ارسم";
+"Skip" = "تخطَّ";
+"My drawing" = "رسمتي";
+"My drawings" = "رسوماتي";
+"Drawing page" = "صفحة الرسم";
+"Draw with one finger" = "ارسم بإصبع واحد";
+"Thin pen" = "قلم رفيع";
+"Thick pen" = "قلم عريض";
+"Color it!" = "لوّنها!";
+"The page is full. Color it!" = "امتلأت الصفحة. لوّنها!";
+"Oops, try again" = "عفوًا، حاول مرة أخرى";
+"Finding your shapes…" = "نبحث عن أشكالك…";
+"Draw more" = "ارسم المزيد";
+"You traced it!" = "أحسنت التتبع!";
+"%@ of %@ lines traced" = "تم تتبع %1$@ من %2$@ خطوط";
+"Color the picture now" = "لوّن الصورة الآن";
+"Tracing page" = "صفحة التتبع";
+"Follow the dots with one finger" = "اتبع النقاط بإصبع واحد";
+"Start at the green dot. Wobbly is fine!" = "ابدأ من النقطة الخضراء. لا بأس إن كان الخط متعرجًا!";
+"Join the dots: 1, 2, 3… Wobbly is fine!" = "صِل النقاط: ١، ٢، ٣… لا بأس إن كان الخط متعرجًا!";
+"Trace the dots" = "تتبّع النقاط";
+"Join 1-2-3" = "صِل ١-٢-٣";
+"Blank page" = "صفحة فارغة";
+"Draw your own picture, then color it" = "ارسم صورتك ثم لوّنها";
+"Close a shape so you can color it!" = "اغلق شكلًا لتتمكن من تلوينه!";
+"ABC" = "ABC";
+"أ ب ت" = "أ ب ت";
+"Delete this drawing?" = "هل تريد حذف هذه الرسمة؟";
+"Delete" = "حذف";
+"Keep it" = "أبقِها";
+"The drawing and its coloring will be gone for good." = "ستُحذف الرسمة وتلوينها نهائيًا.";
+"Delete drawings" = "حذف الرسومات";

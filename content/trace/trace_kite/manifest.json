@@ -1,0 +1,79 @@
+{
+  "illustration_id": "trace_kite",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_kite.svg",
+  "svg_sha256": "5ffd3227af6169e5d7ee4363a340899292016b7cb1e46d7a39f096aa33fe57f7",
+  "title": {
+    "en": "Connect the Kite",
+    "ar": "صِل نقاط الطائرة الورقية"
+  },
+  "regions": [
+    {
+      "id": "part_1",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Kite part 1",
+        "ar": "جزء الطائرة ١"
+      }
+    },
+    {
+      "id": "part_2",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Kite part 2",
+        "ar": "جزء الطائرة ٢"
+      }
+    },
+    {
+      "id": "part_3",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Kite part 3",
+        "ar": "جزء الطائرة ٣"
+      }
+    },
+    {
+      "id": "part_4",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Kite part 4",
+        "ar": "جزء الطائرة ٤"
+      }
+    },
+    {
+      "id": "bow_1",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Bow 1",
+        "ar": "الفيونكة ١"
+      }
+    },
+    {
+      "id": "bow_2",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Bow 2",
+        "ar": "الفيونكة ٢"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

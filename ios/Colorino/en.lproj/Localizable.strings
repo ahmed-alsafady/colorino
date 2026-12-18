@@ -125,3 +125,37 @@
 "Color ideas" = "Color ideas";
 "Coloring" = "Coloring";
 "A colored example of the page and its colors in the palette. Turn off for children who like to choose every color themselves." = "A colored example of the page and its colors in the palette. Turn off for children who like to choose every color themselves.";
+
+/* Draw tab and trace pages (ADR 017) */
+"Draw" = "Draw";
+"Skip" = "Skip";
+"My drawing" = "My drawing";
+"My drawings" = "My drawings";
+"Drawing page" = "Drawing page";
+"Draw with one finger" = "Draw with one finger";
+"Thin pen" = "Thin pen";
+"Thick pen" = "Thick pen";
+"Color it!" = "Color it!";
+"The page is full. Color it!" = "The page is full. Color it!";
+"Oops, try again" = "Oops, try again";
+"Finding your shapes…" = "Finding your shapes…";
+"Draw more" = "Draw more";
+"You traced it!" = "You traced it!";
+"%@ of %@ lines traced" = "%@ of %@ lines traced";
+"Color the picture now" = "Color the picture now";
+"Tracing page" = "Tracing page";
+"Follow the dots with one finger" = "Follow the dots with one finger";
+"Start at the green dot. Wobbly is fine!" = "Start at the green dot. Wobbly is fine!";
+"Join the dots: 1, 2, 3… Wobbly is fine!" = "Join the dots: 1, 2, 3… Wobbly is fine!";
+"Trace the dots" = "Trace the dots";
+"Join 1-2-3" = "Join 1-2-3";
+"Blank page" = "Blank page";
+"Draw your own picture, then color it" = "Draw your own picture, then color it";
+"Close a shape so you can color it!" = "Close a shape so you can color it!";
+"ABC" = "ABC";
+"أ ب ت" = "أ ب ت";
+"Delete this drawing?" = "Delete this drawing?";
+"Delete" = "Delete";
+"Keep it" = "Keep it";
+"The drawing and its coloring will be gone for good." = "The drawing and its coloring will be gone for good.";
+"Delete drawings" = "Delete drawings";

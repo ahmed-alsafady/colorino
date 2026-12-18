@@ -3,6 +3,7 @@ import ColoringCore
 import ColoringRender
 import ContentCatalog
 import CoreGraphics
+import DrawTrace
 import Foundation
 import NamePages
 import Observation
@@ -155,7 +156,14 @@ enum PageAssets {
             guard let root = try? NamePageStore.defaultRoot() else { throw LoadError.missingFile(id) }
             return NamePageStore(root: root).folder(for: id)
         }
-        guard let root = bundle.resourceURL?.appendingPathComponent("illustrations/\(id)") else {
+        // The child's own drawings are built on the device (spec/drawn-pages-v1.md §2).
+        if id.hasPrefix("drawn_") {
+            guard let root = try? DrawingStore.defaultRoot() else { throw LoadError.missingFile(id) }
+            return DrawingStore(root: root).folder(for: id)
+        }
+        // Trace-the-dots pages ship in their own folder (spec/trace-pages-v1.md §1).
+        let group = id.hasPrefix("trace_") ? "trace" : "illustrations"
+        guard let root = bundle.resourceURL?.appendingPathComponent("\(group)/\(id)") else {
             throw LoadError.missingFile(id)
         }
         return root
@@ -206,6 +214,21 @@ final class PageLibrary {
     }
 
     func revision(of pageID: String) -> Int { revisions[pageID, default: 0] }
+
+    /// A page's file changed (a drawing was built again): read it afresh
+    /// and render its thumbnails again.
+    func pageChanged(_ pageID: String) {
+        scenes[pageID] = nil
+        images = images.filter { !$0.key.hasPrefix("\(pageID)|") }
+        revisions[pageID, default: 0] += 1
+    }
+
+    /// A page that no longer exists (a deleted drawing): drop it from the
+    /// recent list and its cached pictures.
+    func forget(_ pageID: String) {
+        recent.removeAll { $0 == pageID }
+        pageChanged(pageID)
+    }
 
     /// A page's title entry, from the catalog or the name pages.
     func page(_ id: String, in catalog: Catalog) -> CatalogPage? {

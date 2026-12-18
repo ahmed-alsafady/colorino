@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_ghain",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_ghain.svg",
+  "svg_sha256": "c0f3dbd0a08d249a972e18b8479315e87e31ee959423951fe113c95e631a6a08",
+  "title": {
+    "en": "Trace the Letter غ",
+    "ar": "تتبّع حرف الغين"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Letter غ",
+        "ar": "الحرف غ"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

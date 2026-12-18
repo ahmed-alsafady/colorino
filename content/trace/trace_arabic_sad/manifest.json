@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arabic_sad",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arabic_sad.svg",
+  "svg_sha256": "0a15aacfde6082d6f6fcfe3f18009ddc38894c1226c9611f6649056601c2b0ea",
+  "title": {
+    "en": "Trace the Letter ص",
+    "ar": "تتبّع حرف الصاد"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Letter ص",
+        "ar": "الحرف ص"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

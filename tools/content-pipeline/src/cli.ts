@@ -10,6 +10,7 @@ import { validateManifestSchema, type Manifest } from './manifest/validate-manif
 import { buildHitRegion, hitTest } from './geometry/hittest.js';
 import { formatSchemaErrors, validator } from './schemas.js';
 import { measureTouchSpots, type PageTouchReport } from './measure.js';
+import { checkTraceContent } from './trace/validate-trace.js';
 import { checkFreeNames, checkTemplateDir, loadBlocklist, NAMES_DIR, templateDirs, type NameTemplate } from './names/templates.js';
 
 function printIssues(label: string, issues: Issue[]): void {
@@ -66,6 +67,19 @@ program
     for (const i of issues) process.stderr.write(`free-names.json: error ${i.code} [${i.where}]\n`);
     process.stdout.write(`free-names.json: ${issues.length > 0 ? 'FAILED' : 'ok'}\n`);
     if (failed || issues.length > 0) process.exitCode = 1;
+  });
+
+program
+  .command('validate-trace')
+  .description('Validate the trace-the-dots pages (content/trace).')
+  .action(() => {
+    let failed = false;
+    for (const { name, issues } of checkTraceContent()) {
+      for (const i of issues) process.stderr.write(`${name}: error ${i.code} [${i.where}]\n`);
+      if (issues.length > 0) failed = true;
+      process.stdout.write(`${name}: ${issues.length > 0 ? 'FAILED' : 'ok'}\n`);
+    }
+    if (failed) process.exitCode = 1;
   });
 
 program

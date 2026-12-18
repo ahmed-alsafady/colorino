@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_fish",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_fish.svg",
+  "svg_sha256": "1929c6302ab86ebda34625b8c003138e93a36ed85c64662f34f59669793be557",
+  "title": {
+    "en": "Trace a Fish",
+    "ar": "ارسم السمكة"
+  },
+  "regions": [
+    {
+      "id": "tail",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Tail",
+        "ar": "الذيل"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "eye",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
+      "label": {
+        "en": "Eye",
+        "ar": "العين"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

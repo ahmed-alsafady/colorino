@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_letter_o",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_letter_o.svg",
+  "svg_sha256": "f7432e5b56ffa62125248af9073a852c88193554aa82d4faa6203269bbacb357",
+  "title": {
+    "en": "Trace the Letter O",
+    "ar": "تتبّع الحرف O"
+  },
+  "regions": [
+    {
+      "id": "letter",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Letter O",
+        "ar": "الحرف O"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

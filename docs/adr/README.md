@@ -19,5 +19,6 @@ Short records of significant decisions: context, decision, consequences. A decis
 | [013](013-sections-styles-and-packs.md) | Tabs, book sections, classic and modern styles, paid packs with StoreKit 2 behind the parental gate | Accepted |
 | [015](015-ipad-layout.md) | iPad layout follows the window's size classes, not the device; larger regular-width sizes; iPad UI tests in CI | Accepted |
 | [016](016-apple-pencil.md) | Apple Pencil colors and wins over fingers; a resting palm never paints; no pressure in v1 | Accepted |
+| [017](017-draw-and-trace.md) | Draw tab: the child's own drawing becomes a page on the device; trace-the-dots pages | Accepted |
 
 Template: [000-template.md](000-template.md).
