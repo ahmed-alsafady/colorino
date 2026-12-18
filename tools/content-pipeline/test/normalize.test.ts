@@ -74,6 +74,24 @@ describe('normalizeSvg on an editor export', () => {
   });
 });
 
+describe('normalizeSvg color ideas', () => {
+  it('keeps suggested colors and the suggested page background from an existing manifest', () => {
+    const first = normalizeSvg(readFileSync(fixture('svg', 'normalize', 'editor_export.svg'), 'utf8'), { illustrationId: 'scene_001', version: 1 });
+    const previous = {
+      ...first.manifest!,
+      regions: first.manifest!.regions.map((r) => ({ ...r, suggested_color: '#9BD770' })),
+      suggested_background: '#A9DDF5',
+    };
+    const again = normalizeSvg(readFileSync(fixture('svg', 'normalize', 'editor_export.svg'), 'utf8'), {
+      illustrationId: 'scene_001',
+      version: 2,
+      previousManifest: previous,
+    });
+    expect(again.manifest!.suggested_background).toBe('#A9DDF5');
+    expect(again.manifest!.regions.every((r) => r.suggested_color === '#9BD770')).toBe(true);
+  });
+});
+
 describe('normalizeSvg refusals', () => {
   it('refuses stroked line art', () => {
     const r = normalizeSvg(readFileSync(fixture('svg', 'normalize', 'stroked_lineart.svg'), 'utf8'), { illustrationId: 'box_001', version: 1 });
