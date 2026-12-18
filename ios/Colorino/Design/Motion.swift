@@ -26,7 +26,7 @@ struct CelebrationOverlay: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             if !reduceMotion {
-                TimelineView(.animation) { timeline in
+                TimelineView(.animation(paused: Self.holdUntilTapped)) { timeline in
                     let t = Self.holdUntilTapped ? 0.3 : timeline.date.timeIntervalSince(start)
                     Canvas { ctx, size in
                         for piece in Self.pieces {
