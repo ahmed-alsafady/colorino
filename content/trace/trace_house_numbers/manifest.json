@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_house_numbers",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_house_numbers.svg",
+  "svg_sha256": "e3c6e5686f4506ae33223c04b7cb97f33c6ef9d329d00e2c4213c618ccd707dc",
+  "title": {
+    "en": "Connect the House",
+    "ar": "صِل نقاط البيت"
+  },
+  "regions": [
+    {
+      "id": "house",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "House",
+        "ar": "البيت"
+      }
+    },
+    {
+      "id": "door",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Door",
+        "ar": "الباب"
+      }
+    },
+    {
+      "id": "window",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
+      "label": {
+        "en": "Window",
+        "ar": "النافذة"
+      }
+    }
+  ],
+  "suggested_background": "#9BD770",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

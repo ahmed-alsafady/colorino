@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_tree",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_tree.svg",
+  "svg_sha256": "b0ba27e5cfa006710b0111df8acf4f23a5afaf8aeba16f5ac8d7c5857f712fb0",
+  "title": {
+    "en": "Trace a Tree",
+    "ar": "ارسم الشجرة"
+  },
+  "regions": [
+    {
+      "id": "trunk",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
+      "label": {
+        "en": "Trunk",
+        "ar": "الجذع"
+      }
+    },
+    {
+      "id": "leaves",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Leaves",
+        "ar": "الأوراق"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

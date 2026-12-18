@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorino.app/schemas/trace-page-v1.schema.json",
+  "title": "Colorino trace page, version 1",
+  "description": "trace.json beside a trace-the-dots page: the guide lines a child follows (spec/trace-pages-v1.md §3).",
+  "type": "object",
+  "required": ["trace_version", "page_id", "version", "level", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "trace_version": { "const": 1 },
+    "page_id": { "type": "string", "pattern": "^trace_[a-z0-9_]{1,40}$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "level": { "enum": ["dots", "numbers"] },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["closed", "points"],
+        "additionalProperties": false,
+        "properties": {
+          "closed": { "type": "boolean" },
+          "points": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2000,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

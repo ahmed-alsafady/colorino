@@ -1,0 +1,53 @@
+{
+  "trace_pages_version": 1,
+  "pages": [
+    {
+      "page_id": "trace_ball",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_heart",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_fish",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_house",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_sun",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_apple",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_cloud",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_tree",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_star",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_kite",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_boat",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_house_numbers",
+      "level": "numbers"
+    }
+  ]
+}

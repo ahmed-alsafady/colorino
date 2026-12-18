@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_apple",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_apple.svg",
+  "svg_sha256": "dfe578e11ce4452d2bee61456beff3f7ef737d5a51ba3d953819a6fedf756459",
+  "title": {
+    "en": "Trace an Apple",
+    "ar": "ارسم التفاحة"
+  },
+  "regions": [
+    {
+      "id": "apple",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Apple",
+        "ar": "التفاحة"
+      }
+    },
+    {
+      "id": "leaf",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Leaf",
+        "ar": "الورقة"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}
