@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "ArtworkStorage", targets: ["ArtworkStorage"]),
         .library(name: "ContentCatalog", targets: ["ContentCatalog"]),
         .library(name: "NamePages", targets: ["NamePages"]),
+        .library(name: "DrawTrace", targets: ["DrawTrace"]),
     ],
     targets: [
         // Pure Swift (Foundation only): artwork model, commands, undo history,
@@ -41,6 +42,11 @@ let package = Package(
         // CoreText generator that writes a profile page from a template.
         .target(name: "NamePages", dependencies: ["ColoringCore", "SVGProfile"]),
         .testTarget(name: "NamePagesTests", dependencies: ["NamePages", "SVGProfile", "ColoringCore"]),
+        // Drawn pages (spec/drawn-pages-v1.md) and trace pages
+        // (spec/trace-pages-v1.md): shapes from pen lines, building and
+        // storing the page, and checking a traced line.
+        .target(name: "DrawTrace", dependencies: ["ColoringCore", "SVGProfile", "NamePages"]),
+        .testTarget(name: "DrawTraceTests", dependencies: ["DrawTrace", "SVGProfile", "ColoringCore"]),
     ],
     swiftLanguageModes: [.v6]
 )
