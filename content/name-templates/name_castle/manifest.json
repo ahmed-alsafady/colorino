@@ -9,7 +9,7 @@
     1600
   ],
   "svg_file": "name_castle.svg",
-  "svg_sha256": "80d5a1f5bec998b02ee2aa4317b0f6cbb7ff063a4208e2c09fc961e66564dea3",
+  "svg_sha256": "d52e8502b9ec7cccb73f2774e409433b7b63bd159efc029d1297202422ac8813",
   "title": {
     "en": "Castle and Crown",
     "ar": "القلعة والتاج"
@@ -77,6 +77,14 @@
       "label": {
         "en": "Crown",
         "ar": "التاج"
+      }
+    },
+    {
+      "id": "crown_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crown band",
+        "ar": "حزام التاج"
       }
     },
     {
