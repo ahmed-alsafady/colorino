@@ -1,0 +1,80 @@
+{
+  "illustration_id": "name_hearts_pair",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_hearts_pair.svg",
+  "svg_sha256": "e76bb7996a5789fcd6462eb9b3f228d25b2b307bd122420f40fd33b76878e43d",
+  "title": {
+    "en": "Two names with a heart",
+    "ar": "اسمان وقلب"
+  },
+  "regions": [
+    {
+      "id": "big_heart",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Big heart",
+        "ar": "القلب الكبير"
+      }
+    },
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "sparkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sparkles",
+        "ar": "اللمعات"
+      }
+    },
+    {
+      "id": "hearts",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little hearts",
+        "ar": "القلوب الصغيرة"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

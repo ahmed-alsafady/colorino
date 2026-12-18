@@ -47,13 +47,58 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 10))
     }
 
+    /// Free name pages are generated on first launch and open for coloring
+    /// with one region per letter (ADR 014).
+    @MainActor
+    func testFreeNamePageOpensWithLetterRegions() throws {
+        let app = ColoringUITests.launch(page: nil)
+        let dima = element(app, "name.name_free_dima")
+        XCTAssertTrue(dima.waitForExistence(timeout: 20), "Home did not show the free name pages")
+        XCTAssertTrue(element(app, "name.name_free_eyad").exists)
+        XCTAssertTrue(element(app, "name.name_free_layan").exists)
+        dima.tap()
+        XCTAssertTrue(element(app, "region.name1_letter_01").waitForExistence(timeout: 15))
+        XCTAssertTrue(element(app, "region.name1_letter_04").exists)
+        XCTAssertTrue(app.staticTexts["Dima"].exists)
+    }
+
+    /// A grown-up makes a page with a custom name: refused words show a
+    /// message, a good name shows the page, and buying opens it (ADR 014).
+    @MainActor
+    func testNameMakerBuysAndOpensACustomPage() throws {
+        let app = ColoringUITests.launch(["--fake-store", "--skip-parental-gate"], page: nil)
+        let make = element(app, "names.make")
+        XCTAssertTrue(make.waitForExistence(timeout: 20))
+        make.tap()
+
+        let field = element(app, "maker.name1")
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Sam7")
+        XCTAssertTrue(element(app, "maker.problem").waitForExistence(timeout: 10), "A digit should be refused")
+        XCTAssertFalse(element(app, "maker.buy").isEnabled)
+
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        field.typeText("\n") // hide the keyboard so it does not cover the buy button
+        XCTAssertTrue(element(app, "maker.preview").waitForExistence(timeout: 10))
+        let buy = element(app, "maker.buy")
+        XCTAssertTrue(buy.isEnabled)
+        buy.tap()
+
+        XCTAssertTrue(element(app, "region.name1_letter_03").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Sam"].exists)
+    }
+
     @MainActor
     func testSplashHandsOverToHome() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--reset-artworks", "--language", "en"]
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
-        XCTAssertFalse(element(app, "splash").exists)
+        // The splash now plays on every launch (PR #9), over Home, and then
+        // hands over by itself.
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element(app, "splash"))
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
     }
 
     /// The full Rino splash plays over Home and a tap skips it. `--splash-hold`
@@ -77,7 +122,10 @@ final class AppFlowUITests: XCTestCase {
         app.launchArguments = ["--reset-artworks", "--language", "ar", "--splash", "still"]
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
-        XCTAssertFalse(element(app, "splash").exists)
+        // The splash now plays on every launch (PR #9), over Home, and then
+        // hands over by itself.
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element(app, "splash"))
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
     }
 
     /// With "Opening animation" off in the parent area, the app goes straight to

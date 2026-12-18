@@ -15,10 +15,11 @@
     "cli": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate:content": "tsx src/cli.ts validate ../../content/illustrations",
+    "validate:content": "tsx src/cli.ts validate ../../content/illustrations && tsx src/cli.ts validate-names",
     "generate:samples": "tsx scripts/generate-samples.ts",
     "generate:starter": "tsx scripts/generate-starter-pages.ts",
-    "generate:modern": "tsx scripts/generate-modern-pages.ts"
+    "generate:modern": "tsx scripts/generate-modern-pages.ts",
+    "generate:name-templates": "tsx scripts/generate-name-templates.ts"
   },
   "dependencies": {
     "ajv": "^8.20.0",

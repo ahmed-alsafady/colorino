@@ -14,6 +14,16 @@ Source illustrations, one folder per illustration under `illustrations/<illustra
 
 Pages come in two styles: **classic** (`npm run generate:starter`) and **modern** (`npm run generate:modern`), both drawn by scripts in `tools/content-pipeline/scripts/`. The pages of the paid packs (Under the Sea, Space Explorers) are **sample art** (`"sample": true` in the catalog, "SAMPLE art" in each manifest's license notes): real paid artwork must never be committed to this public repository (ADR 013).
 
+## Name pages
+
+Name pages are built on the device from a template and the child's name ([spec](../spec/name-pages-v1.md), [ADR 014](../docs/adr/014-name-pages.md)).
+
+- [`name-templates/`](name-templates/): decoration pages (Rino, stars, hearts, balloons) with empty name boxes, drawn by [`generate-name-templates.ts`](../tools/content-pipeline/scripts/generate-name-templates.ts) (`npm run generate:name-templates`). Each folder is an ordinary illustration plus `name-template.json`.
+- [`names/free-names.json`](names/free-names.json): Dima, Eyad and Layan, free for everyone.
+- [`names/blocklist.json`](names/blocklist.json): whole words a name page refuses.
+
+`npm run validate:content` checks them too.
+
 ## Adding an illustration
 
 1. Draw in any editor with two layers or groups: `regions` (one closed shape per fillable area, each with a lowercase id such as `left_wing`) and `lineart` (outlines, converted with "Stroke to Path" / "Outline Stroke").

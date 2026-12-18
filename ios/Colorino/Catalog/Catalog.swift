@@ -4,6 +4,7 @@ import ColoringRender
 import ContentCatalog
 import CoreGraphics
 import Foundation
+import NamePages
 import Observation
 import SVGProfile
 
@@ -149,6 +150,11 @@ enum PageAssets {
     }
 
     static func folder(_ id: String, bundle: Bundle) throws -> URL {
+        // Name pages are generated on the device (spec/name-pages-v1.md §8).
+        if id.hasPrefix("name_") {
+            guard let root = try? NamePageStore.defaultRoot() else { throw LoadError.missingFile(id) }
+            return NamePageStore(root: root).folder(for: id)
+        }
         guard let root = bundle.resourceURL?.appendingPathComponent("illustrations/\(id)") else {
             throw LoadError.missingFile(id)
         }
@@ -189,6 +195,8 @@ final class PageLibrary {
     private(set) var revisions: [String: Int] = [:]
     /// Pages with saved coloring, most recent first (filled in by `refreshRecent`).
     private(set) var recent: [String] = []
+    /// Pages outside the catalog that can still be colored: the child's name pages.
+    var extraPages: [String: CatalogPage] = [:]
 
     @ObservationIgnored private var scenes: [String: RenderScene] = [:]
     @ObservationIgnored private var images: [String: (revision: Int, size: CGSize, image: CGImage)] = [:]
@@ -198,6 +206,11 @@ final class PageLibrary {
     }
 
     func revision(of pageID: String) -> Int { revisions[pageID, default: 0] }
+
+    /// A page's title entry, from the catalog or the name pages.
+    func page(_ id: String, in catalog: Catalog) -> CatalogPage? {
+        catalog.pages[id] ?? extraPages[id]
+    }
 
     /// Called by a coloring screen after each save.
     func didSave(_ pageID: String) {
@@ -236,7 +249,7 @@ final class PageLibrary {
     func refreshRecent(in catalog: Catalog) async {
         guard let store else { return }
         var dated: [(String, String)] = []
-        for id in catalog.pages.keys {
+        for id in Array(catalog.pages.keys) + Array(extraPages.keys) {
             if let saved = await store.latest(for: id), !(saved.artwork.fills.isEmpty && saved.artwork.strokes.isEmpty) {
                 dated.append((id, saved.artwork.updatedAt))
             }

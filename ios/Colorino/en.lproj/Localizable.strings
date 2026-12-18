@@ -84,3 +84,26 @@
 "Your purchases are restored." = "Your purchases are restored.";
 "There was nothing to restore." = "There was nothing to restore.";
 "Couldn't reach the App Store. Please try again." = "Couldn't reach the App Store. Please try again.";
+
+/* Name pages (ADR 014) */
+"Color a name" = "Color a name";
+"Your name" = "Your name";
+"Grown-ups" = "Grown-ups";
+"Names on the page" = "Names on the page";
+"One name" = "One name";
+"Two names" = "Two names";
+"Name" = "Name";
+"Second name" = "Second name";
+"Check the spelling before you buy. The name stays on this device and is never sent anywhere. Deleting the app also deletes name pages." = "Check the spelling before you buy. The name stays on this device and is never sent anywhere. Deleting the app also deletes name pages.";
+"Buy this page for %@" = "Buy this page for %@";
+"Buy this page" = "Buy this page";
+"Make a name page" = "Make a name page";
+"Preview of the page" = "Preview of the page";
+"The page could not be saved. It will be added the next time Colorino opens." = "The page could not be saved. It will be added the next time Colorino opens.";
+"Waiting for approval. The page will appear on Home once the purchase is approved." = "Waiting for approval. The page will appear on Home once the purchase is approved.";
+"Type a name." = "Type a name.";
+"Use letters only: no numbers or symbols." = "Use letters only: no numbers or symbols.";
+"Use either English or Arabic letters in one name." = "Use either English or Arabic letters in one name.";
+"Spaces, hyphens and apostrophes go between letters." = "Spaces, hyphens and apostrophes go between letters.";
+"That name is too long for the page." = "That name is too long for the page.";
+"Please choose a different name." = "Please choose a different name.";

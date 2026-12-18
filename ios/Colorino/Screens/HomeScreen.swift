@@ -17,7 +17,10 @@ struct HomeScreen: View {
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
+    @Environment(NamePageLibrary.self) private var names
     @State private var showingSettings = false
+    @State private var showingMaker = false
+    @State private var madePage: String?
 
     /// Pages from the modern-style books that the child can open now.
     private var newPages: [String] {
@@ -29,6 +32,9 @@ struct HomeScreen: View {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
                 header
                 greeting
+                NameShelf(pageIDs: names.customPages + names.readyFreePages, titles: names.pages) {
+                    gate.request { showingMaker = true }
+                }
                 if !library.recent.isEmpty { recent }
                 if !newPages.isEmpty { newShelf }
                 VStack(alignment: .leading, spacing: Brand.Spacing.m) {
@@ -54,6 +60,15 @@ struct HomeScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .task { await library.refreshRecent(in: catalog) }
         .sheet(isPresented: $showingSettings) { SettingsScreen() }
+        .sheet(isPresented: $showingMaker, onDismiss: {
+            // Open a page just bought once the sheet has gone.
+            if let page = madePage {
+                madePage = nil
+                navigator.colorPath.append(.page(page))
+            }
+        }) {
+            NameMakerScreen { pageID in madePage = pageID }
+        }
     }
 
     private var header: some View {
@@ -157,7 +172,7 @@ struct HomeScreen: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Brand.Spacing.l) {
                     ForEach(library.recent.prefix(8), id: \.self) { id in
-                        if let page = catalog.pages[id] {
+                        if let page = library.page(id, in: catalog) {
                             NavigationLink(value: Route.page(id)) {
                                 VStack(spacing: Brand.Spacing.s) {
                                     PageThumbnail(pageID: id)

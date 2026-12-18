@@ -1,0 +1,88 @@
+{
+  "illustration_id": "name_stars",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_stars.svg",
+  "svg_sha256": "5d0150385a69c9617d70a8e0b43795fa1475ecb51f762e733f836ebc9575af9e",
+  "title": {
+    "en": "Stars and Rino",
+    "ar": "نجوم ورينو"
+  },
+  "regions": [
+    {
+      "id": "hills",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hills",
+        "ar": "التلال"
+      }
+    },
+    {
+      "id": "big_star",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Big star",
+        "ar": "النجمة الكبيرة"
+      }
+    },
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "sparkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sparkles",
+        "ar": "اللمعات"
+      }
+    },
+    {
+      "id": "hearts",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hearts",
+        "ar": "القلوب"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

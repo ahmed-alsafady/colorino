@@ -1,5 +1,6 @@
 import ArtworkStorage
 import ContentCatalog
+import NamePages
 import SwiftUI
 
 /// Composition root: builds the services once and hands them to the views.
@@ -9,6 +10,7 @@ struct ColorinoApp: App {
     @State private var settings: SettingsStore
     @State private var sound: SoundPlayer
     @State private var library: PageLibrary
+    @State private var names: NamePageLibrary
     @State private var gate: ParentGate
     @State private var shop: Shop
     @State private var navigator: AppNavigator
@@ -21,18 +23,28 @@ struct ColorinoApp: App {
         self.launch = launch
 
         let root = try? ArtworkStore.defaultRoot()
-        if launch.resetArtworks, let root {
-            try? FileManager.default.removeItem(at: root)
+        let namesRoot = try? NamePageStore.defaultRoot()
+        if launch.resetArtworks {
+            for folder in [root, namesRoot].compactMap({ $0 }) {
+                try? FileManager.default.removeItem(at: folder)
+            }
         }
         let settings = SettingsStore()
         _settings = State(initialValue: settings)
         _sound = State(initialValue: SoundPlayer(settings: settings))
         _language = State(initialValue: LanguageService(override: launch.language))
-        _library = State(initialValue: PageLibrary(store: root.map { ArtworkStore(root: $0) }))
+        let library = PageLibrary(store: root.map { ArtworkStore(root: $0) })
+        _library = State(initialValue: library)
+        let names = NamePageLibrary(store: namesRoot.map { NamePageStore(root: $0) })
+        _names = State(initialValue: names)
+        names.onChange = { [weak names, weak library] in library?.extraPages = names?.pages ?? [:] }
         _gate = State(initialValue: ParentGate(alwaysOpen: launch.skipParentalGate))
         let catalog = Catalog.loadBundled()
         self.catalog = catalog
-        _shop = State(initialValue: Shop(catalog: catalog, backend: Self.storeBackend(launch)))
+        let shop = Shop(catalog: catalog, backend: Self.storeBackend(launch))
+        // Name pages bought outside the maker are delivered before finishing (ADR 014).
+        shop.deliverConsumable = { [weak names] transaction in await names?.deliver(transaction) ?? false }
+        _shop = State(initialValue: shop)
         _navigator = State(initialValue: AppNavigator(tab: launch.tab ?? .color))
     }
 
@@ -52,6 +64,7 @@ struct ColorinoApp: App {
                 .environment(settings)
                 .environment(sound)
                 .environment(library)
+                .environment(names)
                 .environment(gate)
                 .environment(shop)
                 .environment(navigator)
@@ -144,6 +157,8 @@ final class AppNavigator {
 struct RootView: View {
     let catalog: Catalog
     let launch: LaunchOptions
+    @Environment(NamePageLibrary.self) private var names
+    @Environment(PageLibrary.self) private var library
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
@@ -194,6 +209,10 @@ struct RootView: View {
             ParentGateView(gate: gate)
         }
         .task { await shop.start() }
+        .task {
+            await names.start()
+            library.extraPages = names.pages
+        }
         .onAppear {
             if launch.skipSplash { showingSplash = false }
             if let page = launch.openPage, navigator.colorPath.isEmpty {

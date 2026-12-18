@@ -84,3 +84,26 @@
 "Your purchases are restored." = "تمت استعادة مشترياتك.";
 "There was nothing to restore." = "لا توجد مشتريات لاستعادتها.";
 "Couldn't reach the App Store. Please try again." = "تعذّر الوصول إلى App Store. يرجى المحاولة مرة أخرى.";
+
+/* Name pages (ADR 014) */
+"Color a name" = "لوّن اسمًا";
+"Your name" = "اسمك";
+"Grown-ups" = "للكبار";
+"Names on the page" = "الأسماء في الصفحة";
+"One name" = "اسم واحد";
+"Two names" = "اسمان";
+"Name" = "الاسم";
+"Second name" = "الاسم الثاني";
+"Check the spelling before you buy. The name stays on this device and is never sent anywhere. Deleting the app also deletes name pages." = "تأكد من الإملاء قبل الشراء. يبقى الاسم على هذا الجهاز ولا يُرسل إلى أي مكان. حذف التطبيق يحذف صفحات الأسماء أيضًا.";
+"Buy this page for %@" = "اشترِ هذه الصفحة بـ %@";
+"Buy this page" = "اشترِ هذه الصفحة";
+"Make a name page" = "اصنع صفحة اسم";
+"Preview of the page" = "معاينة الصفحة";
+"The page could not be saved. It will be added the next time Colorino opens." = "تعذّر حفظ الصفحة. ستُضاف عند فتح كولورينو في المرة القادمة.";
+"Waiting for approval. The page will appear on Home once the purchase is approved." = "بانتظار الموافقة. ستظهر الصفحة في الرئيسية بعد الموافقة على الشراء.";
+"Type a name." = "اكتب اسمًا.";
+"Use letters only: no numbers or symbols." = "استخدم الحروف فقط، بدون أرقام أو رموز.";
+"Use either English or Arabic letters in one name." = "استخدم حروفًا إنجليزية أو عربية في الاسم الواحد.";
+"Spaces, hyphens and apostrophes go between letters." = "المسافات والشرطات تكون بين الحروف.";
+"That name is too long for the page." = "هذا الاسم طويل جدًا على الصفحة.";
+"Please choose a different name." = "يرجى اختيار اسم آخر.";

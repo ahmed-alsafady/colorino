@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://colorino.app/schemas/free-names-v1.schema.json",
+  "title": "Colorino free name pages, version 1",
+  "description": "content/names/free-names.json: the name pages every child may color for free (spec/name-pages-v1.md §6).",
+  "type": "object",
+  "required": ["free_names_version", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "free_names_version": { "const": 1 },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["page_id", "template", "names"],
+        "additionalProperties": false,
+        "properties": {
+          "page_id": { "type": "string", "pattern": "^name_free_[a-z0-9_]{1,40}$" },
+          "template": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+          "names": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}

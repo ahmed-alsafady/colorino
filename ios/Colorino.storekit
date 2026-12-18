@@ -1,8 +1,6 @@
 {
   "identifier" : "6F3C0DE1",
-  "nonRenewingSubscriptions" : [
-
-  ],
+  "nonRenewingSubscriptions" : [],
   "products" : [
     {
       "displayPrice" : "1.99",
@@ -33,19 +31,45 @@
       "productID" : "app.colorino.ios.pack.space",
       "referenceName" : "Space Explorers pack",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "6F3C0D03",
+      "localizations" : [
+        {
+          "description" : "A coloring page with your child's name.",
+          "displayName" : "Name page",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "app.colorino.ios.name.one",
+      "referenceName" : "Name page, one name",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6F3C0D04",
+      "localizations" : [
+        {
+          "description" : "A coloring page with two names and a heart.",
+          "displayName" : "Two names page",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "app.colorino.ios.name.two",
+      "referenceName" : "Name page, two names",
+      "type" : "Consumable"
     }
   ],
   "settings" : {
     "_failTransactionsEnabled" : false,
     "_locale" : "en_US",
     "_storefront" : "USA",
-    "_storeKitErrors" : [
-
-    ]
+    "_storeKitErrors" : []
   },
-  "subscriptionGroups" : [
-
-  ],
+  "subscriptionGroups" : [],
   "version" : {
     "major" : 3,
     "minor" : 0

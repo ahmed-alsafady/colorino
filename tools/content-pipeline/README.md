@@ -8,7 +8,8 @@ Requires Node.js 22.12+ (CI uses the version in `/.nvmrc`).
 npm ci
 npm test                      # vitest, all fixtures
 npm run typecheck
-npm run validate:content      # all of content/illustrations
+npm run validate:content      # all of content/illustrations, name templates and free names
+npm run generate:name-templates  # redraw content/name-templates
 
 npx colorino-content validate <dir> [--previous old/manifest.json] [--strict]
 npx colorino-content check-svg <file.svg>

@@ -12,7 +12,10 @@
 		C0DE00000000000000000016 /* ColoringRender in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000015 /* ColoringRender */; };
 		C0DE00000000000000000025 /* ArtworkStorage in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000024 /* ArtworkStorage */; };
 		C0DE0000000000000000002B /* ContentCatalog in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE0000000000000000002A /* ContentCatalog */; };
+		C0DE0000000000000000002D /* NamePages in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE0000000000000000002C /* NamePages */; };
 		C0DE00000000000000000018 /* illustrations in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000017 /* illustrations */; };
+		C0DE0000000000000000002F /* name-templates in Resources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000002E /* name-templates */; };
+		C0DE00000000000000000031 /* names in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000030 /* names */; };
 		C0DE00000000000000000027 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000026 /* catalog.json */; };
 /* End PBXBuildFile section */
 
@@ -30,6 +33,8 @@
 		C0DE00000000000000000019 /* ColorinoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ColorinoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000005 /* Colorino.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Colorino.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0DE00000000000000000017 /* illustrations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = illustrations; path = ../content/illustrations; sourceTree = SOURCE_ROOT; };
+		C0DE0000000000000000002E /* name-templates */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "name-templates"; path = "../content/name-templates"; sourceTree = SOURCE_ROOT; };
+		C0DE00000000000000000030 /* names */ = {isa = PBXFileReference; lastKnownFileType = folder; name = names; path = ../content/names; sourceTree = SOURCE_ROOT; };
 		C0DE00000000000000000026 /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = catalog.json; path = ../content/catalog.json; sourceTree = SOURCE_ROOT; };
 		C0DE00000000000000000028 /* Colorino-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Colorino-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -57,6 +62,7 @@
 				C0DE00000000000000000016 /* ColoringRender in Frameworks */,
 				C0DE00000000000000000025 /* ArtworkStorage in Frameworks */,
 				C0DE0000000000000000002B /* ContentCatalog in Frameworks */,
+				C0DE0000000000000000002D /* NamePages in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -76,6 +82,8 @@
 				C0DE00000000000000000003 /* Colorino */,
 				C0DE00000000000000000017 /* illustrations */,
 				C0DE00000000000000000026 /* catalog.json */,
+				C0DE0000000000000000002E /* name-templates */,
+				C0DE00000000000000000030 /* names */,
 				C0DE00000000000000000028 /* Colorino-Info.plist */,
 				C0DE0000000000000000001A /* ColorinoUITests */,
 				C0DE00000000000000000004 /* Products */,
@@ -116,6 +124,7 @@
 				C0DE00000000000000000015 /* ColoringRender */,
 				C0DE00000000000000000024 /* ArtworkStorage */,
 				C0DE0000000000000000002A /* ContentCatalog */,
+				C0DE0000000000000000002C /* NamePages */,
 			);
 			productName = Colorino;
 			productReference = C0DE00000000000000000005 /* Colorino.app */;
@@ -194,6 +203,8 @@
 			files = (
 				C0DE00000000000000000018 /* illustrations in Resources */,
 				C0DE00000000000000000027 /* catalog.json in Resources */,
+				C0DE0000000000000000002F /* name-templates in Resources */,
+				C0DE00000000000000000031 /* names in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -425,6 +436,10 @@
 		C0DE0000000000000000002A /* ContentCatalog */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ContentCatalog;
+		};
+		C0DE0000000000000000002C /* NamePages */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NamePages;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
