@@ -43,10 +43,11 @@ struct HomeScreen: View {
                         .foregroundStyle(Brand.plum)
                         .accessibilityAddTraits(.isHeader)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
-                        ForEach(catalog.books) { book in
+                        ForEach(Array(catalog.books.enumerated()), id: \.element.id) { index, book in
                             NavigationLink(value: Route.book(book.id)) {
                                 BookCard(book: book)
                             }
+                            .popIn(index)
                             .buttonStyle(PressableCardStyle())
                             .accessibilityIdentifier("book.\(book.id)")
                         }
@@ -94,11 +95,7 @@ struct HomeScreen: View {
 
     private var greeting: some View {
         HStack(spacing: Brand.Spacing.m) {
-            Image("Rino")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 76, height: 76)
-                .accessibilityHidden(true)
+            IdleRino(size: 76)
             VStack(alignment: .leading, spacing: Brand.Spacing.m) {
                 Text(lang.text("What shall we color today?"))
                     .brandFont(.title)

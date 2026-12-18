@@ -51,7 +51,7 @@ Splash behaviour: **Rino draws the logo, then it bounces** ([ADR 012](adr/012-ri
 
 1. The OS shows the launch frame: cream and the faint outline of the mark, centred in the safe area, with no text so it is never in the wrong language.
 2. The app's first frame draws the same faint outline in the same place. Rino runs in from the bottom corner and traces the circle and the two curves in bold, then scribbles grape, tangerine and sunny into their regions in crayon. The scribbles settle into solid color, the sparkle twinkles, Rino hops aside and waves, and the name pops in, in the app language. Then the logo jumps like a ball: a stretch, a jump, a squashed landing with small dust puffs, a second small hop, and it settles as the sparkle twinkles. A soft shadow underneath shrinks as it rises. There is no rainbow.
-3. The full show (about 2.45 s) plays on every launch. A parent can turn it off with **Opening animation** in the parent area; then the app goes from the launch frame straight to Home.
+3. The full show (about 3.25 s: the animation runs at a gentle pace, then the finished logo holds still for 0.2 s) plays on every launch. A parent can turn it off with **Opening animation** in the parent area; then the app goes from the launch frame straight to Home.
 4. Then it crossfades to Home. A tap anywhere skips straight to Home. Reduce Motion (iOS) or Remove animations (Android) shows the finished frame with Rino, holds it briefly and crossfades. When sound effects are on, the splash plays a few soft cues (below and §9); a tap stops them.
 
 Platform notes:
@@ -106,6 +106,12 @@ Platform notes:
 - Celebrations last under 1.5 s and never block the next tap.
 - Reduce Motion / Remove animations: no scaling or bouncing, crossfades only.
 - Nothing flashes more than three times a second.
+- The moments (iOS `Design/Motion.swift`, Ahmed's picks 2026-12-18):
+  - **Page finished:** when every region of a page is colored, confetti falls and Rino pops up with "You did it!" and a soft chime. It lets touches through and is gone within 1.5 s; a tap dismisses it.
+  - **Cards hop in:** book cards on the Color and Books tabs spring up one after another when they first appear.
+  - **Rino idles on Home:** every few seconds, and on a tap, Rino gives a little hop and a wave. No sound.
+  - **Unlock moment:** when a pack is bought, its lock pops up and springs open while the pages fan out and settle, with a chime.
+  - Under Reduce Motion: no confetti, hops or fans; the celebration and unlock keep only their fade and chime.
 
 ## 9. Sound
 

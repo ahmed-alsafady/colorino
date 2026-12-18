@@ -187,9 +187,11 @@
     "maxFlashesPerSecond": { "$value": 3 }
   },
   "splash": {
-    "$description": "In-app splash, Rino draws the logo, then it bounces (ADR 012). Times in ms after the app's first frame. Geometry is the 120-unit logo box drawn inside the 240-unit launch canvas of app-icon/splash-icon.svg (circle 150 units wide), centred in the safe area, so the launch frame and the first app frame line up. Both apps copy these numbers.",
+    "$description": "In-app splash, Rino draws the logo, then it bounces (ADR 012). Times are ms on the splash timeline; real time after the app's first frame is timeline time × pace. Geometry is the 120-unit logo box drawn inside the 240-unit launch canvas of app-icon/splash-icon.svg (circle 150 units wide), centred in the safe area, so the launch frame and the first app frame line up. Both apps copy these numbers.",
     "launchCanvas": { "$type": "dimension", "$value": 240 },
     "circleDiameter": { "$type": "dimension", "$value": 150 },
+    "pace": { "$value": 1.25, "$description": "Real ms per timeline ms. Slows the whole show evenly, sounds included (2026-12-18: the first pace felt too fast)" },
+    "holdAfterEnd": { "$value": 200, "$description": "Real ms the finished logo stays still after the last movement, before the crossfade to Home" },
     "guideOpacity": { "$value": 0.22, "$description": "The faint outline on the launch frame that Rino traces" },
     "everyLaunch": { "$value": true, "$description": "The full show plays on every launch. Parents can turn it off (preferences.openingAnimation); then the app goes from the launch frame straight to Home" },
     "full": {
@@ -230,10 +232,10 @@
         "duration": 320
       },
       "sparkle": { "start": 2240, "duration": 200 },
-      "exit": 2450
+      "exit": { "$value": 2440, "$description": "Timeline ms when the last movement ends. Hand over to Home at exit × pace + holdAfterEnd real ms (3250 ms)" }
     },
     "exitCrossfade": { "duration": 300 },
-    "maxFullBeforeExit": 2500,
+    "maxFullBeforeExit": { "$value": 3500, "$description": "Real ms: the full show, hold included, never runs longer" },
     "tapToSkip": true,
     "sound": {
       "$description": "Soft cues timed to the splash (ADR 012), only while sound effects are on; the silent switch mutes them. Files from tools/sounds/synthesize.py. volume is relative to the effect's normal level. A tap stops them; Reduce Motion plays none.",

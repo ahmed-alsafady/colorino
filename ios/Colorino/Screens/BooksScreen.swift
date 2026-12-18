@@ -96,11 +96,12 @@ struct BooksScreen: View {
                 .accessibilityIdentifier("section.\(section.id)")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Brand.Spacing.l) {
-                    ForEach(books) { book in
+                    ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
                         NavigationLink(value: Route.book(book.id)) {
                             BookCard(book: book)
                                 .frame(width: 300)
                         }
+                        .popIn(index)
                         .buttonStyle(PressableCardStyle())
                         .accessibilityIdentifier("shelf.\(book.id)")
                     }

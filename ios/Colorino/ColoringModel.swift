@@ -395,6 +395,14 @@ final class ColoringModel {
         }
     }
 
+    /// Every region of the drawing has been filled or brushed (the page
+    /// background is optional). Drives the celebration.
+    var isComplete: Bool {
+        let state = session.state
+        let brushed = Set(state.strokes.filter { $0.tool == .brush }.map(\.regionID))
+        return !document.regionIDs.isEmpty && document.regionIDs.allSatisfy { state.fills[$0] != nil || brushed.contains($0) }
+    }
+
     func fillColor(of region: String) -> RGBColor? {
         session.state.fills[region]
     }

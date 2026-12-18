@@ -101,6 +101,17 @@ private struct PackCard: View {
     let onBuy: () -> Void
     @Environment(LanguageService.self) private var lang
     @Environment(Shop.self) private var shop
+    @Environment(SoundPlayer.self) private var sound
+    @Environment(SettingsStore.self) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The unlock moment: how far the pages fan out (1 = resting).
+    @State private var spread: CGFloat = 1
+    @State private var lock: LockStage = .hidden
+    @State private var unlocks = 0
+
+    private enum LockStage {
+        case hidden, closed, open
+    }
 
     private var pages: [String] { pack.books.compactMap { catalog.book($0) }.flatMap(\.pages) }
 
@@ -110,9 +121,20 @@ private struct PackCard: View {
                 ForEach(Array(pages.prefix(3).enumerated()), id: \.offset) { index, id in
                     PageThumbnail(pageID: id, showsColoring: false)
                         .frame(width: 110, height: 146)
-                        .rotationEffect(.degrees(Double(index - 1) * 8))
-                        .offset(x: CGFloat(index - 1) * 80, y: abs(CGFloat(index - 1)) * 8)
+                        .rotationEffect(.degrees(Double(index - 1) * 8 * spread))
+                        .offset(x: CGFloat(index - 1) * 80 * spread, y: abs(CGFloat(index - 1)) * 8 * spread - (spread - 1) * 30)
                         .zIndex(index == 1 ? 1 : 0)
+                }
+                if lock != .hidden {
+                    Image(systemName: lock == .open ? "lock.open.fill" : "lock.fill")
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(lock == .open ? Brand.teal : Brand.grape)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 76, height: 76)
+                        .background(Circle().fill(Brand.white))
+                        .zIndex(2)
+                        .transition(.scale.combined(with: .opacity))
+                        .accessibilityIdentifier("pack.\(pack.id).unlocking")
                 }
             }
             .frame(maxWidth: .infinity)
@@ -165,12 +187,35 @@ private struct PackCard: View {
         }
         .padding(Brand.Spacing.l)
         .background(StickerBackground(fill: pack.pastel.surface, edge: pack.pastel.edge, radius: Brand.Radius.card, depth: Brand.Depth.edgeLarge))
+        .onChange(of: shop.owns(pack)) { was, now in
+            guard now, !was else { return }
+            unlocks += 1
+            sound.play(.chime)
+            guard !reduceMotion else { return }
+            Task { await playUnlock() }
+        }
+        .sensoryFeedback(trigger: unlocks) { _, _ in settings.haptics ? .success : nil }
         .overlay {
             if highlighted {
                 RoundedRectangle(cornerRadius: Brand.Radius.card + 4, style: .continuous)
                     .strokeBorder(Brand.grape, lineWidth: Brand.Depth.ring)
                     .padding(-4)
             }
+        }
+    }
+
+    /// The lock pops up, springs open and goes, while the pages fan out and settle.
+    private func playUnlock() async {
+        withAnimation(Brand.spring) { lock = .closed }
+        try? await Task.sleep(for: .milliseconds(350))
+        withAnimation(Brand.spring) {
+            lock = .open
+            spread = 1.35
+        }
+        try? await Task.sleep(for: .milliseconds(650))
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) {
+            lock = .hidden
+            spread = 1
         }
     }
 
