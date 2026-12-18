@@ -341,8 +341,10 @@ struct NamePageGeneratorTests {
 
     @Test func arabicBalloonsRunRightToLeft() throws {
         let (_, document, _) = try generate("name_test_balloons_ar_order", ["ليان"], template: "name_balloon_letters")
-        let xs = (1 ... 4).map { center(document, String(format: "name1_balloon_%02d", $0)).x }
-        #expect(xs == xs.sorted(by: >))
+        // Four letters make two rows of two; each row runs right to left.
+        let c = (1 ... 4).map { center(document, String(format: "name1_balloon_%02d", $0)) }
+        #expect(c[0].x > c[1].x && c[2].x > c[3].x)
+        #expect(c[2].y > c[0].y + 100)
     }
 
     @Test func longestNameStillFitsInBalloons() throws {
