@@ -186,7 +186,9 @@ final class ColoringUITests: XCTestCase {
         XCTAssertTrue(card.waitForNonExistence(timeout: 3))
         button.tap()
         XCTAssertTrue(card.waitForExistence(timeout: 3))
-        button.tap()
+        // A tap at the button itself: while the card springs open, XCUITest's
+        // own visibility check on the button can fail.
+        Self.tapCenter(button)
         XCTAssertTrue(card.waitForNonExistence(timeout: 3), "the button puts it away too")
     }
 
