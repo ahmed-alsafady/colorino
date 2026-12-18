@@ -108,4 +108,78 @@ public enum NameLayout {
         }
         return .success(Placement(candidate: best, lines: lines.map(\.text), scale: s, origins: origins))
     }
+
+    // MARK: Arc (spec §4.1)
+
+    /// Bends a placed point onto the arch of an `arc` template's box.
+    public static func bend(_ p: (x: Double, y: Double), box: Box, radius: Double) -> (x: Double, y: Double) {
+        let cx = box.x + box.w / 2
+        let oy = box.y + box.h / 2 + radius
+        let theta = (p.x - cx) / radius
+        let rho = oy - p.y
+        return (cx + rho * sin(theta), oy - rho * cos(theta))
+    }
+
+    // MARK: Letter balloons (spec §4.2)
+
+    public struct Balloon: Equatable, Sendable {
+        public let centerX: Double
+        public let centerY: Double
+        public let row: Int
+        /// Where the letter's origin goes.
+        public let originX: Double
+        public let originY: Double
+        /// y where the string ends.
+        public let stringEnd: Double
+    }
+
+    public struct Balloons: Equatable, Sendable {
+        public let rows: Int
+        public let perRow: Int
+        public let cellWidth: Double
+        public let cellHeight: Double
+        public let rx: Double
+        public let ry: Double
+        public let scale: Double
+        public let balloons: [Balloon]
+    }
+
+    /// One balloon per letter. `inks` are the letters' ink boxes in reading order.
+    public static func balloons(_ inks: [InkBox], box: Box, lineWidth lw: Double, maxEm: Double, minEm: Double, rightToLeft: Bool) -> Result<Balloons, NameError> {
+        let n = inks.count
+        guard n > 0 else { return .failure(.tooLong) }
+        var best: (r: Int, c: Int, cw: Double, ch: Double, rx: Double)?
+        for r in 1 ... min(4, n) {
+            let c = (n + r - 1) / r
+            let cw = box.w / Double(c)
+            let ch = box.h / Double(r)
+            let rx = min(0.42 * cw, 0.3 * ch)
+            if best == nil || rx > best!.rx + tie { best = (r, c, cw, ch, rx) }
+        }
+        let (r, c, cw, ch, rx) = best!
+        let ry = 1.2 * rx
+        let l = 1.24 * rx
+        let lh = 1.24 * ry
+        var s = maxEm / em
+        for b in inks {
+            s = min(s, (l - lw) / (b.maxX - b.minX), (lh - lw) / (b.maxY - b.minY))
+        }
+        guard s * em >= minEm else { return .failure(.tooLong) }
+        let balloons = inks.enumerated().map { j, b in
+            let i = j / c
+            let q = j - i * c
+            let m = i == r - 1 ? n - i * c : c
+            let rowStart = box.x + (box.w - Double(m) * cw) / 2
+            let slot = rightToLeft ? m - 1 - q : q
+            let bx = rowStart + (Double(slot) + 0.5) * cw
+            let by = box.y + Double(i) * ch + lw / 2 + ry + (q % 2 == 1 ? 0.05 * ch : 0)
+            return Balloon(
+                centerX: bx, centerY: by, row: i,
+                originX: bx - s * (b.minX + b.maxX) / 2,
+                originY: by - s * (b.minY + b.maxY) / 2,
+                stringEnd: box.y + Double(i + 1) * ch - lw / 2
+            )
+        }
+        return .success(Balloons(rows: r, perRow: c, cellWidth: cw, cellHeight: ch, rx: rx, ry: ry, scale: s, balloons: balloons))
+    }
 }

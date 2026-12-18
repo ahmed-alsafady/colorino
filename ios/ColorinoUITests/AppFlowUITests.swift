@@ -81,11 +81,19 @@ final class AppFlowUITests: XCTestCase {
         field.typeText(XCUIKeyboardKey.delete.rawValue)
         field.typeText("\n") // hide the keyboard so it does not cover the buy button
         XCTAssertTrue(element(app, "maker.preview").waitForExistence(timeout: 10))
+        // Pick the pattern style: its preview is built too.
+        let patterns = element(app, "maker.template.name_patterns")
+        XCTAssertTrue(patterns.waitForExistence(timeout: 5))
+        if !patterns.isHittable { element(app, "maker.template.name_balloon_letters").swipeLeft() }
+        patterns.tap()
+        XCTAssertTrue(patterns.isSelected)
+        XCTAssertTrue(element(app, "maker.preview").waitForExistence(timeout: 10))
         let buy = element(app, "maker.buy")
         XCTAssertTrue(buy.isEnabled)
         buy.tap()
 
         XCTAssertTrue(element(app, "region.name1_letter_03").waitForExistence(timeout: 15))
+        XCTAssertTrue(element(app, "region.name1_letter_01_part_01").exists, "Pattern pieces are colorable regions")
         XCTAssertTrue(app.staticTexts["Sam"].exists)
     }
 

@@ -1,0 +1,128 @@
+{
+  "illustration_id": "name_sea",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_sea.svg",
+  "svg_sha256": "f7ec65c32111c12bac4bf4cfed6aa1a30f2ccaf710ca49bb6592180b99c1298e",
+  "title": {
+    "en": "Under the Sea",
+    "ar": "تحت البحر"
+  },
+  "regions": [
+    {
+      "id": "water",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sea water",
+        "ar": "ماء البحر"
+      }
+    },
+    {
+      "id": "sand",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sand",
+        "ar": "الرمل"
+      }
+    },
+    {
+      "id": "seaweed",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Seaweed",
+        "ar": "الأعشاب البحرية"
+      }
+    },
+    {
+      "id": "sea_star",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sea star",
+        "ar": "نجمة البحر"
+      }
+    },
+    {
+      "id": "shell",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Shell",
+        "ar": "الصدفة"
+      }
+    },
+    {
+      "id": "fish_top_left",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Fish",
+        "ar": "سمكة"
+      }
+    },
+    {
+      "id": "fish_top_right",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Fish",
+        "ar": "سمكة"
+      }
+    },
+    {
+      "id": "fish_bottom_right",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Fish",
+        "ar": "سمكة"
+      }
+    },
+    {
+      "id": "fish_bottom_left",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Little fish",
+        "ar": "سمكة صغيرة"
+      }
+    },
+    {
+      "id": "bubbles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Bubbles",
+        "ar": "الفقاعات"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

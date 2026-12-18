@@ -1,0 +1,96 @@
+{
+  "illustration_id": "name_balloon_letters",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_balloon_letters.svg",
+  "svg_sha256": "99543dccb96561b70e0d879ffe08845c7d707671081715775028bff2878c8528",
+  "title": {
+    "en": "Balloon Letters",
+    "ar": "حروف البالونات"
+  },
+  "regions": [
+    {
+      "id": "grass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Grass",
+        "ar": "العشب"
+      }
+    },
+    {
+      "id": "clouds",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Clouds",
+        "ar": "الغيوم"
+      }
+    },
+    {
+      "id": "sun",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun",
+        "ar": "الشمس"
+      }
+    },
+    {
+      "id": "sun_rays",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sun rays",
+        "ar": "أشعة الشمس"
+      }
+    },
+    {
+      "id": "flowers",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flowers",
+        "ar": "الأزهار"
+      }
+    },
+    {
+      "id": "flower_middles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Flower middles",
+        "ar": "وسط الأزهار"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

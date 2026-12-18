@@ -1,0 +1,112 @@
+{
+  "illustration_id": "name_patterns",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_patterns.svg",
+  "svg_sha256": "62c78786cefa1946c4688fcff34b6403ce6fef7976303e814cc8db7d81e60eba",
+  "title": {
+    "en": "Pattern Letters",
+    "ar": "حروف مزخرفة"
+  },
+  "regions": [
+    {
+      "id": "hills",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hills",
+        "ar": "التلال"
+      }
+    },
+    {
+      "id": "rainbow_red",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rainbow outer band",
+        "ar": "حزام قوس قزح الخارجي"
+      }
+    },
+    {
+      "id": "rainbow_middle",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rainbow middle band",
+        "ar": "حزام قوس قزح الأوسط"
+      }
+    },
+    {
+      "id": "rainbow_inner",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rainbow inner band",
+        "ar": "حزام قوس قزح الداخلي"
+      }
+    },
+    {
+      "id": "clouds",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Clouds",
+        "ar": "الغيوم"
+      }
+    },
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "heart",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Heart",
+        "ar": "القلب"
+      }
+    },
+    {
+      "id": "sparkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sparkles",
+        "ar": "اللمعات"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "template_id": "name_balloon_letters",
+  "version": 1,
+  "names": 1,
+  "title": {
+    "en": "Balloon Letters",
+    "ar": "حروف البالونات"
+  },
+  "boxes": [
+    [
+      60,
+      270,
+      1080,
+      960
+    ]
+  ],
+  "line_width": 14,
+  "max_em": 700,
+  "min_em": 70,
+  "line_pitch": 1.05,
+  "tracking_em": 0,
+  "style": "letter_balloons"
+}

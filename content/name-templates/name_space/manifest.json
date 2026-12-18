@@ -1,0 +1,128 @@
+{
+  "illustration_id": "name_space",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_space.svg",
+  "svg_sha256": "78e7c6f280429b4e8b9b2891f12d6b3b029dbc114eae074c00a64adc204136b5",
+  "title": {
+    "en": "Space Adventure",
+    "ar": "مغامرة في الفضاء"
+  },
+  "regions": [
+    {
+      "id": "ring_back",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Back of the ring",
+        "ar": "خلف الحلقة"
+      }
+    },
+    {
+      "id": "planet",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Planet",
+        "ar": "الكوكب"
+      }
+    },
+    {
+      "id": "ring",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Planet ring",
+        "ar": "حلقة الكوكب"
+      }
+    },
+    {
+      "id": "moon",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Moon",
+        "ar": "القمر"
+      }
+    },
+    {
+      "id": "rocket_flame",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocket flame",
+        "ar": "لهب الصاروخ"
+      }
+    },
+    {
+      "id": "rocket_fins",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocket fins",
+        "ar": "أجنحة الصاروخ"
+      }
+    },
+    {
+      "id": "rocket",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocket",
+        "ar": "الصاروخ"
+      }
+    },
+    {
+      "id": "rocket_window",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rocket window",
+        "ar": "نافذة الصاروخ"
+      }
+    },
+    {
+      "id": "stars",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Stars",
+        "ar": "النجوم"
+      }
+    },
+    {
+      "id": "sparkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sparkles",
+        "ar": "اللمعات"
+      }
+    },
+    {
+      "id": "rino_tip",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crayon tip",
+        "ar": "رأس القلم"
+      }
+    },
+    {
+      "id": "rino_body",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Rino",
+        "ar": "رينو"
+      }
+    },
+    {
+      "id": "rino_band",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Label band",
+        "ar": "شريط الملصق"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

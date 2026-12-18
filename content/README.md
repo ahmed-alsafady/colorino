@@ -18,7 +18,7 @@ Pages come in two styles: **classic** (`npm run generate:starter`) and **modern*
 
 Name pages are built on the device from a template and the child's name ([spec](../spec/name-pages-v1.md), [ADR 014](../docs/adr/014-name-pages.md)).
 
-- [`name-templates/`](name-templates/): decoration pages (Rino, stars, hearts, balloons) with empty name boxes, drawn by [`generate-name-templates.ts`](../tools/content-pipeline/scripts/generate-name-templates.ts) (`npm run generate:name-templates`). Each folder is an ordinary illustration plus `name-template.json`.
+- [`name-templates/`](name-templates/): decoration pages (Rino, stars, hearts, balloons, the sea, a castle, space) with empty name boxes, drawn by [`generate-name-templates.ts`](../tools/content-pipeline/scripts/generate-name-templates.ts) (`npm run generate:name-templates`). Each folder is an ordinary illustration plus `name-template.json`, whose `style` picks how the name is drawn: plain, bent along an arch (Space Adventure), a balloon per letter (Balloon Letters) or patterns inside the letters (Pattern Letters).
 - [`names/free-names.json`](names/free-names.json): Dima, Eyad and Layan, free for everyone.
 - [`names/blocklist.json`](names/blocklist.json): whole words a name page refuses.
 

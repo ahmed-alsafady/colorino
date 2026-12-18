@@ -1,0 +1,120 @@
+{
+  "illustration_id": "name_castle",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "name_castle.svg",
+  "svg_sha256": "80d5a1f5bec998b02ee2aa4317b0f6cbb7ff063a4208e2c09fc961e66564dea3",
+  "title": {
+    "en": "Castle and Crown",
+    "ar": "القلعة والتاج"
+  },
+  "regions": [
+    {
+      "id": "grass",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Grass",
+        "ar": "العشب"
+      }
+    },
+    {
+      "id": "wall",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Castle wall",
+        "ar": "سور القلعة"
+      }
+    },
+    {
+      "id": "tower_left",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Left tower",
+        "ar": "البرج الأيسر"
+      }
+    },
+    {
+      "id": "tower_right",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Right tower",
+        "ar": "البرج الأيمن"
+      }
+    },
+    {
+      "id": "roofs",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Roofs",
+        "ar": "الأسقف"
+      }
+    },
+    {
+      "id": "windows",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Windows",
+        "ar": "النوافذ"
+      }
+    },
+    {
+      "id": "door",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Door",
+        "ar": "الباب"
+      }
+    },
+    {
+      "id": "crown",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crown",
+        "ar": "التاج"
+      }
+    },
+    {
+      "id": "crown_balls",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Crown pearls",
+        "ar": "لآلئ التاج"
+      }
+    },
+    {
+      "id": "jewels",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Jewels",
+        "ar": "الجواهر"
+      }
+    },
+    {
+      "id": "hearts",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Hearts",
+        "ar": "القلوب"
+      }
+    },
+    {
+      "id": "sparkles",
+      "default_color": "#FFFFFF",
+      "label": {
+        "en": "Sparkles",
+        "ar": "اللمعات"
+      }
+    }
+  ],
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Name page template (decorations only). Drawn from geometric primitives by tools/content-pipeline/scripts/generate-name-templates.ts."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "template_id": "name_patterns",
+  "version": 1,
+  "names": 1,
+  "title": {
+    "en": "Pattern Letters",
+    "ar": "حروف مزخرفة"
+  },
+  "boxes": [
+    [
+      80,
+      440,
+      1040,
+      560
+    ]
+  ],
+  "line_width": 14,
+  "max_em": 520,
+  "min_em": 130,
+  "line_pitch": 1.05,
+  "tracking_em": 0.08,
+  "style": "patterns"
+}
