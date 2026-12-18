@@ -1,0 +1,83 @@
+{
+  "description": "Touch routing on the coloring canvas (spec/svg-profile-v1.md §9.1). Each case feeds events to a fresh router and lists the actions it must emit, in order. Events: [\"down\", touch, kind, time], [\"move\", touch, time], [\"up\", touch, time], [\"cancel\", touch, time]; kind is finger or pencil, time in seconds. Actions: \"begin T\", \"move T\", \"end T\", \"cancel T\" for the one-touch tool (tap or stroke), \"pinch A B\" when a pinch starts or restarts with fingers A and B, \"pinch-move A B\", \"pinch-end\".",
+  "pencil_grace": 3.0,
+  "cases": [
+    {
+      "id": "finger_tap",
+      "events": [["down", "f1", "finger", 0.0], ["up", "f1", 0.1]],
+      "actions": ["begin f1", "end f1"]
+    },
+    {
+      "id": "finger_drag",
+      "events": [["down", "f1", "finger", 0.0], ["move", "f1", 0.05], ["move", "f1", 0.1], ["up", "f1", 0.2]],
+      "actions": ["begin f1", "move f1", "move f1", "end f1"]
+    },
+    {
+      "id": "two_fingers_pinch",
+      "events": [["down", "f1", "finger", 0.0], ["down", "f2", "finger", 0.05], ["move", "f2", 0.1], ["up", "f1", 0.3], ["move", "f2", 0.35], ["up", "f2", 0.4]],
+      "actions": ["begin f1", "cancel f1", "pinch f1 f2", "pinch-move f1 f2", "pinch-end"]
+    },
+    {
+      "id": "third_finger_restarts_pinch_with_first_pair",
+      "events": [["down", "f1", "finger", 0.0], ["down", "f2", "finger", 0.05], ["down", "f3", "finger", 0.1], ["up", "f1", 0.2], ["up", "f2", 0.3], ["up", "f3", 0.3]],
+      "actions": ["begin f1", "cancel f1", "pinch f1 f2", "pinch f1 f2", "pinch f2 f3", "pinch-end"]
+    },
+    {
+      "id": "pencil_stroke",
+      "events": [["down", "p", "pencil", 0.0], ["move", "p", 0.01], ["up", "p", 0.2]],
+      "actions": ["begin p", "move p", "end p"]
+    },
+    {
+      "id": "palm_during_pencil_is_ignored",
+      "events": [["down", "p", "pencil", 0.0], ["down", "palm", "finger", 0.1], ["move", "palm", 0.15], ["move", "p", 0.2], ["up", "palm", 0.3], ["up", "p", 0.4]],
+      "actions": ["begin p", "move p", "end p"]
+    },
+    {
+      "id": "palm_first_then_pencil_cancels_palm",
+      "events": [["down", "palm", "finger", 0.0], ["move", "palm", 0.05], ["down", "p", "pencil", 0.1], ["move", "palm", 0.15], ["move", "p", 0.2], ["up", "p", 0.4], ["up", "palm", 0.5]],
+      "actions": ["begin palm", "move palm", "cancel palm", "begin p", "move p", "end p"]
+    },
+    {
+      "id": "palm_stays_ignored_after_pencil_lifts",
+      "events": [["down", "p", "pencil", 0.0], ["down", "palm", "finger", 0.1], ["up", "p", 1.0], ["move", "palm", 5.0], ["up", "palm", 6.0], ["down", "f1", "finger", 10.0], ["up", "f1", 10.1]],
+      "actions": ["begin p", "end p", "begin f1", "end f1"]
+    },
+    {
+      "id": "one_finger_does_nothing_soon_after_pencil",
+      "events": [["down", "p", "pencil", 0.0], ["up", "p", 1.0], ["down", "f1", "finger", 2.0], ["move", "f1", 2.1], ["up", "f1", 2.2]],
+      "actions": ["begin p", "end p"]
+    },
+    {
+      "id": "one_finger_paints_again_after_grace",
+      "events": [["down", "p", "pencil", 0.0], ["up", "p", 1.0], ["down", "f1", "finger", 4.5], ["move", "f1", 4.6], ["up", "f1", 4.7]],
+      "actions": ["begin p", "end p", "begin f1", "move f1", "end f1"]
+    },
+    {
+      "id": "two_fingers_pinch_soon_after_pencil",
+      "events": [["down", "p", "pencil", 0.0], ["up", "p", 1.0], ["down", "f1", "finger", 1.5], ["down", "f2", "finger", 1.6], ["move", "f1", 1.7], ["up", "f1", 1.8], ["up", "f2", 1.9]],
+      "actions": ["begin p", "end p", "pinch f1 f2", "pinch-move f1 f2", "pinch-end"]
+    },
+    {
+      "id": "pencil_ends_a_pinch",
+      "events": [["down", "f1", "finger", 0.0], ["down", "f2", "finger", 0.05], ["down", "p", "pencil", 0.5], ["move", "f1", 0.6], ["move", "p", 0.6], ["up", "f1", 0.7], ["up", "f2", 0.7], ["up", "p", 0.9]],
+      "actions": ["begin f1", "cancel f1", "pinch f1 f2", "pinch-end", "begin p", "move p", "end p"]
+    },
+    {
+      "id": "pencil_cancelled_by_system",
+      "events": [["down", "p", "pencil", 0.0], ["move", "p", 0.1], ["cancel", "p", 0.2], ["down", "f1", "finger", 1.0], ["up", "f1", 1.1]],
+      "actions": ["begin p", "move p", "cancel p"]
+    },
+    {
+      "id": "pencil_only_setting_keeps_fingers_off_after_a_pencil",
+      "pencil_only": true,
+      "events": [["down", "p", "pencil", 0.0], ["up", "p", 1.0], ["down", "f1", "finger", 60.0], ["up", "f1", 60.1]],
+      "actions": ["begin p", "end p"]
+    },
+    {
+      "id": "pencil_only_setting_without_a_pencil_lets_fingers_paint",
+      "pencil_only": true,
+      "events": [["down", "f1", "finger", 0.0], ["up", "f1", 0.1]],
+      "actions": ["begin f1", "end f1"]
+    }
+  ]
+}

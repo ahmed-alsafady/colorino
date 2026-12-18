@@ -218,7 +218,8 @@ struct ColoringCanvas: View {
                     cancelled: { model.touchCancelled() },
                     twoFingerBegan: { model.twoFingerBegan(centroid: $0, spread: $1) },
                     twoFingerChanged: { model.twoFingerChanged(centroid: $0, spread: $1, canvas: size) },
-                    twoFingerEnded: { model.twoFingerEnded() }
+                    twoFingerEnded: { model.twoFingerEnded() },
+                    pencilSwitchTool: { model.switchTool() }
                 ))
                 .accessibilityHidden(true)
 
