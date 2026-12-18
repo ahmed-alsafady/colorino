@@ -35,6 +35,7 @@ The iOS app has always installed on iPad (device family iPhone and iPad, iPadOS 
 ## Consequences
 
 - Split View and Slide Over get a usable phone layout for free, and nothing branches on `userInterfaceIdiom`.
-- The coloring screen (tools beside the page in landscape), Home, Books, Shop and the name maker adopt the metrics in later steps of the iPad plan, after the splash and name-font changes that touch those screens have merged.
-- The regular sizes move into `brand/tokens/colorino.tokens.json` and `docs/BRAND.md` in the same later step, so they are not edited by two open pull requests at once.
+- The sizes are design tokens (`layout.compact` / `layout.regular` in `brand/tokens/colorino.tokens.json`); a pipeline test checks that regular sizes only grow and that `Theme.swift` uses the token values.
+- The coloring screen puts the tools (a 2 × 3 grid) and a two-column palette beside the page whenever the window is wider than 1.15 × its height: iPad landscape, wide Split View and phones in landscape. In Arabic they sit on the left. Otherwise they stay in rows under the page.
+- Sheets (name maker, print, settings) are form sheets on iPad, which are compact, so they keep their phone layout.
 - Android applies the same rule with window size classes when tablets are done.

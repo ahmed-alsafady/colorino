@@ -166,6 +166,38 @@
     "parentIOS": { "$value": 44 },
     "parentAndroid": { "$value": 48 }
   },
+  "layout": {
+    "$type": "dimension",
+    "$description": "Sizes by window class in pt/dp (ADR 015). regular = both size classes regular (iPad full screen, wide Split View; on Android expanded width and height); compact = everything else. Thumbnails are 3:4.",
+    "compact": {
+      "childTool": { "$value": 56 },
+      "parentBadge": { "$value": 44 },
+      "shelfThumbnailWidth": { "$value": 120 },
+      "heroThumbnailWidth": { "$value": 210 },
+      "gridMinimum": { "$value": 150 },
+      "screenPadding": { "$value": 16 },
+      "mascot": { "$value": 64 },
+      "readableWidth": { "$value": 520 },
+      "bookCard": { "$value": 300 },
+      "pageWidth": { "$value": 720 },
+      "swatch": { "$value": 52 },
+      "gateKey": { "$value": 64 }
+    },
+    "regular": {
+      "childTool": { "$value": 68 },
+      "parentBadge": { "$value": 52 },
+      "shelfThumbnailWidth": { "$value": 168 },
+      "heroThumbnailWidth": { "$value": 300 },
+      "gridMinimum": { "$value": 200 },
+      "screenPadding": { "$value": 32 },
+      "mascot": { "$value": 88 },
+      "readableWidth": { "$value": 680 },
+      "bookCard": { "$value": 380 },
+      "pageWidth": { "$value": 900 },
+      "swatch": { "$value": 60 },
+      "gateKey": { "$value": 84 }
+    }
+  },
   "motion": {
     "duration": {
       "$type": "duration",

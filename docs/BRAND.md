@@ -97,6 +97,7 @@ Platform notes:
 - “Sticker” depth: a solid 4–6 pt bottom edge in the darker pastel edge color, no blur. Pressed buttons move down 3 pt.
 - Icons use 2.5–3 pt plum strokes with round ends, matching the line art of the coloring pages.
 - Touch targets: child tools and swatches at least 56 pt/dp with 12 pt gaps; main child actions 64–72 pt/dp; parent area 44 pt (iOS) / 48 dp (Android).
+- Large windows (ADR 015): when the window is regular in both directions (an iPad full screen, a wide Split View), sizes grow: child tools 68, swatches 60, shelf thumbnails 168 wide, book cards 380, screen padding 32, gate keys 84 (`layout.regular` in the tokens). Sizes follow the window, never the device model, so Slide Over and a narrow Split View keep phone sizes. In a landscape-shaped window the coloring tools and palette sit beside the page (on the left in Arabic).
 - No long press, double tap or precise drag required of children; zoom has buttons as well as pinch; no typing on the child side; nothing a child needs sits near screen corners.
 - Selection is shown by a grape ring and a check, never by color alone.
 

@@ -6,6 +6,7 @@ import SwiftUI
 struct ShopScreen: View {
     let catalog: Catalog
     @Environment(LanguageService.self) private var lang
+    @LayoutMetrics private var metrics
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
@@ -29,9 +30,9 @@ struct ShopScreen: View {
                     grownUpsCard
                 }
             }
-            .padding(.horizontal, Brand.Spacing.l)
+            .padding(.horizontal, metrics.screenPadding)
             .padding(.bottom, Brand.Spacing.xxl)
-            .frame(maxWidth: 720)
+            .frame(maxWidth: metrics.pageWidth)
             .frame(maxWidth: .infinity)
         }
         .background(Brand.cream.ignoresSafeArea())
@@ -104,6 +105,7 @@ private struct PackCard: View {
     @Environment(SoundPlayer.self) private var sound
     @Environment(SettingsStore.self) private var settings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @LayoutMetrics private var metrics
     /// The unlock moment: how far the pages fan out (1 = resting).
     @State private var spread: CGFloat = 1
     @State private var lock: LockStage = .hidden
@@ -119,10 +121,11 @@ private struct PackCard: View {
         VStack(alignment: .leading, spacing: Brand.Spacing.m) {
             ZStack {
                 ForEach(Array(pages.prefix(3).enumerated()), id: \.offset) { index, id in
+                    let k = metrics.bookCoverScale
                     PageThumbnail(pageID: id, showsColoring: false)
-                        .frame(width: 110, height: 146)
+                        .frame(width: 110 * k, height: 146 * k)
                         .rotationEffect(.degrees(Double(index - 1) * 8 * spread))
-                        .offset(x: CGFloat(index - 1) * 80 * spread, y: abs(CGFloat(index - 1)) * 8 * spread - (spread - 1) * 30)
+                        .offset(x: CGFloat(index - 1) * 80 * spread * k, y: (abs(CGFloat(index - 1)) * 8 * spread - (spread - 1) * 30) * k)
                         .zIndex(index == 1 ? 1 : 0)
                 }
                 if lock != .hidden {
@@ -138,7 +141,7 @@ private struct PackCard: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 180)
+            .frame(height: 180 * metrics.bookCoverScale)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
 

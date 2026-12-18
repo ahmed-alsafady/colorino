@@ -85,6 +85,27 @@ describe('brand tokens', () => {
     expect(tokens.touch.childPrimary.$value).toBeGreaterThanOrEqual(tokens.touch.childTool.$value);
   });
 
+  it('large-window sizes only grow, and compact matches the touch minimums (ADR 015)', () => {
+    const { compact, regular } = tokens.layout;
+    expect(Object.keys(regular).sort()).toEqual(Object.keys(compact).sort());
+    for (const key of Object.keys(compact)) {
+      expect(regular[key].$value, key).toBeGreaterThanOrEqual(compact[key].$value);
+    }
+    expect(compact.childTool.$value).toBe(tokens.touch.childTool.$value);
+    expect(compact.parentBadge.$value).toBe(tokens.touch.parentIOS.$value);
+  });
+
+  it('the iOS theme uses the layout token values (ADR 015)', () => {
+    const theme = readFileSync(path.join(REPO_ROOT, 'ios', 'Colorino', 'Design', 'Theme.swift'), 'utf8');
+    const block = (name: string) => theme.slice(theme.indexOf(`static let ${name} = Metrics(`)).split('\n        )')[0]!;
+    const regular = block('regular');
+    for (const key of ['childTool', 'parentBadge', 'gridMinimum', 'mascot', 'readableWidth', 'bookCard', 'pageWidth']) {
+      expect(regular, key).toContain(`${key}: ${tokens.layout.regular[key].$value}`);
+    }
+    expect(regular).toContain(`width: ${tokens.layout.regular.shelfThumbnailWidth.$value},`);
+    expect(regular).toContain(`width: ${tokens.layout.regular.heroThumbnailWidth.$value},`);
+  });
+
   it('splash stays short and skippable, with only a few soft sound cues', () => {
     const s = tokens.splash;
     const end = (phase: any) => {
