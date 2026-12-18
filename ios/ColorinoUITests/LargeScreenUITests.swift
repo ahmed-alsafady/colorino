@@ -59,6 +59,7 @@ final class LargeScreenUITests: XCTestCase {
         XCTAssertEqual(body.value as? String, "#E63946", "fills survive rotation")
         XCTAssertTrue(app.buttons["palette.orange"].isHittable, "palette reachable in landscape")
         XCTAssertTrue(app.buttons["history.undo"].isHittable, "undo reachable in landscape")
+        XCTAssertGreaterThan(app.buttons["palette.red"].frame.minX, body.frame.maxX, "the palette sits beside the page")
         attachScreenshot("coloring-landscape")
 
         app.buttons["palette.orange"].tap()
@@ -92,5 +93,19 @@ final class LargeScreenUITests: XCTestCase {
         attachScreenshot("book-landscape")
         page.tap()
         XCTAssertTrue(element(app, "region.head").waitForExistence(timeout: 15))
+    }
+
+    /// In Arabic the palette sits on the left of the page in landscape; the
+    /// page itself is not mirrored.
+    @MainActor
+    func testArabicLandscapePutsThePaletteOnTheLeft() throws {
+        let app = ColoringUITests.launch(language: "ar")
+        let body = element(app, "region.body")
+        XCTAssertTrue(body.waitForExistence(timeout: 15))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let red = element(app, "palette.red")
+        XCTAssertTrue(red.waitForExistence(timeout: 5))
+        XCTAssertLessThan(red.frame.maxX, body.frame.minX, "palette on the left in Arabic")
+        attachScreenshot("coloring-landscape-ar")
     }
 }

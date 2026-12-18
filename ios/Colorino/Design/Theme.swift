@@ -97,6 +97,12 @@ enum Brand {
         let mascot: CGFloat
         /// Widest a single column of text and buttons gets.
         let readableWidth: CGFloat
+        /// A book card on Home and Books; its fanned cover scales with it.
+        let bookCard: CGFloat
+        /// Widest a whole tab's content gets (Shop, name maker).
+        let pageWidth: CGFloat
+
+        var bookCoverScale: CGFloat { bookCard / 300 }
 
         static let compact = Metrics(
             layout: .compact,
@@ -107,7 +113,9 @@ enum Brand {
             gridMinimum: 150,
             screenPadding: Spacing.l,
             mascot: 64,
-            readableWidth: 520
+            readableWidth: 520,
+            bookCard: 300,
+            pageWidth: 720
         )
 
         static let regular = Metrics(
@@ -119,7 +127,9 @@ enum Brand {
             gridMinimum: 200,
             screenPadding: Spacing.xxl,
             mascot: 88,
-            readableWidth: 680
+            readableWidth: 680,
+            bookCard: 380,
+            pageWidth: 900
         )
 
         static func of(_ layout: LayoutClass) -> Metrics {

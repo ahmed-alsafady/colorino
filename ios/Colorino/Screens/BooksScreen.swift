@@ -6,6 +6,7 @@ import SwiftUI
 struct BooksScreen: View {
     let catalog: Catalog
     @Environment(LanguageService.self) private var lang
+    @LayoutMetrics private var metrics
     @State private var style: CatalogDocument.Style?
     @State private var ages: AgeBand = .all
 
@@ -50,7 +51,7 @@ struct BooksScreen: View {
                     shelf(item.0, item.1)
                 }
             }
-            .padding(.horizontal, Brand.Spacing.l)
+            .padding(.horizontal, metrics.screenPadding)
             .padding(.bottom, Brand.Spacing.xxl)
         }
         .background(Brand.cream.ignoresSafeArea())
@@ -99,7 +100,7 @@ struct BooksScreen: View {
                     ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
                         NavigationLink(value: Route.book(book.id)) {
                             BookCard(book: book)
-                                .frame(width: 300)
+                                .frame(width: metrics.bookCard)
                         }
                         .popIn(index)
                         .buttonStyle(PressableCardStyle())

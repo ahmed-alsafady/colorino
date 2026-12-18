@@ -238,6 +238,11 @@ final class ColoringModel {
         }
     }
 
+    /// Brush to eraser and back: the Apple Pencil double-tap or squeeze (ADR 016).
+    func switchTool() {
+        tool = tool == .brush ? .eraser : .brush
+    }
+
     // MARK: One finger
 
     func touchBegan(at location: CGPoint, time: TimeInterval, canvas: CGSize) {

@@ -66,27 +66,42 @@ struct ColoringPage: View {
     @State private var celebrating = 0
     private var language: String { lang.code }
 
+    @LayoutMetrics private var metrics
+
     var body: some View {
-        VStack(spacing: 0) {
-            ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
-                SoundToggle()
-                Button {
-                    gate.request { printing = true }
-                } label: {
-                    Image(systemName: "printer.fill")
+        GeometryReader { geo in
+            // Landscape-shaped windows put the tools beside the page so the
+            // page keeps its height (ADR 015). In Arabic the HStack mirrors
+            // and the tools sit on the left; the page itself never mirrors.
+            // A short window (a phone in landscape) has no room for the tools
+            // above the palette, so the tools move to the other side.
+            let sideBySide = geo.size.width > geo.size.height * 1.15
+            let split = geo.size.height < 520
+            VStack(spacing: 0) {
+                topBar
+                if sideBySide {
+                    HStack(spacing: 0) {
+                        if split {
+                            ToolRow(model: model, layout: .grid)
+                                .padding(.leading, Brand.Spacing.m)
+                        }
+                        canvas
+                        VStack(spacing: Brand.Spacing.m) {
+                            if !split { ToolRow(model: model, layout: .grid) }
+                            PaletteBar(selected: $model.selectedColor, language: language, axis: .vertical)
+                                .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.tile, style: .continuous))
+                        }
+                        .frame(width: split ? PaletteBar.columnWidth(metrics) : max(2 * metrics.childTool + 12, PaletteBar.columnWidth(metrics)))
+                        .padding(.vertical, Brand.Spacing.s)
+                        .padding(.trailing, Brand.Spacing.m)
+                    }
+                } else {
+                    canvas
+                    ToolRow(model: model)
+                    PaletteBar(selected: $model.selectedColor, language: language)
                 }
-                .buttonStyle(StickerButtonStyle(pastel: .sky))
-                .accessibilityLabel(lang.text("Print or share"))
-                .accessibilityIdentifier("coloring.print")
             }
-            // The page itself is never mirrored, in either language.
-            ColoringCanvas(model: model, language: language, backgroundLabel: lang.text("Page background"))
-                .environment(\.layoutDirection, .leftToRight)
-                .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.tile, depth: Brand.Depth.edgeLarge))
-                .padding(.horizontal, Brand.Spacing.m)
-                .padding(.vertical, Brand.Spacing.s)
-            ToolRow(model: model)
-            PaletteBar(selected: $model.selectedColor, language: language)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
         .background(Brand.cream.ignoresSafeArea())
         .overlay {
@@ -108,6 +123,29 @@ struct ColoringPage: View {
         .sheet(isPresented: $printing) {
             PrintSheet(model: model)
         }
+    }
+
+    private var topBar: some View {
+        ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
+            SoundToggle()
+            Button {
+                gate.request { printing = true }
+            } label: {
+                Image(systemName: "printer.fill")
+            }
+            .buttonStyle(StickerButtonStyle(pastel: .sky))
+            .accessibilityLabel(lang.text("Print or share"))
+            .accessibilityIdentifier("coloring.print")
+        }
+    }
+
+    private var canvas: some View {
+        // The page itself is never mirrored, in either language.
+        ColoringCanvas(model: model, language: language, backgroundLabel: lang.text("Page background"))
+            .environment(\.layoutDirection, .leftToRight)
+            .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.tile, depth: Brand.Depth.edgeLarge))
+            .padding(.horizontal, metrics.layout == .regular ? Brand.Spacing.xl : Brand.Spacing.m)
+            .padding(.vertical, Brand.Spacing.s)
     }
 }
 
@@ -218,7 +256,8 @@ struct ColoringCanvas: View {
                     cancelled: { model.touchCancelled() },
                     twoFingerBegan: { model.twoFingerBegan(centroid: $0, spread: $1) },
                     twoFingerChanged: { model.twoFingerChanged(centroid: $0, spread: $1, canvas: size) },
-                    twoFingerEnded: { model.twoFingerEnded() }
+                    twoFingerEnded: { model.twoFingerEnded() },
+                    pencilSwitchTool: { model.switchTool() }
                 ))
                 .accessibilityHidden(true)
 
@@ -261,69 +300,58 @@ struct RegionAccessibilityElement: View {
     }
 }
 
-/// Brush, eraser and brush size; then undo, redo and start over. Buttons
-/// shrink a little on narrow phones so the row always fits.
+/// Brush, eraser and brush size; then undo, redo and start over. As a row
+/// under the page (buttons shrink a little on narrow phones so it always
+/// fits) or as a grid beside it in landscape.
 struct ToolRow: View {
+    enum Layout { case row, grid }
+
     @Bindable var model: ColoringModel
+    var layout: Layout = .row
     @Environment(LanguageService.self) private var lang
     @Environment(SoundPlayer.self) private var sound
+    @LayoutMetrics private var metrics
     @State private var confirmingReset = false
 
+    private let gap: CGFloat = 8
+
     var body: some View {
-        GeometryReader { geo in
-            let gap: CGFloat = 8
-            let size = min(Brand.Touch.childTool, (geo.size.width - 2 * Brand.Spacing.m - 6 * gap - 12) / 6)
-            HStack(spacing: gap) {
-                ForEach(ColoringModel.Tool.allCases) { option in
-                    Button {
-                        model.tool = option
-                        sound.play(.tick)
-                    } label: {
-                        Image(systemName: option == .brush ? "paintbrush.pointed.fill" : "eraser.fill")
+        Group {
+            switch layout {
+            case .row:
+                GeometryReader { geo in
+                    let size = min(metrics.childTool, (geo.size.width - 2 * Brand.Spacing.m - 6 * gap - 12) / 6)
+                    HStack(spacing: gap) {
+                        toolButton(.brush, size: size)
+                        toolButton(.eraser, size: size)
+                        sizeButton(size: size)
+                        Spacer(minLength: 12)
+                        undoButton(size: size)
+                        redoButton(size: size)
+                        resetButton(size: size)
                     }
-                    .buttonStyle(StickerButtonStyle(pastel: .mint, size: size, selected: model.tool == option))
-                    .accessibilityLabel(lang.text(option == .brush ? "Brush" : "Eraser"))
-                    .accessibilityAddTraits(model.tool == option ? .isSelected : [])
-                    .accessibilityIdentifier("tool.\(option.rawValue)")
+                    .padding(.horizontal, Brand.Spacing.m)
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
-
-                Button {
-                    model.brushSize = model.brushSize.next
-                    sound.play(.tick)
-                } label: {
-                    Circle()
-                        .fill(Brand.plum)
-                        .frame(width: model.brushSize.rawValue * 0.9, height: model.brushSize.rawValue * 0.9)
+                .frame(height: metrics.childTool + Brand.Depth.edge + 8)
+            case .grid:
+                let size = metrics.childTool
+                Grid(horizontalSpacing: gap + 4, verticalSpacing: gap) {
+                    GridRow {
+                        toolButton(.brush, size: size)
+                        toolButton(.eraser, size: size)
+                    }
+                    GridRow {
+                        sizeButton(size: size)
+                        resetButton(size: size)
+                    }
+                    GridRow {
+                        undoButton(size: size)
+                        redoButton(size: size)
+                    }
                 }
-                .buttonStyle(StickerButtonStyle(pastel: .peach, size: size))
-                .accessibilityLabel(lang.text("Brush size"))
-                .accessibilityValue(lang.text(model.brushSize.name))
-                .accessibilityIdentifier("tool.size")
-
-                Spacer(minLength: 12)
-
-                Button { model.undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                    .buttonStyle(StickerButtonStyle(pastel: .lavender, size: size))
-                    .disabled(!model.canUndo)
-                    .accessibilityLabel(lang.text("Undo"))
-                    .accessibilityIdentifier("history.undo")
-
-                Button { model.redo() } label: { Image(systemName: "arrow.uturn.forward") }
-                    .buttonStyle(StickerButtonStyle(pastel: .lavender, size: size))
-                    .disabled(!model.canRedo)
-                    .accessibilityLabel(lang.text("Redo"))
-                    .accessibilityIdentifier("history.redo")
-
-                Button { confirmingReset = true } label: { Image(systemName: "trash.fill") }
-                    .buttonStyle(StickerButtonStyle(pastel: .peach, size: size))
-                    .disabled(!model.hasPaint)
-                    .accessibilityLabel(lang.text("Clear picture"))
-                    .accessibilityIdentifier("history.reset")
             }
-            .padding(.horizontal, Brand.Spacing.m)
-            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .frame(height: Brand.Touch.childTool + Brand.Depth.edge + 8)
         // An alert, not a confirmation dialog: on iPad a dialog becomes a
         // popover that hides "Keep coloring" (ADR 015).
         .alert(lang.text("Start this picture again?"), isPresented: $confirmingReset) {
@@ -335,6 +363,58 @@ struct ToolRow: View {
         } message: {
             Text(lang.text("You can still bring it back with Undo."))
         }
+    }
+
+    private func toolButton(_ option: ColoringModel.Tool, size: CGFloat) -> some View {
+        Button {
+            model.tool = option
+            sound.play(.tick)
+        } label: {
+            Image(systemName: option == .brush ? "paintbrush.pointed.fill" : "eraser.fill")
+        }
+        .buttonStyle(StickerButtonStyle(pastel: .mint, size: size, selected: model.tool == option))
+        .accessibilityLabel(lang.text(option == .brush ? "Brush" : "Eraser"))
+        .accessibilityAddTraits(model.tool == option ? .isSelected : [])
+        .accessibilityIdentifier("tool.\(option.rawValue)")
+    }
+
+    private func sizeButton(size: CGFloat) -> some View {
+        Button {
+            model.brushSize = model.brushSize.next
+            sound.play(.tick)
+        } label: {
+            Circle()
+                .fill(Brand.plum)
+                .frame(width: model.brushSize.rawValue * 0.9, height: model.brushSize.rawValue * 0.9)
+        }
+        .buttonStyle(StickerButtonStyle(pastel: .peach, size: size))
+        .accessibilityLabel(lang.text("Brush size"))
+        .accessibilityValue(lang.text(model.brushSize.name))
+        .accessibilityIdentifier("tool.size")
+    }
+
+    private func undoButton(size: CGFloat) -> some View {
+        Button { model.undo() } label: { Image(systemName: "arrow.uturn.backward") }
+            .buttonStyle(StickerButtonStyle(pastel: .lavender, size: size))
+            .disabled(!model.canUndo)
+            .accessibilityLabel(lang.text("Undo"))
+            .accessibilityIdentifier("history.undo")
+    }
+
+    private func redoButton(size: CGFloat) -> some View {
+        Button { model.redo() } label: { Image(systemName: "arrow.uturn.forward") }
+            .buttonStyle(StickerButtonStyle(pastel: .lavender, size: size))
+            .disabled(!model.canRedo)
+            .accessibilityLabel(lang.text("Redo"))
+            .accessibilityIdentifier("history.redo")
+    }
+
+    private func resetButton(size: CGFloat) -> some View {
+        Button { confirmingReset = true } label: { Image(systemName: "trash.fill") }
+            .buttonStyle(StickerButtonStyle(pastel: .peach, size: size))
+            .disabled(!model.hasPaint)
+            .accessibilityLabel(lang.text("Clear picture"))
+            .accessibilityIdentifier("history.reset")
     }
 }
 
@@ -357,45 +437,46 @@ extension ColoringModel.BrushSize {
 }
 
 /// The crayons. Order is the same in both languages; a grape ring and a
-/// check mark the chosen one.
+/// check mark the chosen one. A scrolling row under the page, or two
+/// scrolling columns beside it in landscape.
 struct PaletteBar: View {
     @Binding var selected: RGBColor
     let language: String
+    var axis: Axis = .horizontal
     @Environment(LanguageService.self) private var lang
     @Environment(SoundPlayer.self) private var sound
+    @LayoutMetrics private var metrics
     @State private var custom: Color = .pink
+
+    private var swatch: CGFloat { Self.swatchSize(metrics) }
+
+    static func swatchSize(_ metrics: Brand.Metrics) -> CGFloat {
+        metrics.layout == .regular ? 60 : 52
+    }
+
+    /// Width of the two-column palette beside the page.
+    static func columnWidth(_ metrics: Brand.Metrics) -> CGFloat {
+        2 * (swatchSize(metrics) + 8) + 10 + 2 * Brand.Spacing.m
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(Palette.colors) { swatch in
-                        let isSelected = swatch.color == selected
-                        Button {
-                            selected = swatch.color
-                            sound.play(.tick)
-                        } label: {
-                            Swatch(color: swatch.color.swiftUIColor, selected: isSelected)
+            Group {
+                switch axis {
+                case .horizontal:
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) { crayons }
+                            .padding(.horizontal, Brand.Spacing.l)
+                            .padding(.vertical, Brand.Spacing.m)
+                    }
+                case .vertical:
+                    ScrollView(.vertical, showsIndicators: false) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.fixed(swatch + 8), spacing: 10), count: 2), spacing: 10) {
+                            crayons
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(language == "ar" ? swatch.arabicName : swatch.name)
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        .accessibilityIdentifier("palette.\(swatch.id)")
-                        .id(swatch.id)
-                    }
-                    ColorPicker(selection: $custom, supportsOpacity: false) {
-                        Text(lang.text("Custom color"))
-                    }
-                    .labelsHidden()
-                    .scaleEffect(1.5)
-                    .frame(width: 52, height: 52)
-                    .accessibilityIdentifier("palette.custom")
-                    .onChange(of: custom) { _, color in
-                        selected = RGBColor(color)
+                        .padding(Brand.Spacing.m)
                     }
                 }
-                .padding(.horizontal, Brand.Spacing.l)
-                .padding(.vertical, Brand.Spacing.m)
             }
             .onAppear {
                 if let current = Palette.colors.first(where: { $0.color == selected }) { proxy.scrollTo(current.id) }
@@ -406,17 +487,46 @@ struct PaletteBar: View {
         .environment(\.layoutDirection, .leftToRight)
         .animation(Brand.spring, value: selected)
     }
+
+    @ViewBuilder
+    private var crayons: some View {
+        ForEach(Palette.colors) { crayon in
+            let isSelected = crayon.color == selected
+            Button {
+                selected = crayon.color
+                sound.play(.tick)
+            } label: {
+                Swatch(color: crayon.color.swiftUIColor, selected: isSelected, size: swatch)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(language == "ar" ? crayon.arabicName : crayon.name)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityIdentifier("palette.\(crayon.id)")
+            .id(crayon.id)
+        }
+        ColorPicker(selection: $custom, supportsOpacity: false) {
+            Text(lang.text("Custom color"))
+        }
+        .labelsHidden()
+        .scaleEffect(swatch / 52 * 1.5)
+        .frame(width: swatch, height: swatch)
+        .accessibilityIdentifier("palette.custom")
+        .onChange(of: custom) { _, color in
+            selected = RGBColor(color)
+        }
+    }
 }
 
 private struct Swatch: View {
     let color: Color
     let selected: Bool
+    var size: CGFloat = 52
 
     var body: some View {
         Circle()
             .fill(color)
             .overlay(Circle().strokeBorder(Brand.plum.opacity(0.18), lineWidth: 1.5))
-            .frame(width: 52, height: 52)
+            .frame(width: size, height: size)
             .padding(4)
             .overlay {
                 if selected { Circle().strokeBorder(Brand.grape, lineWidth: Brand.Depth.ring) }

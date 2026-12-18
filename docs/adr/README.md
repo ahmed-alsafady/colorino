@@ -18,5 +18,6 @@ Short records of significant decisions: context, decision, consequences. A decis
 | [012](012-rino-splash.md) | Splash: Rino draws the logo, then it bounces; every launch, parent switch to turn off (amends ADR 010) | Accepted |
 | [013](013-sections-styles-and-packs.md) | Tabs, book sections, classic and modern styles, paid packs with StoreKit 2 behind the parental gate | Accepted |
 | [015](015-ipad-layout.md) | iPad layout follows the window's size classes, not the device; larger regular-width sizes; iPad UI tests in CI | Accepted |
+| [016](016-apple-pencil.md) | Apple Pencil colors and wins over fingers; a resting palm never paints; no pressure in v1 | Accepted |
 
 Template: [000-template.md](000-template.md).

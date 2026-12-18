@@ -18,6 +18,7 @@ struct HomeScreen: View {
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
     @Environment(NamePageLibrary.self) private var names
+    @LayoutMetrics private var metrics
     @State private var showingSettings = false
     @State private var showingMaker = false
     @State private var madePage: String?
@@ -42,7 +43,7 @@ struct HomeScreen: View {
                         .brandFont(.headline)
                         .foregroundStyle(Brand.plum)
                         .accessibilityAddTraits(.isHeader)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: metrics.bookCard), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
                         ForEach(Array(catalog.books.enumerated()), id: \.element.id) { index, book in
                             NavigationLink(value: Route.book(book.id)) {
                                 BookCard(book: book)
@@ -54,7 +55,7 @@ struct HomeScreen: View {
                     }
                 }
             }
-            .padding(.horizontal, Brand.Spacing.l)
+            .padding(.horizontal, metrics.screenPadding)
             .padding(.bottom, Brand.Spacing.xxl)
         }
         .background(Brand.cream.ignoresSafeArea())
@@ -95,7 +96,7 @@ struct HomeScreen: View {
 
     private var greeting: some View {
         HStack(spacing: Brand.Spacing.m) {
-            IdleRino(size: 76)
+            IdleRino(size: metrics.mascot + 12)
             VStack(alignment: .leading, spacing: Brand.Spacing.m) {
                 Text(lang.text("What shall we color today?"))
                     .brandFont(.title)
@@ -142,12 +143,12 @@ struct HomeScreen: View {
                         NavigationLink(value: Route.page(id)) {
                             VStack(spacing: Brand.Spacing.s) {
                                 PageThumbnail(pageID: id)
-                                    .frame(width: 120, height: 160)
+                                    .frame(width: metrics.shelfThumbnail.width, height: metrics.shelfThumbnail.height)
                                 Text(catalog.pages[id]?.title.text(for: lang.code) ?? "")
                                     .brandFont(.label)
                                     .foregroundStyle(Brand.plum)
                                     .lineLimit(1)
-                                    .frame(width: 120)
+                                    .frame(width: metrics.shelfThumbnail.width)
                             }
                         }
                         .buttonStyle(PressableCardStyle())
@@ -173,12 +174,12 @@ struct HomeScreen: View {
                             NavigationLink(value: Route.page(id)) {
                                 VStack(spacing: Brand.Spacing.s) {
                                     PageThumbnail(pageID: id)
-                                        .frame(width: 120, height: 160)
+                                        .frame(width: metrics.shelfThumbnail.width, height: metrics.shelfThumbnail.height)
                                     Text(page.title.text(for: lang.code))
                                         .brandFont(.label)
                                         .foregroundStyle(Brand.plum)
                                         .lineLimit(1)
-                                        .frame(width: 120)
+                                        .frame(width: metrics.shelfThumbnail.width)
                                 }
                             }
                             .buttonStyle(PressableCardStyle())
@@ -198,6 +199,7 @@ struct HomeScreen: View {
 struct BookCard: View {
     let book: Book
     @Environment(LanguageService.self) private var lang
+    @LayoutMetrics private var metrics
     @Environment(Shop.self) private var shop
 
     var body: some View {
@@ -205,15 +207,16 @@ struct BookCard: View {
             ZStack {
                 ForEach(Array(book.pages.prefix(3).enumerated()), id: \.offset) { index, id in
                     let angle = Double(index - 1) * 8
+                    let k = metrics.bookCoverScale
                     PageThumbnail(pageID: id, showsColoring: false)
-                        .frame(width: 104, height: 138)
+                        .frame(width: 104 * k, height: 138 * k)
                         .rotationEffect(.degrees(angle))
-                        .offset(x: CGFloat(index - 1) * 70, y: abs(CGFloat(index - 1)) * 8)
+                        .offset(x: CGFloat(index - 1) * 70 * k, y: abs(CGFloat(index - 1)) * 8 * k)
                         .zIndex(index == 1 ? 1 : 0)
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 170)
+            .frame(height: 170 * metrics.bookCoverScale)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
 
