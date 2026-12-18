@@ -184,7 +184,8 @@ struct TraceGuideFixtureTests {
     @Test func numberPositions() throws {
         let fx = try object("spec/fixtures/trace/guides.json")
         let numbers = try #require(fx["numbers"] as? [String: Any])
-        let lines = (numbers["lines"] as? [Any] ?? []).map(line)
+        let rawLines: [Any] = numbers["lines"] as? [Any] ?? []
+        let lines: [GuideLine] = rawLines.map { line($0) }
         #expect(close(TraceRules.numberPositions(lines), points(numbers["positions"])))
     }
 
@@ -194,7 +195,8 @@ struct TraceGuideFixtureTests {
         let l = line(coverage["line"])
         let cases = try #require(coverage["cases"] as? [[String: Any]])
         for c in cases {
-            let strokes = (c["strokes"] as? [Any] ?? []).map(points)
+            let rawStrokes: [Any] = c["strokes"] as? [Any] ?? []
+            let strokes: [[Point]] = rawStrokes.map { points($0) }
             let result = l.coverage(of: strokes)
             #expect(result.covered == (c["covered"] as? NSNumber)?.intValue, "\(c["name"] ?? "")")
             #expect(result.total == (c["total"] as? NSNumber)?.intValue)
