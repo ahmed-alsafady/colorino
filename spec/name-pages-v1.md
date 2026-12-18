@@ -2,7 +2,7 @@
 
 Status: **normative**. Version 1, December 2026. Decision record: [ADR 014](../docs/adr/014-name-pages.md).
 
-A **name page** is a coloring page that shows a child's name in big bubble letters. The app builds it on the device from a **page template** (decorations drawn by our content scripts), the bundled font and the name a parent typed. The result is an ordinary [Colorino SVG Profile v1](svg-profile-v1.md) file plus manifest, saved on the device. From then on the coloring engine, saving, My Art, thumbnails and printing treat it like any other page: nothing in them knows it was generated.
+A **name page** is a coloring page that shows a child's name in big bubble letters. The app builds it on the device from a **page template** (decorations drawn by our content scripts), a bundled font a grown-up picks and the name they typed. The result is an ordinary [Colorino SVG Profile v1](svg-profile-v1.md) file plus manifest, saved on the device. From then on the coloring engine, saving, My Art, thumbnails and printing treat it like any other page: nothing in them knows it was generated.
 
 The name never leaves the device (section 7).
 
@@ -15,7 +15,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | `content/name-templates/<template_id>/` | One page template: a profile SVG and `manifest.json` (an ordinary illustration holding only the decorations) plus `name-template.json` (section 3). Schema: [`name-template-v1.schema.json`](schemas/name-template-v1.schema.json). |
 | `content/names/free-names.json` | The names everyone may color for free (section 6). Schema: [`free-names-v1.schema.json`](schemas/free-names-v1.schema.json). |
 | `content/names/blocklist.json` | Words a name page refuses (section 2.3). |
-| Font | Baloo Bhaijaan 2 ExtraBold (SIL Open Font License 1.1), bundled in each app. The file is never modified (section 5.5). |
+| Fonts | The name fonts of section 5.5, bundled in each app. The files are never modified. |
 
 ## 2. Names
 
@@ -226,9 +226,21 @@ Page ids: free names use the id in `free-names.json`; custom pages use `name_u_`
 
 A page is generated once and then stored. It is read back from its stored file, never generated again, so a font update, a template change or a different phone cannot move letters under a child's coloring. Fixing the spelling of a paid page (ADR 014) makes a new page id; the old page and its coloring are removed only after the parent confirms.
 
-### 5.5 Font
+### 5.5 Fonts
 
-Letter outlines come from the bundled font through the platform text system: CoreText on iOS (`CTLine` / `CTRun` shaping, `CTFontCreatePathForGlyph`), `Paint.getTextPath` on Android. The font file is read, never edited or re-saved, which keeps it under its original name as the OFL requires. Its license ships in the app's licenses screen.
+The grown-up picks the font for a page. The fonts, by id:
+
+| Id | Font file | Scripts | License |
+|---|---|---|---|
+| `baloo` (default) | Baloo Bhaijaan 2 ExtraBold | Latin, Arabic | SIL OFL 1.1 |
+| `lemonada` | Lemonada Bold | Latin, Arabic | SIL OFL 1.1 |
+| `marhey` | Marhey Bold | Latin, Arabic | SIL OFL 1.1 |
+| `sniglet` | Sniglet ExtraBold | Latin | SIL OFL 1.1 |
+| `luckiest` | Luckiest Guy Regular | Latin | Apache License 2.0 |
+
+Ids never change once shipped, since stored pages record them (section 8). The free pages use `baloo`. A font offers only the scripts it covers: the apps hide Latin-only fonts while an Arabic name is typed. Layout (section 4) is the same for every font: only the ink boxes it is given differ.
+
+Letter outlines come from the chosen font through the platform text system: CoreText on iOS (`CTLine` / `CTRun` shaping, `CTFontCreatePathForGlyph`), `Paint.getTextPath` on Android. Font files are read, never edited or re-saved, which keeps them under their original names as the OFL requires. Their licenses ship in the app's licenses screen.
 
 Before laying out, the generator checks that the font has a glyph for every character of the name; if not, the name is refused with `name.invalid_character`.
 
@@ -274,9 +286,10 @@ Each generated page is a folder `NamePages/<page_id>/` in the app's private stor
   "template_version": 1,
   "names": ["Layan"],
   "script": "latin",
+  "font": "baloo",
   "source": "free",
   "created_at": "2026-12-17T20:00:00Z"
 }
 ```
 
-`source` is `free` or `purchase`. A purchased page also records the store's `transaction_id`. The page is written atomically (temporary folder, then rename) before a purchase is finished, so a crash can never lose a paid page.
+`font` is the font id (section 5.5); a record without it was drawn with `baloo`. `source` is `free` or `purchase`. A purchased page also records the store's `transaction_id`. The page is written atomically (temporary folder, then rename) before a purchase is finished, so a crash can never lose a paid page.

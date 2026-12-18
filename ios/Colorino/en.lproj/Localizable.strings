@@ -44,7 +44,7 @@
 "Version" = "Version";
 "Credits and licences" = "Credits and licences";
 "Coloring pages, sounds, the logo and Rino are original work made for Colorino." = "Coloring pages, sounds, the logo and Rino are original work made for Colorino.";
-"Fonts: Nunito, Baloo Bhaijaan 2 and Tajawal, used under the SIL Open Font License 1.1." = "Fonts: Nunito, Baloo Bhaijaan 2 and Tajawal, used under the SIL Open Font License 1.1.";
+"Fonts: Nunito, Baloo Bhaijaan 2, Tajawal, Lemonada, Marhey and Sniglet, used under the SIL Open Font License 1.1; Luckiest Guy, used under the Apache License 2.0." = "Fonts: Nunito, Baloo Bhaijaan 2, Tajawal, Lemonada, Marhey and Sniglet, used under the SIL Open Font License 1.1; Luckiest Guy, used under the Apache License 2.0.";
 
 /* Tabs, books, My Art and the shop (ADR 013) */
 "Color" = "Color";
@@ -99,6 +99,7 @@
 "Buy this page" = "Buy this page";
 "Make a name page" = "Make a name page";
 "Choose a style" = "Choose a style";
+"Choose the letters" = "Choose the letters";
 "Preview of the page" = "Preview of the page";
 "The page could not be saved. It will be added the next time Colorino opens." = "The page could not be saved. It will be added the next time Colorino opens.";
 "Waiting for approval. The page will appear on Home once the purchase is approved." = "Waiting for approval. The page will appear on Home once the purchase is approved.";

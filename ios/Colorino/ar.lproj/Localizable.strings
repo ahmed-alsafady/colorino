@@ -44,7 +44,7 @@
 "Version" = "الإصدار";
 "Credits and licences" = "الشكر والتراخيص";
 "Coloring pages, sounds, the logo and Rino are original work made for Colorino." = "صفحات التلوين والأصوات والشعار وشخصية رينو أعمال أصلية صُنعت لكولورينو.";
-"Fonts: Nunito, Baloo Bhaijaan 2 and Tajawal, used under the SIL Open Font License 1.1." = "الخطوط: Nunito وBaloo Bhaijaan 2 وTajawal، مستخدمة بموجب رخصة SIL Open Font License 1.1.";
+"Fonts: Nunito, Baloo Bhaijaan 2, Tajawal, Lemonada, Marhey and Sniglet, used under the SIL Open Font License 1.1; Luckiest Guy, used under the Apache License 2.0." = "الخطوط: Nunito وBaloo Bhaijaan 2 وTajawal وLemonada وMarhey وSniglet، مستخدمة بموجب رخصة SIL Open Font License 1.1؛ وLuckiest Guy بموجب رخصة Apache License 2.0.";
 
 /* Tabs, books, My Art and the shop (ADR 013) */
 "Color" = "لوّن";
@@ -99,6 +99,7 @@
 "Buy this page" = "اشترِ هذه الصفحة";
 "Make a name page" = "اصنع صفحة اسم";
 "Choose a style" = "اختر شكل الصفحة";
+"Choose the letters" = "اختر شكل الحروف";
 "Preview of the page" = "معاينة الصفحة";
 "The page could not be saved. It will be added the next time Colorino opens." = "تعذّر حفظ الصفحة. ستُضاف عند فتح كولورينو في المرة القادمة.";
 "Waiting for approval. The page will appear on Home once the purchase is approved." = "بانتظار الموافقة. ستظهر الصفحة في الرئيسية بعد الموافقة على الشراء.";

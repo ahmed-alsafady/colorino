@@ -87,6 +87,11 @@ final class AppFlowUITests: XCTestCase {
         if !patterns.isHittable { element(app, "maker.template.name_balloon_letters").swipeLeft() }
         patterns.tap()
         XCTAssertTrue(patterns.isSelected)
+        // And a different font for the letters.
+        let font = element(app, "maker.font.lemonada")
+        XCTAssertTrue(font.waitForExistence(timeout: 5))
+        font.tap()
+        XCTAssertTrue(font.isSelected)
         XCTAssertTrue(element(app, "maker.preview").waitForExistence(timeout: 10))
         let buy = element(app, "maker.buy")
         XCTAssertTrue(buy.isEnabled)

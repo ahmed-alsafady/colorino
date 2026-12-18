@@ -16,9 +16,11 @@ public struct NamePageRecord: Codable, Equatable, Sendable {
     public let source: Source
     public let createdAt: String
     public var transactionID: String?
+    /// `NameFont.id`; records from before fonts could be chosen read as the default.
+    public let font: String
 
     enum CodingKeys: String, CodingKey {
-        case template, names, script, source
+        case template, names, script, source, font
         case namePageVersion = "name_page_version"
         case pageID = "page_id"
         case templateVersion = "template_version"
@@ -26,7 +28,21 @@ public struct NamePageRecord: Codable, Equatable, Sendable {
         case transactionID = "transaction_id"
     }
 
-    public init(pageID: String, template: String, templateVersion: Int, names: [String], script: NameScript, source: Source, createdAt: Date, transactionID: String? = nil) {
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        namePageVersion = try c.decode(Int.self, forKey: .namePageVersion)
+        pageID = try c.decode(String.self, forKey: .pageID)
+        template = try c.decode(String.self, forKey: .template)
+        templateVersion = try c.decode(Int.self, forKey: .templateVersion)
+        names = try c.decode([String].self, forKey: .names)
+        script = try c.decode(NameScript.self, forKey: .script)
+        source = try c.decode(Source.self, forKey: .source)
+        createdAt = try c.decode(String.self, forKey: .createdAt)
+        transactionID = try c.decodeIfPresent(String.self, forKey: .transactionID)
+        font = try c.decodeIfPresent(String.self, forKey: .font) ?? NameFont.defaultID
+    }
+
+    public init(pageID: String, template: String, templateVersion: Int, names: [String], script: NameScript, source: Source, createdAt: Date, transactionID: String? = nil, font: String = NameFont.defaultID) {
         self.pageID = pageID
         self.template = template
         self.templateVersion = templateVersion
@@ -35,6 +51,7 @@ public struct NamePageRecord: Codable, Equatable, Sendable {
         self.source = source
         self.createdAt = ISO8601DateFormatter().string(from: createdAt)
         self.transactionID = transactionID
+        self.font = font
     }
 }
 

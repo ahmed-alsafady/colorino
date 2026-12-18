@@ -88,6 +88,7 @@ Platform notes:
 - Sizes and line heights are in the `typography` tokens. Arabic body text is one step larger with more line height (1.7) for readability.
 - Ship only these weights: Nunito 400/700/800, Baloo Bhaijaan 2 700/800, Tajawal 400/500/700. No italics, no letter spacing on Arabic.
 - Children aged 2–6 mostly do not read: the child side is icon-first and every control has a spoken label. Text is for parents and older children, and it follows Dynamic Type and Android font scale.
+- Name pages may also draw the child's name in Lemonada, Marhey, Sniglet or Luckiest Guy ([ADR 014](adr/014-name-pages.md)); these are never used for interface text, except to preview themselves in the name maker.
 - Licences: all three are SIL OFL 1.1. Bundle the font files with the app (no runtime download) and show the OFL text in the parent area's credits.
 
 ## 7. Shape, depth and touch

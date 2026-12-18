@@ -112,7 +112,7 @@ private struct CreditsView: View {
             VStack(alignment: .leading, spacing: Brand.Spacing.l) {
                 Text(lang.text("Coloring pages, sounds, the logo and Rino are original work made for Colorino."))
                     .brandFont(.body)
-                Text(lang.text("Fonts: Nunito, Baloo Bhaijaan 2 and Tajawal, used under the SIL Open Font License 1.1."))
+                Text(lang.text("Fonts: Nunito, Baloo Bhaijaan 2, Tajawal, Lemonada, Marhey and Sniglet, used under the SIL Open Font License 1.1; Luckiest Guy, used under the Apache License 2.0."))
                     .brandFont(.body)
                 ForEach(FontRegistry.licenceFiles, id: \.self) { name in
                     if let url = Bundle.main.url(forResource: name, withExtension: "txt"),
