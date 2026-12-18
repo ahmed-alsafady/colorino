@@ -16,6 +16,10 @@ struct CelebrationOverlay: View {
     @State private var start = Date()
     @State private var shown = false
 
+    /// UI tests only (`--celebration-hold`): the confetti keeps the app busy,
+    /// so a test could miss a celebration that leaves by itself.
+    @MainActor static var holdUntilTapped = false
+
     private static let pieces: [ConfettiPiece] = (0 ..< 36).map { ConfettiPiece(seed: $0) }
     private static let duration = 1.2
 
@@ -23,7 +27,7 @@ struct CelebrationOverlay: View {
         ZStack(alignment: .bottom) {
             if !reduceMotion {
                 TimelineView(.animation) { timeline in
-                    let t = timeline.date.timeIntervalSince(start)
+                    let t = Self.holdUntilTapped ? 0.3 : timeline.date.timeIntervalSince(start)
                     Canvas { ctx, size in
                         for piece in Self.pieces {
                             piece.draw(in: &ctx, size: size, time: t, total: Self.duration)
@@ -58,6 +62,7 @@ struct CelebrationOverlay: View {
         .task {
             start = Date()
             withAnimation(reduceMotion ? .easeOut(duration: 0.2) : Brand.spring) { shown = true }
+            guard !Self.holdUntilTapped else { return }
             try? await Task.sleep(for: .seconds(Self.duration))
             withAnimation(.easeIn(duration: 0.25)) { shown = false }
             try? await Task.sleep(for: .milliseconds(260))

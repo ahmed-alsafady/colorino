@@ -21,6 +21,7 @@ struct ColorinoApp: App {
         FontRegistry.registerAll()
         let launch = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
         self.launch = launch
+        CelebrationOverlay.holdUntilTapped = launch.celebrationHold
 
         let root = try? ArtworkStore.defaultRoot()
         let namesRoot = try? NamePageStore.defaultRoot()
@@ -83,6 +84,7 @@ struct LaunchOptions {
     var skipSplash = false
     var splashVariant: SplashVariant?
     var splashHold = false
+    var celebrationHold = false
     var skipParentalGate = false
     var openPage: String?
     var tab: AppTab?
@@ -104,6 +106,8 @@ struct LaunchOptions {
         splashVariant = value(after: "--splash").flatMap(SplashVariant.init(rawValue:))
         // Keep the splash up until it is tapped (UI tests).
         splashHold = arguments.contains("--splash-hold")
+        // Keep the page-finished celebration up until it is tapped (UI tests).
+        celebrationHold = arguments.contains("--celebration-hold")
         skipParentalGate = arguments.contains("--skip-parental-gate")
         // Open straight onto a page: --open-page dinosaur_001
         openPage = value(after: "--open-page")
