@@ -17,6 +17,8 @@ public struct BuiltDrawnPage: Sendable {
 }
 
 public enum DrawnPageError: Error, Equatable {
+    /// No line closes a shape, so there is nothing to color (spec §5).
+    case noShapes
     case invalidOutput([String])
 }
 
@@ -27,6 +29,8 @@ public enum DrawnPageBuilder {
     public static func build(pageID: String, version: Int, lines: [PenLine]) throws(DrawnPageError) -> BuiltDrawnPage {
         let viewBox = DrawnRegions.viewBox
         let found = DrawnRegions.find(lines)
+        // The profile needs at least one region (svg-profile-v1 §10).
+        guard !found.regions.isEmpty else { throw .noShapes }
         let regions = found.regions.map { ProfileWriter.RegionPath(id: $0.id, fillRule: .nonzero, subpaths: $0.subpaths) }
         let lineArt = lines.map { line in
             ProfileWriter.LineArtPath(fill: lineColor, fillRule: .nonzero, subpaths: ProfileWriter.subpaths(of: outline(of: line), viewBox: viewBox))

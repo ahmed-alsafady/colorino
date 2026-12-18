@@ -81,13 +81,13 @@ struct DrawnPageBuilderTests {
         #expect(manifest.title.text(for: "en") == "My drawing")
     }
 
-    @Test func buildsAnEmptyPageAndADot() throws {
-        let empty = try DrawnPageBuilder.build(pageID: "drawn_000000000000", version: 1, lines: [])
-        #expect(try ProfileReader.read(empty.svg).regionIDs.isEmpty)
-        let dot = try DrawnPageBuilder.build(pageID: "drawn_000000000001", version: 1, lines: [PenLine(width: 24, points: [Point(x: 600, y: 800)])])
-        let document = try ProfileReader.read(dot.svg)
-        #expect(document.regionIDs.isEmpty)
-        #expect(document.lineArt.count == 1)
+    @Test func anEmptyPageOrADotHasNoShapesToColor() {
+        #expect(throws: DrawnPageError.noShapes) {
+            try DrawnPageBuilder.build(pageID: "drawn_000000000000", version: 1, lines: [])
+        }
+        #expect(throws: DrawnPageError.noShapes) {
+            try DrawnPageBuilder.build(pageID: "drawn_000000000001", version: 1, lines: [PenLine(width: 24, points: [Point(x: 600, y: 800)])])
+        }
     }
 }
 
@@ -136,7 +136,8 @@ struct DrawingStoreTests {
         let store = DrawingStore(root: root)
         let id = DrawingStore.newPageID()
         #expect(id.count == "drawn_".count + 12)
-        var record = DrawingRecord(pageID: id, lines: [PenLine(width: 12, points: [Point(x: 10.5, y: 20), Point(x: 30, y: 40)])])
+        let square = PenLine(width: 12, points: [Point(x: 300.5, y: 300), Point(x: 900, y: 300), Point(x: 900, y: 900), Point(x: 300, y: 900), Point(x: 300.5, y: 300)])
+        var record = DrawingRecord(pageID: id, lines: [square])
         try store.save(record)
         #expect(store.isBuilt(id) == false)
         let page = try DrawnPageBuilder.build(pageID: id, version: 1, lines: record.lines)

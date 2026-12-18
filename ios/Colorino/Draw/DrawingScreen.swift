@@ -343,6 +343,8 @@ struct DrawingScreen: View {
                 record = draw.record(pageID)
                 sound.play(.twinkle)
                 navigator.replaceTop(with: .page(pageID))
+            case .failure(.build(.noShapes)):
+                show(lang.text("Close a shape so you can color it!"))
             case .failure:
                 show(lang.text("Oops, try again"))
             }

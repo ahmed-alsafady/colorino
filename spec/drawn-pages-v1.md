@@ -85,7 +85,7 @@ If the region paths together have more than 30,000 coordinate pairs, sections 4.
 - **Regions**: section 4, in order, each labelled `"Shape N"` / `"شكل N"` (N from 1) with default color `#FFFFFF`.
 - **Line art**: one path per pen line, `fill="#3E3654"`, `fill-rule="nonzero"`: the line stroked `width` wide with round caps and joins by the platform's stroker (`CGPath.copy(strokingWithWidth:)` on iOS, `Paint.getFillPath` on Android). A one-point line is a circle of diameter `width`, written as four cubic Béziers. Because strokers differ slightly between platforms, line art is not part of the fixtures; the page is stored once built (section 6), so this never moves anything under a child's coloring.
 - **Output** follows name pages §5.3: absolute `M L Q C Z` only, at most 3 decimals, every subpath closed, slivers under 1 square unit dropped, geometry clamped to the viewBox. The SVG MUST pass the profile reader.
-- **Manifest**: `illustration_id` = page id, `version` = `page_version`, title `{ "en": "My drawing", "ar": "رسمتي" }`, license owner `Colorino` with terms `"Drawn by a child on this device."`, the SHA-256 of the SVG bytes. A drawing with no regions still builds: the child can color the page background and the lines stay on top.
+- **Manifest**: `illustration_id` = page id, `version` = `page_version`, title `{ "en": "My drawing", "ar": "رسمتي" }`, license owner `Colorino` with terms `"Drawn by a child on this device."`, the SHA-256 of the SVG bytes. A drawing with no regions is not built (the profile needs at least one region): the app keeps the child on the drawing and asks them to close a shape.
 
 ## 6. Drawing more
 
