@@ -63,6 +63,7 @@ struct ColoringPage: View {
     @Environment(SoundPlayer.self) private var sound
     @Environment(ParentGate.self) private var gate
     @State private var printing = false
+    @State private var celebrating = 0
     private var language: String { lang.code }
 
     var body: some View {
@@ -88,6 +89,19 @@ struct ColoringPage: View {
             PaletteBar(selected: $model.selectedColor, language: language)
         }
         .background(Brand.cream.ignoresSafeArea())
+        .overlay {
+            if celebrating > 0 {
+                CelebrationOverlay(text: lang.text("You did it!")) { celebrating = 0 }
+                    .id(celebrating)
+            }
+        }
+        .onChange(of: model.isComplete) { was, now in
+            // Only when the child finishes the page now, not when a finished page opens.
+            guard now, !was else { return }
+            celebrating += 1
+            sound.play(.chime)
+        }
+        .sensoryFeedback(trigger: celebrating) { _, now in settings.haptics && now > 0 ? .success : nil }
         .onChange(of: model.fillEvents) { sound.play(.fill) }
         .onChange(of: model.historyEvents) { sound.play(.swoosh) }
         .sensoryFeedback(trigger: model.fillEvents) { _, _ in settings.haptics ? .impact(weight: .light) : nil }

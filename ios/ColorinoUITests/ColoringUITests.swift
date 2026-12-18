@@ -57,6 +57,21 @@ final class ColoringUITests: XCTestCase {
         }
     }
 
+    /// Coloring the last region of a page brings Rino out to cheer, and the
+    /// child can keep coloring.
+    @MainActor
+    func testFinishingAPageCelebrates() throws {
+        let app = Self.launch()
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        for id in Self.regions.dropLast() {
+            Self.tapCenter(element(app, "region.\(id)"))
+        }
+        XCTAssertFalse(element(app, "celebration").exists, "Celebrated before the page was finished")
+        Self.tapCenter(element(app, "region.\(Self.regions.last!)"))
+        XCTAssertTrue(element(app, "celebration").waitForExistence(timeout: 3), "No celebration when the page was finished")
+        XCTAssertTrue(element(app, "celebration").waitForNonExistence(timeout: 5), "The celebration stayed up")
+    }
+
     /// The page background is a target too (spec/svg-profile-v1.md §8.1),
     /// and filling it leaves the regions alone.
     @MainActor

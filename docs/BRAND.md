@@ -105,6 +105,12 @@ Platform notes:
 - Celebrations last under 1.5 s and never block the next tap.
 - Reduce Motion / Remove animations: no scaling or bouncing, crossfades only.
 - Nothing flashes more than three times a second.
+- The moments (iOS `Design/Motion.swift`, Ahmed's picks 2026-12-18):
+  - **Page finished:** when every region of a page is colored, confetti falls and Rino pops up with "You did it!" and a soft chime. It lets touches through and is gone within 1.5 s; a tap dismisses it.
+  - **Cards hop in:** book cards on the Color and Books tabs spring up one after another when they first appear.
+  - **Rino idles on Home:** every few seconds, and on a tap, Rino gives a little hop and a wave. No sound.
+  - **Unlock moment:** when a pack is bought, its lock pops up and springs open while the pages fan out and settle, with a chime.
+  - Under Reduce Motion: no confetti, hops or fans; the celebration and unlock keep only their fade and chime.
 
 ## 9. Sound
 
