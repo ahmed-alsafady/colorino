@@ -18,8 +18,11 @@ final class TabsAndShopUITests: XCTestCase {
 
     @MainActor
     private func tab(_ app: XCUIApplication, _ label: String) {
-        let button = app.tabBars.buttons[label]
-        XCTAssertTrue(button.waitForExistence(timeout: 15), "No \(label) tab")
+        // iPadOS 18 draws the tabs as a floating bar at the top, which
+        // may not report itself as a tab bar.
+        let inBar = app.tabBars.buttons[label]
+        let button = inBar.waitForExistence(timeout: 15) ? inBar : app.buttons[label].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "No \(label) tab")
         button.tap()
     }
 

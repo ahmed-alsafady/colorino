@@ -12,6 +12,7 @@ struct BookScreen: View {
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
+    @LayoutMetrics private var metrics
     @State private var printingPage: PrintTarget?
 
     struct PrintTarget: Identifiable {
@@ -26,7 +27,7 @@ struct BookScreen: View {
                     if let pack = catalog.pack(book.packID), !shop.owns(pack) {
                         packBanner(pack)
                     }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: metrics.gridMinimum), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
                         ForEach(book.pages, id: \.self) { id in
                             PageCard(
                                 pageID: id,
@@ -39,7 +40,7 @@ struct BookScreen: View {
                         }
                     }
                 }
-                .padding(Brand.Spacing.l)
+                .padding(metrics.screenPadding)
             }
         }
         .background(book.pastel.surface.opacity(0.35).ignoresSafeArea())
@@ -55,7 +56,7 @@ struct BookScreen: View {
             Image("Rino")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 56, height: 56)
+                .frame(width: metrics.mascot - 8, height: metrics.mascot - 8)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(lang.text("The first page is free to try."))
@@ -71,7 +72,7 @@ struct BookScreen: View {
             } label: {
                 Image(systemName: "bag.fill")
             }
-            .buttonStyle(StickerButtonStyle(pastel: pack.pastel, size: Brand.Touch.parent + 4))
+            .buttonStyle(StickerButtonStyle(pastel: pack.pastel, size: metrics.parentBadge + 4))
             .accessibilityLabel(lang.text("Ask a grown-up"))
             .accessibilityIdentifier("book.ask")
         }
@@ -89,6 +90,7 @@ struct PageCard: View {
     var access: PageAccess = .free
     let onPrint: () -> Void
     @Environment(LanguageService.self) private var lang
+    @LayoutMetrics private var metrics
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -136,7 +138,7 @@ struct PageCard: View {
                 Button(action: onPrint) {
                     Image(systemName: "printer.fill")
                 }
-                .buttonStyle(StickerButtonStyle(pastel: pastel, size: Brand.Touch.parent))
+                .buttonStyle(StickerButtonStyle(pastel: pastel, size: metrics.parentBadge))
                 .padding(6)
                 .accessibilityLabel(lang.text("Print or share"))
                 .accessibilityIdentifier("page.\(pageID).print")

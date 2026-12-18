@@ -9,6 +9,7 @@ struct LockedPageScreen: View {
     @Environment(LanguageService.self) private var lang
     @Environment(AppNavigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
+    @LayoutMetrics private var metrics
 
     private var pack: Pack? { catalog.pack(catalog.book(containing: pageID)?.packID) }
 
@@ -18,7 +19,7 @@ struct LockedPageScreen: View {
             ScrollView {
                 VStack(spacing: Brand.Spacing.xl) {
                     PageThumbnail(pageID: pageID, showsColoring: false)
-                        .frame(width: 210, height: 280)
+                        .frame(width: metrics.heroThumbnail.width, height: metrics.heroThumbnail.height)
                         .overlay {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 34, weight: .bold))
@@ -31,7 +32,7 @@ struct LockedPageScreen: View {
                         Image("Rino")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 64, height: 64)
+                            .frame(width: metrics.mascot, height: metrics.mascot)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: Brand.Spacing.s) {
                             Text(String(format: lang.text("This page is in the %@ pack."), pack?.title.text(for: lang.code) ?? ""))
@@ -58,7 +59,7 @@ struct LockedPageScreen: View {
                     .accessibilityIdentifier("locked.ask")
                 }
                 .padding(Brand.Spacing.xl)
-                .frame(maxWidth: 520)
+                .frame(maxWidth: metrics.readableWidth)
                 .frame(maxWidth: .infinity)
             }
         }

@@ -8,12 +8,14 @@ on:
       - 'spec/**'
       - 'content/**'
       - '.github/workflows/ios.yml'
+      - '.github/scripts/**'
   pull_request:
     paths:
       - 'ios/**'
       - 'spec/**'
       - 'content/**'
       - '.github/workflows/ios.yml'
+      - '.github/scripts/**'
 
 permissions:
   contents: read
@@ -68,19 +70,10 @@ jobs:
           name: generated-name-pages
           path: ${{ runner.temp }}/name-pages
           retention-days: 14
-      - name: Build the app and run UI tests on an iOS Simulator
+      - name: Build the app and run UI tests on an iPhone simulator
         run: |
-          # Use the first available iPhone simulator of the newest iOS runtime.
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          data = json.load(sys.stdin)["devices"]
-          runtimes = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")])
-          for runtime in reversed(runtimes):
-              phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
-              if phones:
-                  print(phones[0]["udid"]); break
-          ')
-          echo "Simulator: $UDID"
+          IFS=$'\t' read -r UDID NAME < <(xcrun simctl list devices available -j | python3 .github/scripts/pick-simulator.py iPhone)
+          echo "Simulator: $NAME ($UDID)"
           xcodebuild -project ios/Colorino.xcodeproj -scheme Colorino \
             -destination "platform=iOS Simulator,id=$UDID" -configuration Debug \
             test > xcodebuild-test.log 2>&1 && status=0 || status=$?
@@ -89,3 +82,34 @@ jobs:
           grep -E "error:|failed|Test Case" xcodebuild-test.log || true
           echo "::endgroup::"
           exit "$status"
+
+  # The same UI tests on the largest iPad (ADR 015), in parallel with the
+  # iPhone job. The screenshots the tests attach are kept in the result bundle.
+  ui-tests-ipad:
+    needs: detect
+    if: needs.detect.outputs.has_project == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show toolchain
+        run: xcodebuild -version
+      - name: Build the app and run UI tests on an iPad simulator
+        run: |
+          IFS=$'\t' read -r UDID NAME < <(xcrun simctl list devices available -j | python3 .github/scripts/pick-simulator.py iPad)
+          echo "Simulator: $NAME ($UDID)"
+          xcodebuild -project ios/Colorino.xcodeproj -scheme Colorino \
+            -destination "platform=iOS Simulator,id=$UDID" -configuration Debug \
+            -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" \
+            test > xcodebuild-test.log 2>&1 && status=0 || status=$?
+          tail -n 40 xcodebuild-test.log
+          echo "::group::Failures and test cases"
+          grep -E "error:|failed|Test Case" xcodebuild-test.log || true
+          echo "::endgroup::"
+          exit "$status"
+      - name: Keep the iPad test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipad-ui-tests
+          path: ${{ runner.temp }}/ipad.xcresult
+          retention-days: 14

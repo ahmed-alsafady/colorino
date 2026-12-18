@@ -10,6 +10,7 @@ struct MyArtScreen: View {
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
+    @LayoutMetrics private var metrics
     @State private var printingPage: BookScreen.PrintTarget?
 
     var body: some View {
@@ -20,7 +21,7 @@ struct MyArtScreen: View {
                 if pages.isEmpty {
                     empty
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: metrics.gridMinimum), spacing: Brand.Spacing.l)], spacing: Brand.Spacing.xl) {
                         ForEach(pages, id: \.self) { id in
                             PageCard(
                                 pageID: id,
@@ -34,7 +35,7 @@ struct MyArtScreen: View {
                     }
                 }
             }
-            .padding(.horizontal, Brand.Spacing.l)
+            .padding(.horizontal, metrics.screenPadding)
             .padding(.bottom, Brand.Spacing.xxl)
         }
         .background(Brand.cream.ignoresSafeArea())
@@ -50,7 +51,7 @@ struct MyArtScreen: View {
             Image("Rino")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 120, height: 120)
+                .frame(width: metrics.shelfThumbnail.width, height: metrics.shelfThumbnail.width)
                 .accessibilityHidden(true)
             Text(lang.text("Your colored pages will show up here."))
                 .brandFont(.headline)
