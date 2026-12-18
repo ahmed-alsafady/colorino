@@ -36,12 +36,13 @@ Schema: [`schemas/drawing-v1.schema.json`](schemas/drawing-v1.schema.json).
   "page_id": "drawn_3f9a0c1d2e4b",
   "page_version": 2,
   "lines": [{ "width": 12, "points": [[300, 300], [900, 300], [900, 900]] }],
+  "built_lines": [{ "width": 12, "points": [[300, 300], [900, 300]] }],
   "created_at": "2026-12-18T18:00:00Z",
   "updated_at": "2026-12-18T18:05:00Z"
 }
 ```
 
-`page_version` is the `version` of the built page, `0` before the first build. Unknown fields are kept when the app rewrites the file.
+`page_version` is the `version` of the built page, `0` before the first build. `built_lines` (optional, same shape as `lines`) are the lines the built page was made from; it is absent before the first build and is what section 6 calls the old drawing. Unknown fields are kept when the app rewrites the file.
 
 ## 4. Finding the shapes
 
@@ -90,13 +91,13 @@ If the region paths together have more than 30,000 coordinate pairs, sections 4.
 
 After coloring, the child may go back to the pencil (**Draw more**). Tapping Color it! again builds the page again with `page_version` one higher, and moves the saved coloring across:
 
-1. Label the grid of the old drawing and of the new one (section 4, same `c` for both: the new drawing's).
+1. Label the grid of the old drawing (`built_lines`) and of the new one (section 4, same `c` for both: the new drawing's).
 2. Each new region takes the fill of the old region that shares the most cells with it (ties: the lower old region number). Old region cells under the page background count as the background.
 3. Each brush or eraser stroke moves to the new region that shares the most cells with its old region; a stroke whose old region shares no cell with any new region is moved to `orphaned` (artwork format §5).
 4. The page background keeps its fill and strokes.
 5. The artwork is saved with the new `illustration_version` before the new page is opened.
 
-If nothing was drawn or erased since the last build, Color it! opens the existing page without building it again.
+If `lines` equal `built_lines` (nothing was drawn or erased since the last build), Color it! opens the existing page without building it again.
 
 ## 7. Privacy and sharing
 

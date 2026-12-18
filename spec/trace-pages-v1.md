@@ -63,7 +63,7 @@ Fixtures: [`fixtures/trace/guides.json`](fixtures/trace/guides.json) give dot po
 
 The child's touches leave **ink** (24 units wide, `#6A4FE0`), kept as polylines in SVG units. Each line has hidden **checkpoints**: its spaced points with `D = 12`. A checkpoint is **covered** when some ink segment (or a one-point ink dot) lies within 40 units of it, measured as in drawn pages §4.1. A line is **traced** when `covered · 100 ≥ 85 · checkpoints`.
 
-Only ink drawn while a line is current counts for that line. The app checks after each ink stroke ends. A traced line turns solid, and the next line becomes current. When the last line is traced the page is **finished**: the ink fades out, the page's own line art fades in, Rino celebrates, and the page opens for coloring.
+Only ink drawn while a line is current counts for that line. The app checks after each ink stroke ends. A traced line turns solid, and the next line becomes current. When the last line is traced the page is **finished**: Rino celebrates and the page opens for coloring, showing its own clean line art in place of the ink.
 
 A **Skip** button opens the page for coloring at any time. Undo removes the last ink stroke of the current line. Trace progress is not saved; the coloring is saved like any page's.
 

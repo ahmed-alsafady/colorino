@@ -65,3 +65,29 @@ describe('drawn page regions (spec/fixtures/drawn/regions.json)', () => {
     expect(grid.regionCount).toBe(5);
   });
 });
+
+describe('drawing.json schema', () => {
+  const valid = {
+    drawing_version: 1,
+    page_id: 'drawn_3f9a0c1d2e4b',
+    page_version: 2,
+    lines: [{ width: 12, points: [[300, 300], [900, 300], [900, 900]] }],
+    built_lines: [{ width: 12, points: [[300, 300], [900, 300]] }],
+    created_at: '2026-12-18T18:00:00Z',
+    updated_at: '2026-12-18T18:05:00Z',
+  };
+
+  it('accepts the spec example, with and without built_lines', async () => {
+    const { validator } = await import('../src/schemas.js');
+    const check = validator('drawing-v1');
+    expect(check(valid)).toBe(true);
+    const { built_lines: _unused, ...first } = valid;
+    expect(check({ ...first, page_version: 0 })).toBe(true);
+  });
+
+  it('rejects a pen width the app never uses in built_lines too', async () => {
+    const { validator } = await import('../src/schemas.js');
+    const check = validator('drawing-v1');
+    expect(check({ ...valid, built_lines: [{ width: 7, points: [[1, 1]]}] })).toBe(false);
+  });
+});

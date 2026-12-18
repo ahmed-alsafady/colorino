@@ -5,6 +5,10 @@ import SwiftUI
 enum Route: Hashable {
     case book(String)
     case page(String)
+    /// A drawing of the child's own on the blank page (ADR 017).
+    case drawing(String)
+    /// A trace-the-dots page, before it is colored (ADR 017).
+    case trace(String)
 }
 
 /// The Color tab: the logo, a hello from Rino with a surprise page, pages

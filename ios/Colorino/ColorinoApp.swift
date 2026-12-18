@@ -1,5 +1,6 @@
 import ArtworkStorage
 import ContentCatalog
+import DrawTrace
 import NamePages
 import SwiftUI
 
@@ -11,6 +12,7 @@ struct ColorinoApp: App {
     @State private var sound: SoundPlayer
     @State private var library: PageLibrary
     @State private var names: NamePageLibrary
+    @State private var draw: DrawLibrary
     @State private var gate: ParentGate
     @State private var shop: Shop
     @State private var navigator: AppNavigator
@@ -25,8 +27,9 @@ struct ColorinoApp: App {
 
         let root = try? ArtworkStore.defaultRoot()
         let namesRoot = try? NamePageStore.defaultRoot()
+        let drawingsRoot = try? DrawingStore.defaultRoot()
         if launch.resetArtworks {
-            for folder in [root, namesRoot].compactMap({ $0 }) {
+            for folder in [root, namesRoot, drawingsRoot].compactMap({ $0 }) {
                 try? FileManager.default.removeItem(at: folder)
             }
         }
@@ -47,7 +50,18 @@ struct ColorinoApp: App {
         _library = State(initialValue: library)
         let names = NamePageLibrary(store: namesRoot.map { NamePageStore(root: $0) })
         _names = State(initialValue: names)
-        names.onChange = { [weak names, weak library] in library?.extraPages = names?.pages ?? [:] }
+        let draw = DrawLibrary(store: drawingsRoot.map { DrawingStore(root: $0) })
+        _draw = State(initialValue: draw)
+        // Name pages, trace pages and the child's drawings are pages too.
+        let refreshExtraPages = { [weak names, weak draw, weak library] in
+            library?.extraPages = (names?.pages ?? [:]).merging(draw?.pages ?? [:]) { first, _ in first }
+        }
+        names.onChange = refreshExtraPages
+        draw.onPageBuilt = { [weak library] id in
+            library?.pageChanged(id)
+            refreshExtraPages()
+        }
+        library.extraPages = draw.pages
         _gate = State(initialValue: ParentGate(alwaysOpen: launch.skipParentalGate))
         let catalog = Catalog.loadBundled()
         self.catalog = catalog
@@ -75,6 +89,7 @@ struct ColorinoApp: App {
                 .environment(sound)
                 .environment(library)
                 .environment(names)
+                .environment(draw)
                 .environment(gate)
                 .environment(shop)
                 .environment(navigator)
@@ -123,7 +138,7 @@ struct LaunchOptions {
         skipParentalGate = arguments.contains("--skip-parental-gate")
         // Open straight onto a page: --open-page dinosaur_001
         openPage = value(after: "--open-page")
-        // Start on a tab: --tab books | art | shop
+        // Start on a tab: --tab books | draw | art | shop
         tab = value(after: "--tab").flatMap(AppTab.init(rawValue:))
         // Buy from an in-memory store instead of StoreKit, optionally owning
         // some products already: --fake-store --owned app.colorino.ios.pack.ocean
@@ -133,9 +148,9 @@ struct LaunchOptions {
     }
 }
 
-/// The four tabs (ADR 013).
+/// The tabs (ADR 013; Draw from ADR 017).
 enum AppTab: String, Hashable {
-    case color, books, art, shop
+    case color, books, draw, art, shop
 }
 
 /// Which tab is showing and each tab's stack of screens.
@@ -145,6 +160,7 @@ final class AppNavigator {
     var tab: AppTab
     var colorPath: [Route] = []
     var booksPath: [Route] = []
+    var drawPath: [Route] = []
     var artPath: [Route] = []
     /// The pack the shop should point at after a child asked a grown-up.
     var highlightedPack: String?
@@ -160,7 +176,23 @@ final class AppNavigator {
             tab = .color
             colorPath.append(route)
         case .books: booksPath.append(route)
+        case .draw: drawPath.append(route)
         case .art: artPath.append(route)
+        }
+    }
+
+    /// Swaps the screen on top of the current tab's stack for another, so
+    /// Back goes where it went before (drawing to coloring and back).
+    func replaceTop(with route: Route) {
+        func swap(_ path: inout [Route]) {
+            if !path.isEmpty { path.removeLast() }
+            path.append(route)
+        }
+        switch tab {
+        case .color, .shop: swap(&colorPath)
+        case .books: swap(&booksPath)
+        case .draw: swap(&drawPath)
+        case .art: swap(&artPath)
         }
     }
 
@@ -174,6 +206,7 @@ struct RootView: View {
     let catalog: Catalog
     let launch: LaunchOptions
     @Environment(NamePageLibrary.self) private var names
+    @Environment(DrawLibrary.self) private var draw
     @Environment(PageLibrary.self) private var library
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
@@ -197,6 +230,12 @@ struct RootView: View {
                 }
                 .tabItem { Label(lang.text("Books"), systemImage: "books.vertical.fill") }
                 .tag(AppTab.books)
+
+                NavigationStack(path: $navigator.drawPath) {
+                    DrawHomeScreen().routes(catalog)
+                }
+                .tabItem { Label(lang.text("Draw"), systemImage: "pencil.and.scribble") }
+                .tag(AppTab.draw)
 
                 NavigationStack(path: $navigator.artPath) {
                     MyArtScreen(catalog: catalog).routes(catalog)
@@ -227,7 +266,7 @@ struct RootView: View {
         .task { await shop.start() }
         .task {
             await names.start()
-            library.extraPages = names.pages
+            library.extraPages = names.pages.merging(draw.pages) { first, _ in first }
         }
         .onAppear {
             if launch.skipSplash { showingSplash = false }
@@ -262,6 +301,10 @@ private struct RouteDestinations: ViewModifier {
                 } else {
                     LockedPageScreen(pageID: id, catalog: catalog)
                 }
+            case let .drawing(id):
+                DrawingScreen(pageID: id)
+            case let .trace(id):
+                TraceScreen(pageID: id)
             }
         }
     }
