@@ -53,8 +53,9 @@ struct ColorinoApp: App {
         let draw = DrawLibrary(store: drawingsRoot.map { DrawingStore(root: $0) })
         _draw = State(initialValue: draw)
         // Name pages, trace pages and the child's drawings are pages too.
-        let refreshExtraPages = { [weak names, weak draw, weak library] in
-            library?.extraPages = (names?.pages ?? [:]).merging(draw?.pages ?? [:]) { first, _ in first }
+        let refreshExtraPages: () -> Void = { [weak names, weak draw, weak library] in
+            guard let library else { return }
+            library.extraPages = (names?.pages ?? [:]).merging(draw?.pages ?? [:]) { first, _ in first }
         }
         names.onChange = refreshExtraPages
         draw.onPageBuilt = { [weak library] id in
