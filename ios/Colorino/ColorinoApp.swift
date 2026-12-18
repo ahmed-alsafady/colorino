@@ -213,6 +213,7 @@ struct RootView: View {
     @Environment(Shop.self) private var shop
     @Environment(AppNavigator.self) private var navigator
     @Environment(LanguageService.self) private var lang
+    @Environment(SettingsStore.self) private var settings
     @State private var showingSplash = true
 
     var body: some View {
@@ -270,7 +271,9 @@ struct RootView: View {
             library.extraPages = names.pages.merging(draw.pages) { first, _ in first }
         }
         .onAppear {
-            if launch.skipSplash { showingSplash = false }
+            // Opening animation off in the parent area: no splash view at all,
+            // so Home shows without waiting for the splash to hand over.
+            if launch.skipSplash || (launch.splashVariant == nil && !settings.openingAnimation) { showingSplash = false }
             if let page = launch.openPage, navigator.colorPath.isEmpty {
                 navigator.tab = .color
                 if let book = catalog.book(containing: page) {

@@ -100,16 +100,18 @@ final class DrawTraceUITests: XCTestCase {
     @MainActor
     func testJoiningTheDotsFinishesThePage() throws {
         let app = ColoringUITests.launch(["--tab", "draw", "--celebration-hold"], page: nil)
+        XCTAssertTrue(element(app, "draw.blank").waitForExistence(timeout: 15))
+        // The kite is on the 1-2-3 shelf further down; the grid only makes
+        // cards near the screen, so scroll until it is there and on screen.
         let card = element(app, "draw.trace.trace_kite")
-        XCTAssertTrue(card.waitForExistence(timeout: 15))
-        // The kite is on the 1-2-3 shelf, further down.
+        let window = app.windows.firstMatch.frame
         var tries = 0
         // A frame check: asking an off-screen card whether it is hittable fails the test.
-        let window = app.windows.firstMatch.frame
-        while !window.insetBy(dx: 0, dy: 90).contains(card.frame), tries < 5 {
+        while !(card.exists && window.insetBy(dx: 0, dy: 90).contains(card.frame)), tries < 6 {
             app.swipeUp()
             tries += 1
         }
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "No 1-2-3 trace pages on the Draw tab")
         card.tap()
         let canvas = element(app, "trace.canvas")
         XCTAssertTrue(canvas.waitForExistence(timeout: 10))

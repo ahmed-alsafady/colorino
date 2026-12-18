@@ -286,6 +286,9 @@ final class ColoringUITests: XCTestCase {
         let confirm = app.buttons["Start over"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
+        // The page clears once the confirmation has gone away.
+        let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "not colored"), object: element(app, "region.body"))
+        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "Start over did not clear the page")
         XCTAssertEqual(value("body"), "not colored")
         XCTAssertEqual(value("head"), "not colored")
 
