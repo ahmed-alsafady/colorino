@@ -1,6 +1,7 @@
 import ArtworkStorage
 import ColoringCore
 import ColoringRender
+import DrawTrace
 import SwiftUI
 
 /// The coloring screen: a top bar (back, title, color idea, missed spots, print), the page, the
@@ -63,6 +64,7 @@ struct ColoringPage: View {
     @Environment(SoundPlayer.self) private var sound
     @Environment(ParentGate.self) private var gate
     @Environment(AppNavigator.self) private var navigator
+    @Environment(DrawLibrary.self) private var draw
     @State private var printing = false
     @State private var celebrating = 0
     @State private var showingIdea = false
@@ -136,7 +138,7 @@ struct ColoringPage: View {
         .onChange(of: model.historyEvents) { sound.play(.swoosh) }
         .sensoryFeedback(trigger: model.fillEvents) { _, _ in settings.haptics ? .impact(weight: .light) : nil }
         .sheet(isPresented: $printing) {
-            PrintSheet(model: model)
+            PrintSheet(model: model, tracePage: draw.tracePage(model.manifest.illustrationID))
         }
     }
 

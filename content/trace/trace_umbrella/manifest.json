@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_umbrella",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_umbrella.svg",
+  "svg_sha256": "65b08eea96b33301f60f00159873c40b3c88c53f4ecdb3314feed9bdb1a56470",
+  "title": {
+    "en": "Trace an Umbrella",
+    "ar": "ارسم المظلة"
+  },
+  "regions": [
+    {
+      "id": "umbrella",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
+      "label": {
+        "en": "Umbrella",
+        "ar": "المظلة"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

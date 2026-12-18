@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_car",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_car.svg",
+  "svg_sha256": "d04bde2fcf5cc7da55d7163c2af1bb1ffaed6b134f3b9f074875f04adee3e5b2",
+  "title": {
+    "en": "Trace a Car",
+    "ar": "ارسم السيارة"
+  },
+  "regions": [
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Car",
+        "ar": "السيارة"
+      }
+    },
+    {
+      "id": "wheel_1",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
+      "label": {
+        "en": "Wheel 1",
+        "ar": "العجلة ١"
+      }
+    },
+    {
+      "id": "wheel_2",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
+      "label": {
+        "en": "Wheel 2",
+        "ar": "العجلة ٢"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

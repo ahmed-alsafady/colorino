@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_fish_numbers",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_fish_numbers.svg",
+  "svg_sha256": "c8be4d264f76d2042956bb444a34b78308aaf986be94ae63b368cda55f18a58d",
+  "title": {
+    "en": "Connect the Fish",
+    "ar": "صِل نقاط السمكة"
+  },
+  "regions": [
+    {
+      "id": "fish",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Fish",
+        "ar": "السمكة"
+      }
+    },
+    {
+      "id": "eye",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
+      "label": {
+        "en": "Eye",
+        "ar": "العين"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

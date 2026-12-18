@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_balloon",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_balloon.svg",
+  "svg_sha256": "c5ceb921e86182453f57a3ee2d5e28b0ce43f49cb7954a4375c2d28ace8c6576",
+  "title": {
+    "en": "Trace a Balloon",
+    "ar": "ارسم البالون"
+  },
+  "regions": [
+    {
+      "id": "balloon",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Balloon",
+        "ar": "البالون"
+      }
+    },
+    {
+      "id": "knot",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Knot",
+        "ar": "العقدة"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

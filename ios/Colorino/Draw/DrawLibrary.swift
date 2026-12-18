@@ -92,6 +92,7 @@ final class DrawLibrary {
     @ObservationIgnored private var traceCache: [String: TracePage] = [:]
 
     func tracePage(_ pageID: String) -> TracePage? {
+        guard pageID.hasPrefix("trace_") else { return nil }
         if let cached = traceCache[pageID] { return cached }
         let page = loadTracePage(pageID)
         traceCache[pageID] = page

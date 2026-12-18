@@ -67,6 +67,10 @@ The child's touches leave **ink** (24 units wide, `#6A4FE0`), kept as polylines 
 
 Only ink drawn while a line is current counts for that line. The app checks after each ink stroke ends. A traced line turns solid, and the next line becomes current. When the last line is traced the page is **finished**: Rino celebrates and the page opens for coloring, showing its own clean line art in place of the ink.
 
+**Show me how.** When a trace page opens, and again each time the next line becomes current, a finger travels the current line from its start at a steady pace (`min(3, max(1.2, length / 600))` seconds), leaving a soft trail, then everything fades out over 0.6 s. It never counts as ink, and it clears at once when the child touches the page. The automatic plays are skipped under Reduce Motion; a **Show me how** button replays it at any time.
+
+**Print and share.** Behind the parental gate, the trace page's print sheet offers the usual colored and blank pages plus **Dots to trace on paper**: an A4 PDF of the page's dots (or numbered stops) with green starts, to print or save and share.
+
 A **Skip** button opens the page for coloring at any time. Undo removes the last ink stroke of the current line. Trace progress is not saved; the coloring is saved like any page's.
 
 Fixtures: `fixtures/trace/guides.json` `coverage` gives strokes against one line and the expected covered count, total and result (exact).

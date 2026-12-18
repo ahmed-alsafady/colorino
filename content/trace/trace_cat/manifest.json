@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_cat",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_cat.svg",
+  "svg_sha256": "e73938736e484d5d156e63527b4d96a2657aee290545dff6d5a2f7d35f992842",
+  "title": {
+    "en": "Trace a Cat",
+    "ar": "ارسم القطة"
+  },
+  "regions": [
+    {
+      "id": "ears",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Ears",
+        "ar": "الأذنان"
+      }
+    },
+    {
+      "id": "face",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Face",
+        "ar": "الوجه"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

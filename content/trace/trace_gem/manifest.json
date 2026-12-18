@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_gem",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_gem.svg",
+  "svg_sha256": "a7f6a2d5511dbd64152c19353863179f422098caabf11be926dd6a221360c3a9",
+  "title": {
+    "en": "Connect the Gem",
+    "ar": "صِل نقاط الجوهرة"
+  },
+  "regions": [
+    {
+      "id": "top",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
+      "label": {
+        "en": "Top",
+        "ar": "الأعلى"
+      }
+    },
+    {
+      "id": "bottom",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Bottom",
+        "ar": "الأسفل"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

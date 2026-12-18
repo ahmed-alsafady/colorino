@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_ice_cream",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_ice_cream.svg",
+  "svg_sha256": "8f2afef1e5364087b91a973dcec86831dba71666d15a1840c2031cc310b8f9c1",
+  "title": {
+    "en": "Trace an Ice Cream",
+    "ar": "ارسم الآيس كريم"
+  },
+  "regions": [
+    {
+      "id": "cone",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
+      "label": {
+        "en": "Cone",
+        "ar": "البسكويتة"
+      }
+    },
+    {
+      "id": "scoop",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Ice cream",
+        "ar": "الآيس كريم"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}
