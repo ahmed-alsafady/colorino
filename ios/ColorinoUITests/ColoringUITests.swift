@@ -152,7 +152,15 @@ final class ColoringUITests: XCTestCase {
         XCTAssertFalse(app.buttons["palette.recent.2"].exists)
         XCTAssertLessThan(first.frame.minX, app.buttons["palette.red"].frame.minX, "recent colors come first")
 
-        // Tapping a recent color chooses it.
+        // Tapping a recent color chooses it. Choosing orange may have scrolled
+        // the palette past the recent colors: scroll back to them first.
+        let palette = app.scrollViews.containing(.button, identifier: "palette.red").firstMatch
+        var tries = 0
+        while !palette.frame.contains(second.frame), tries < 6 {
+            palette.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: palette.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)))
+            tries += 1
+        }
         second.tap()
         Self.tapCenter(element(app, "region.belly"))
         XCTAssertEqual(element(app, "region.belly").value as? String, "#E63946")
