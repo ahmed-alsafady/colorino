@@ -21,6 +21,7 @@ struct NameMakerScreen: View {
     @State private var first = ""
     @State private var second = ""
     @State private var templateID = ""
+    @State private var fontID = NameFont.defaultID
     @State private var templates: [NameTemplate] = []
     /// A small picture of each template's decorations, for the style picker.
     @State private var thumbnails: [String: CGImage] = [:]
@@ -57,6 +58,18 @@ struct NameMakerScreen: View {
                         HStack(spacing: Brand.Spacing.s) {
                             ForEach(templates.filter { $0.names == count }, id: \.templateID) { t in
                                 styleCard(t)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+
+                    Text(lang.text("Choose the letters"))
+                        .brandFont(.label)
+                        .foregroundStyle(Brand.plum)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: Brand.Spacing.s) {
+                            ForEach(availableFonts) { font in
+                                fontCard(font)
                             }
                         }
                         .padding(.vertical, 2)
@@ -124,12 +137,59 @@ struct NameMakerScreen: View {
         .onChange(of: count) { _, new in
             templateID = templates.first { $0.names == new }?.templateID ?? ""
         }
-        .task(id: Input(names: typed, template: templateID)) { await refresh() }
+        .onChange(of: typedScript) { _, _ in
+            if !availableFonts.contains(where: { $0.id == fontID }) { fontID = NameFont.defaultID }
+        }
+        .task(id: Input(names: typed, template: templateID, font: fontID)) { await refresh() }
     }
 
     private struct Input: Equatable {
         let names: [String]
         let template: String
+        let font: String
+    }
+
+    /// Arabic as soon as the typed names hold an Arabic letter.
+    private var typedScript: NameScript {
+        typed.joined().unicodeScalars.contains { (0x0600 ... 0x06FF).contains($0.value) } ? .arabic : .latin
+    }
+
+    /// English-only fonts are hidden for Arabic names.
+    private var availableFonts: [NameFont] {
+        NameFont.all.filter { $0.scripts.contains(typedScript) }
+    }
+
+    private func fontCard(_ font: NameFont) -> some View {
+        let selected = fontID == font.id
+        let typedName = first.trimmingCharacters(in: .whitespaces)
+        let sample = typedName.isEmpty ? (typedScript == .arabic || lang.code == "ar" && font.scripts.contains(.arabic) ? "أبج" : "Abc") : typedName
+        let title = lang.code == "ar" ? font.titleAR : font.titleEN
+        return Button {
+            fontID = font.id
+        } label: {
+            VStack(spacing: Brand.Spacing.xs) {
+                Text(sample)
+                    .font(.custom(font.postScriptName, size: 30))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .foregroundStyle(Brand.plum)
+                    .frame(width: 120, height: 64)
+                    .background(RoundedRectangle(cornerRadius: Brand.Radius.small).fill(Brand.white))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Brand.Radius.small)
+                            .stroke(selected ? Brand.grape : Brand.neutralEdge, lineWidth: selected ? 4 : 1.5)
+                    )
+                Text(title)
+                    .brandFont(.caption)
+                    .foregroundStyle(selected ? Brand.grape : Brand.plum)
+            }
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("maker.font.\(font.id)")
     }
 
     private func nameField(_ title: String, text: Binding<String>, id: String) -> some View {
@@ -217,7 +277,7 @@ struct NameMakerScreen: View {
         }
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
-        switch await names.makeDraft(names: typed, templateID: templateID) {
+        switch await names.makeDraft(names: typed, templateID: templateID, fontID: fontID) {
         case let .success(made):
             guard !Task.isCancelled else { return }
             draft = made

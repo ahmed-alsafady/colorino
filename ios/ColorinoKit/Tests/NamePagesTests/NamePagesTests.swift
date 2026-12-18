@@ -375,6 +375,51 @@ struct NamePageGeneratorTests {
         #expect(try Repo.template("name_stars").template.style == .plain)
     }
 
+    // MARK: Fonts (spec §5.5)
+
+    @Test func everyNameFontIsBundledAndLicensed() throws {
+        #expect(NameFont.all.map(\.id) == ["baloo", "lemonada", "marhey", "sniglet", "luckiest"])
+        #expect(NameFont.all.first?.id == NameFont.defaultID)
+        let fonts = Repo.url("ios/Colorino/Resources/Fonts")
+        for font in NameFont.all {
+            #expect(FileManager.default.fileExists(atPath: fonts.appendingPathComponent("\(font.file).ttf").path), "\(font.id)")
+            _ = try NamePageGenerator(fontURL: fonts.appendingPathComponent("\(font.file).ttf"))
+        }
+    }
+
+    @Test(arguments: NameFont.all.map(\.id))
+    func everyFontDrawsEveryStyle(fontID: String) throws {
+        let font = try #require(NameFont.font(fontID))
+        let generator = try NamePageGenerator(fontURL: Repo.url("ios/Colorino/Resources/Fonts/\(font.file).ttf"))
+        for template in ["name_stars", "name_space", "name_balloon_letters", "name_patterns"] {
+            let bundle = try Repo.template(template)
+            var names = [("Layan", "latin")]
+            if font.scripts.contains(.arabic) { names.append(("ليان", "arabic")) }
+            for (name, script) in names {
+                let id = "name_test_font_\(fontID)_\(template.dropFirst(5))_\(script)"
+                let page = try generator.generate(pageID: id, names: [checked(name)], template: bundle)
+                let document = try ProfileReader.read(page.svg)
+                #expect(document.regionIDs.contains("name1_letter_01"), "\(id)")
+                Self.export(page)
+            }
+        }
+    }
+
+    @Test func latinOnlyFontRefusesArabic() throws {
+        let generator = try NamePageGenerator(fontURL: Repo.url("ios/Colorino/Resources/Fonts/Sniglet-ExtraBold.ttf"))
+        #expect(throws: NamePageError.name(.invalidCharacter)) {
+            try generator.generate(pageID: "name_test_x", names: [checked("ليان")], template: Repo.template("name_stars"))
+        }
+    }
+
+    @Test func recordsWithoutAFontReadAsTheDefault() throws {
+        let json = #"{"name_page_version":1,"page_id":"name_free_dima","template":"name_stars","template_version":1,"names":["Dima"],"script":"latin","source":"free","created_at":"2026-12-17T20:00:00Z"}"#
+        let record = try JSONDecoder().decode(NamePageRecord.self, from: Data(json.utf8))
+        #expect(record.font == "baloo")
+        let mine = NamePageRecord(pageID: "name_u_000000000000", template: "name_sea", templateVersion: 1, names: ["Sam"], script: .latin, source: .purchase, createdAt: Date(), font: "sniglet")
+        #expect(try JSONDecoder().decode(NamePageRecord.self, from: JSONEncoder().encode(mine)) == mine)
+    }
+
     @Test func wrongNameCount() throws {
         let bundle = try Repo.template("name_hearts_pair")
         #expect(throws: NamePageError.wrongNameCount) {

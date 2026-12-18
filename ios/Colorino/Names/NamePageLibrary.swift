@@ -22,11 +22,15 @@ final class NamePageLibrary {
     /// The store products for a one-name and a two-name page (ADR 014).
     static let productIDs: [Int: String] = [1: "app.colorino.ios.name.one", 2: "app.colorino.ios.name.two"]
 
-    /// What generating needs, loaded once: the font, the templates and the blocklist.
+    /// What generating needs, loaded once: the fonts, the templates and the blocklist.
     struct Tools: Sendable {
-        let generator: NamePageGenerator
+        /// One generator per `NameFont.id`.
+        let generators: [String: NamePageGenerator]
         let templates: [NameTemplateBundle]
         let blocklist: NameBlocklist
+
+        var defaultGenerator: NamePageGenerator? { generators[NameFont.defaultID] }
+        func generator(_ fontID: String) -> NamePageGenerator? { generators[fontID] }
 
         func template(_ id: String) -> NameTemplateBundle? { templates.first { $0.template.templateID == id } }
     }
@@ -75,17 +79,20 @@ final class NamePageLibrary {
     /// Loads the generator and templates once (off the main thread).
     func loadTools() async -> Tools? {
         if let tools { return tools }
-        guard let fontURL = bundle.url(forResource: "BalooBhaijaan2-ExtraBold", withExtension: "ttf"),
-              let folder = bundle.resourceURL?.appendingPathComponent("name-templates")
-        else { return nil }
+        guard let folder = bundle.resourceURL?.appendingPathComponent("name-templates") else { return nil }
+        let fontURLs = NameFont.all.compactMap { font in bundle.url(forResource: font.file, withExtension: "ttf").map { (font.id, $0) } }
         let blocklist = bundle.url(forResource: "blocklist", withExtension: "json", subdirectory: "names")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? NameBlocklist.decode($0) } ?? .empty
         let loaded = await Task.detached(priority: .userInitiated) { () -> Tools? in
-            guard let generator = try? NamePageGenerator(fontURL: fontURL) else { return nil }
+            var generators: [String: NamePageGenerator] = [:]
+            for (id, url) in fontURLs {
+                generators[id] = try? NamePageGenerator(fontURL: url)
+            }
+            guard generators[NameFont.defaultID] != nil else { return nil }
             let ids = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted()
             let templates = ids.compactMap { try? NameTemplateBundle.load(folder: folder.appendingPathComponent($0)) }
-            return Tools(generator: generator, templates: templates, blocklist: blocklist)
+            return Tools(generators: generators, templates: templates, blocklist: blocklist)
         }.value
         tools = loaded
         return loaded
@@ -98,11 +105,14 @@ final class NamePageLibrary {
         let page: GeneratedNamePage
         let names: [CheckedName]
         let template: NameTemplateBundle
+        let fontID: String
     }
 
     /// Checks the names and builds the page in memory, for the preview.
-    func makeDraft(names raw: [String], templateID: String, pageID: String? = nil) async -> Result<Draft, NameError> {
-        guard let tools = await loadTools(), let template = tools.template(templateID) else { return .failure(.invalidCharacter) }
+    func makeDraft(names raw: [String], templateID: String, fontID: String = NameFont.defaultID, pageID: String? = nil) async -> Result<Draft, NameError> {
+        guard let tools = await loadTools(), let template = tools.template(templateID),
+              let generator = tools.generator(fontID)
+        else { return .failure(.invalidCharacter) }
         return await Task.detached(priority: .userInitiated) { () -> Result<Draft, NameError> in
             var checked: [CheckedName] = []
             for name in raw {
@@ -112,8 +122,8 @@ final class NamePageLibrary {
                 }
             }
             do {
-                let page = try tools.generator.generate(pageID: pageID ?? NamePageStore.newPageID(), names: checked, template: template)
-                return .success(Draft(page: page, names: checked, template: template))
+                let page = try generator.generate(pageID: pageID ?? NamePageStore.newPageID(), names: checked, template: template)
+                return .success(Draft(page: page, names: checked, template: template, fontID: fontID))
             } catch let NamePageError.name(reason) {
                 return .failure(reason)
             } catch {
@@ -129,13 +139,15 @@ final class NamePageLibrary {
         let pageID: String
         let names: [String]
         let template: String
+        /// Missing in requests saved before fonts could be chosen.
+        let font: String?
     }
 
     private var pendingFolder: URL? { store?.root.appendingPathComponent(".pending", isDirectory: true) }
 
     func remember(_ draft: Draft, token: UUID) {
         guard let folder = pendingFolder else { return }
-        let request = Request(token: token, pageID: draft.page.pageID, names: draft.names.map(\.name), template: draft.template.template.templateID)
+        let request = Request(token: token, pageID: draft.page.pageID, names: draft.names.map(\.name), template: draft.template.template.templateID, font: draft.fontID)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? JSONEncoder().encode(request).write(to: folder.appendingPathComponent("\(token.uuidString).json"), options: .atomic)
     }
@@ -156,7 +168,8 @@ final class NamePageLibrary {
         guard let store else { return false }
         let record = NamePageRecord(
             pageID: draft.page.pageID, template: draft.template.template.templateID, templateVersion: draft.template.template.version,
-            names: draft.names.map(\.name), script: draft.names[0].script, source: .purchase, createdAt: Date(), transactionID: transactionID
+            names: draft.names.map(\.name), script: draft.names[0].script, source: .purchase, createdAt: Date(), transactionID: transactionID,
+            font: draft.fontID
         )
         do {
             try store.save(draft.page, record: record)
@@ -179,7 +192,7 @@ final class NamePageLibrary {
             forget(token)
             return true
         }
-        guard case let .success(draft) = await makeDraft(names: request.names, templateID: request.template, pageID: request.pageID) else { return false }
+        guard case let .success(draft) = await makeDraft(names: request.names, templateID: request.template, fontID: request.font ?? NameFont.defaultID, pageID: request.pageID) else { return false }
         return savePurchased(draft, transactionID: transaction.transactionID, token: token)
     }
 
@@ -201,7 +214,7 @@ final class NamePageLibrary {
                 if case let .success(c) = NameRules.check(name, names: entry.names.count, blocklist: tools.blocklist) { checked.append(c) }
             }
             guard checked.count == entry.names.count,
-                  let page = try? tools.generator.generate(pageID: entry.pageID, names: checked, template: bundle)
+                  let page = try? tools.defaultGenerator?.generate(pageID: entry.pageID, names: checked, template: bundle)
             else { continue }
             let record = NamePageRecord(
                 pageID: entry.pageID, template: bundle.template.templateID, templateVersion: bundle.template.version,
