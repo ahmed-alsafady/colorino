@@ -46,19 +46,19 @@ export const COLOR_IDEAS: Record<string, ColorIdeas> = {
   // Animal friends
   cat_001: {
     background: c.lightYellow,
-    regions: { cushion: c.lavender, tail: c.orange, body: c.orange, belly: c.peach, paws: c.peach, ears: c.orange, inner_ears: c.pink, head: c.orange, eyes: c.green, nose: c.pink },
+    regions: { cushion: c.lavender, tail: c.orange, body: c.orange, belly: c.peach, paws: c.peach, ears: c.orange, inner_ears: c.pink, head: c.orange, eyes: c.white, nose: c.pink },
   },
   dinosaur_001: {
     background: c.sky,
-    regions: { tail: c.lightGreen, body: c.lightGreen, belly: c.lightYellow, spots: c.teal, feet: c.green, head: c.lightGreen, eyes: c.black },
+    regions: { tail: c.lightGreen, body: c.lightGreen, belly: c.lightYellow, spots: c.teal, feet: c.green, head: c.lightGreen, eyes: c.white },
   },
   fish_001: {
     background: c.sky,
-    regions: { sand: c.lightYellow, seaweed: c.green, bubbles: c.white, tail: c.orange, fins: c.orange, body: c.yellow, stripes: c.orange, eye: c.black },
+    regions: { sand: c.lightYellow, seaweed: c.green, bubbles: c.white, tail: c.orange, fins: c.orange, body: c.yellow, stripes: c.orange, eye: c.white },
   },
   owl_001: {
     background: c.darkBlue,
-    regions: { branch: c.brown, leaves: c.green, tufts: c.skin4, body: c.skin4, belly: c.skin2, wings: c.brown, eye_patches: c.lightYellow, eyes: c.black, beak: c.orange, feet: c.orange },
+    regions: { branch: c.brown, leaves: c.green, tufts: c.skin4, body: c.skin4, belly: c.skin2, wings: c.brown, eye_patches: c.lightYellow, eyes: c.white, beak: c.orange, feet: c.orange },
   },
   // Garden and sky
   flower_001: {
@@ -110,15 +110,15 @@ export const COLOR_IDEAS: Record<string, ColorIdeas> = {
   // Geo zoo
   fox_001: {
     background: c.lightYellow,
-    regions: { sun: c.yellow, hills: c.lightGreen, tail: c.orange, tail_tip: c.white, body: c.orange, chest: c.white, paws: c.brown, ears: c.orange, inner_ears: c.peach, head: c.orange, muzzle: c.white, eyes: c.black, nose: c.black },
+    regions: { sun: c.yellow, hills: c.lightGreen, tail: c.orange, tail_tip: c.white, body: c.orange, chest: c.white, paws: c.brown, ears: c.orange, inner_ears: c.peach, head: c.orange, muzzle: c.white, eyes: c.white, nose: c.black },
   },
   penguin_001: {
     background: c.sky,
-    regions: { snowflakes: c.white, icebergs: c.white, iceberg_shade: c.sky, sea: c.blue, ice_floe: c.white, feet: c.orange, wings: c.black, body: c.black, belly: c.white, face: c.white, scarf: c.red, scarf_stripes: c.yellow, eyes: c.black, cheeks: c.pink, beak: c.orange },
+    regions: { snowflakes: c.white, icebergs: c.white, iceberg_shade: c.sky, sea: c.blue, ice_floe: c.white, feet: c.orange, wings: c.black, body: c.black, belly: c.white, face: c.white, scarf: c.red, scarf_stripes: c.yellow, eyes: c.white, cheeks: c.pink, beak: c.orange },
   },
   whale_001: {
     background: c.lightYellow,
-    regions: { sun: c.yellow, clouds: c.white, spout: c.sky, drops: c.sky, waves_back: c.teal, tail: c.blue, body: c.blue, belly: c.sky, fin: c.darkBlue, eye: c.black, waves_middle: c.blue, waves_front: c.darkBlue },
+    regions: { sun: c.yellow, clouds: c.white, spout: c.sky, drops: c.sky, waves_back: c.teal, tail: c.blue, body: c.blue, belly: c.sky, fin: c.darkBlue, eye: c.white, waves_middle: c.blue, waves_front: c.darkBlue },
   },
   bear_001: {
     background: c.sky,
@@ -127,7 +127,7 @@ export const COLOR_IDEAS: Record<string, ColorIdeas> = {
   // Under the sea
   octopus_001: {
     background: c.sky,
-    regions: { fish: c.yellow, sand: c.lightYellow, coral: c.peach, starfish: c.orange, bubbles: c.white, tentacles: c.magenta, head: c.magenta, spots: c.pink, eyes: c.black, cheeks: c.pink },
+    regions: { fish: c.yellow, sand: c.lightYellow, coral: c.peach, starfish: c.orange, bubbles: c.white, tentacles: c.magenta, head: c.magenta, spots: c.pink, eyes: c.white, cheeks: c.pink },
   },
   turtle_001: {
     background: c.sky,
@@ -152,7 +152,7 @@ export const COLOR_IDEAS: Record<string, ColorIdeas> = {
   },
   robot_001: {
     background: c.lightYellow,
-    regions: { gears: c.grey, gear_middles: c.yellow, floor: c.lavender, antenna: c.grey, antenna_light: c.red, ears: c.blue, arms: c.sky, hands: c.grey, legs: c.sky, feet: c.blue, neck: c.grey, body: c.sky, panel: c.white, heart: c.red, buttons: c.yellow, head: c.sky, eyes: c.black, mouth: c.white },
+    regions: { gears: c.grey, gear_middles: c.yellow, floor: c.lavender, antenna: c.grey, antenna_light: c.red, ears: c.blue, arms: c.sky, hands: c.grey, legs: c.sky, feet: c.blue, neck: c.grey, body: c.sky, panel: c.white, heart: c.red, buttons: c.yellow, head: c.sky, eyes: c.white, mouth: c.white },
   },
   moonbase_001: {
     background: c.darkBlue,

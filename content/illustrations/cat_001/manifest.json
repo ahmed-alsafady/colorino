@@ -90,7 +90,7 @@
     {
       "id": "eyes",
       "default_color": "#FFFFFF",
-      "suggested_color": "#3FA34D",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Eyes",
         "ar": "العينان"

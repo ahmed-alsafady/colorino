@@ -99,7 +99,7 @@
     {
       "id": "eye",
       "default_color": "#FFFFFF",
-      "suggested_color": "#2B2B2B",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Eye",
         "ar": "العين"

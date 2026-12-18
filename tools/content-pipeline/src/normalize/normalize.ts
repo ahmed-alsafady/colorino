@@ -14,7 +14,7 @@ import { sha256Hex, type Manifest } from '../manifest/validate-manifest.js';
 export interface NormalizeOptions {
   illustrationId: string;
   version: number;
-  /** An existing manifest whose labels, colors, title and license are kept. */
+  /** An existing manifest whose labels, colors, color ideas, title and license are kept. */
   previousManifest?: Manifest;
 }
 
@@ -308,6 +308,8 @@ export function normalizeSvg(source: string, options: NormalizeOptions): Normali
       (id) => previousRegions.get(id) ?? { id, default_color: '#FFFFFF', label: { en: humanize(id), ar: '' } },
     ),
   };
+  // Color ideas (spec §13.1) live only in the manifest, so they carry over like labels do.
+  if (previous?.suggested_background) manifest.suggested_background = previous.suggested_background;
   if (previous?.retired_regions) manifest.retired_regions = previous.retired_regions;
   if (previous?.license) manifest.license = previous.license;
   for (const region of manifest.regions) {
