@@ -18,11 +18,14 @@ public struct IllustrationManifest: Decodable, Equatable, Sendable {
     public struct Region: Decodable, Equatable, Sendable {
         public let id: String
         public let defaultColor: RGBColor
+        /// The color idea for this region (spec §13.1), if the page has one.
+        public let suggestedColor: RGBColor?
         public let label: LocalizedText
 
         enum CodingKeys: String, CodingKey {
             case id, label
             case defaultColor = "default_color"
+            case suggestedColor = "suggested_color"
         }
 
         public init(from decoder: Decoder) throws {
@@ -34,7 +37,16 @@ public struct IllustrationManifest: Decodable, Equatable, Sendable {
                 throw DecodingError.dataCorruptedError(forKey: .defaultColor, in: c, debugDescription: "Not a #RRGGBB color: \(hex)")
             }
             defaultColor = color
+            suggestedColor = try IllustrationManifest.optionalColor(c, .suggestedColor)
         }
+    }
+
+    static func optionalColor<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) throws -> RGBColor? {
+        guard let hex = try c.decodeIfPresent(String.self, forKey: key) else { return nil }
+        guard let color = RGBColor(hex: hex) else {
+            throw DecodingError.dataCorruptedError(forKey: key, in: c, debugDescription: "Not a #RRGGBB color: \(hex)")
+        }
+        return color
     }
 
     public let illustrationID: String
@@ -43,6 +55,8 @@ public struct IllustrationManifest: Decodable, Equatable, Sendable {
     public let svgSHA256: String
     public let title: LocalizedText
     public let regions: [Region]
+    /// The color idea for the page background (spec §13.1), if any.
+    public let suggestedBackground: RGBColor?
     public let retiredRegions: [String]
     public let geometryCompatibleWith: [Int]
 
@@ -52,6 +66,7 @@ public struct IllustrationManifest: Decodable, Equatable, Sendable {
         case svgFile = "svg_file"
         case svgSHA256 = "svg_sha256"
         case retiredRegions = "retired_regions"
+        case suggestedBackground = "suggested_background"
         case geometryCompatibleWith = "geometry_compatible_with"
     }
 
@@ -63,6 +78,7 @@ public struct IllustrationManifest: Decodable, Equatable, Sendable {
         svgSHA256 = try c.decode(String.self, forKey: .svgSHA256)
         title = try c.decode(LocalizedText.self, forKey: .title)
         regions = try c.decode([Region].self, forKey: .regions)
+        suggestedBackground = try Self.optionalColor(c, .suggestedBackground)
         retiredRegions = try c.decodeIfPresent([String].self, forKey: .retiredRegions) ?? []
         geometryCompatibleWith = try c.decodeIfPresent([Int].self, forKey: .geometryCompatibleWith) ?? []
     }
@@ -74,6 +90,27 @@ public struct IllustrationManifest: Decodable, Equatable, Sendable {
     /// Default fill color per region id.
     public var defaultColors: [String: RGBColor] {
         Dictionary(uniqueKeysWithValues: regions.map { ($0.id, $0.defaultColor) })
+    }
+
+    // MARK: Color ideas (spec §13.1)
+
+    /// The page has color ideas: a colored preview and page colors to offer.
+    public var hasColorIdeas: Bool {
+        suggestedBackground != nil || regions.contains { $0.suggestedColor != nil }
+    }
+
+    /// Fills for the colored preview: each region's idea, or its default
+    /// color; the page background's idea when there is one.
+    public var colorIdeaFills: [String: RGBColor] {
+        var fills = Dictionary(uniqueKeysWithValues: regions.map { ($0.id, $0.suggestedColor ?? $0.defaultColor) })
+        if let suggestedBackground { fills[Identifier.background] = suggestedBackground }
+        return fills
+    }
+
+    /// The distinct color ideas: regions in paint order, then the background.
+    public var pageColors: [RGBColor] {
+        var seen = Set<RGBColor>()
+        return (regions.compactMap(\.suggestedColor) + [suggestedBackground].compactMap { $0 }).filter { seen.insert($0).inserted }
     }
 
     /// True when the SVG bytes are exactly the file this manifest describes.

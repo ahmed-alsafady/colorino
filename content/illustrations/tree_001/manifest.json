@@ -18,6 +18,7 @@
     {
       "id": "trunk",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Trunk",
         "ar": "الجذع"
@@ -26,6 +27,7 @@
     {
       "id": "leaves",
       "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
       "label": {
         "en": "Leaves",
         "ar": "الأوراق"
@@ -34,6 +36,7 @@
     {
       "id": "apples",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Apples",
         "ar": "التفاحات"
@@ -42,12 +45,14 @@
     {
       "id": "grass",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Grass",
         "ar": "العشب"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

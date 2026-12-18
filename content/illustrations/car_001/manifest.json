@@ -18,6 +18,7 @@
     {
       "id": "road",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Road",
         "ar": "الطريق"
@@ -26,6 +27,7 @@
     {
       "id": "car_body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Car body",
         "ar": "جسم السيارة"
@@ -34,6 +36,7 @@
     {
       "id": "windows",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Windows",
         "ar": "النوافذ"
@@ -42,6 +45,7 @@
     {
       "id": "lights",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Lights",
         "ar": "الأضواء"
@@ -50,6 +54,7 @@
     {
       "id": "wheels",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Wheels",
         "ar": "العجلات"
@@ -58,12 +63,14 @@
     {
       "id": "hubcaps",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Hubcaps",
         "ar": "أغطية العجلات"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

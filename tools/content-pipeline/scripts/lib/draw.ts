@@ -8,6 +8,7 @@
  * v1, so the files in content/ are the real masters; these scripts document
  * how they were drawn and let us redraw them exactly.
  */
+import { colorIdeasFor } from './color-ideas.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { CONTENT_DIR } from '../../src/paths.js';
@@ -431,6 +432,7 @@ export function writePage(page: Page, notes: string, root = CONTENT_DIR): { regi
   if (!check.issues.ok) {
     throw new Error(`${page.id} breaks the profile: ${JSON.stringify(check.issues.errors.slice(0, 5), null, 2)}`);
   }
+  const ideas = colorIdeasFor(page.id, regions.map((r) => r.id));
   const manifest: Manifest = {
     illustration_id: page.id,
     version: 1,
@@ -439,7 +441,8 @@ export function writePage(page: Page, notes: string, root = CONTENT_DIR): { regi
     svg_file: `${page.id}.svg`,
     svg_sha256: sha256Hex(svg),
     title: page.title,
-    regions: regions.map((r) => ({ id: r.id, default_color: '#FFFFFF', label: { en: r.en, ar: r.ar } })),
+    regions: regions.map((r) => ({ id: r.id, default_color: '#FFFFFF', suggested_color: ideas.suggested(r.id), label: { en: r.en, ar: r.ar } })),
+    suggested_background: ideas.background,
     license: {
       owner: 'Colorino',
       terms: 'Original work created for Colorino. All rights reserved.',

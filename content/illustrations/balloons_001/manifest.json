@@ -18,6 +18,7 @@
     {
       "id": "left_balloon",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Left balloon",
         "ar": "البالون الأيسر"
@@ -26,6 +27,7 @@
     {
       "id": "right_balloon",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Right balloon",
         "ar": "البالون الأيمن"
@@ -34,6 +36,7 @@
     {
       "id": "middle_balloon",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Middle balloon",
         "ar": "البالون الأوسط"
@@ -42,6 +45,7 @@
     {
       "id": "knots",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Knots",
         "ar": "العقد"
@@ -50,6 +54,7 @@
     {
       "id": "bow",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Bow",
         "ar": "الفيونكة"
@@ -58,12 +63,14 @@
     {
       "id": "bow_knot",
       "default_color": "#FFFFFF",
+      "suggested_color": "#C04BC0",
       "label": {
         "en": "Bow knot",
         "ar": "عقدة الفيونكة"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

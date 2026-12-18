@@ -31,8 +31,13 @@ struct ColorinoApp: App {
             }
         }
         if launch.resetArtworks {
-            // A fresh start for UI tests has no recent colors either.
+            // A fresh start for UI tests has no recent colors either, and
+            // color ideas back at their default.
             UserDefaults.standard.removeObject(forKey: SettingsStore.recentColorsKey)
+            UserDefaults.standard.removeObject(forKey: SettingsStore.colorIdeasKey)
+        }
+        if let ideas = launch.colorIdeas {
+            UserDefaults.standard.set(ideas, forKey: SettingsStore.colorIdeasKey)
         }
         let settings = SettingsStore()
         _settings = State(initialValue: settings)
@@ -89,6 +94,7 @@ struct LaunchOptions {
     var splashVariant: SplashVariant?
     var splashHold = false
     var celebrationHold = false
+    var colorIdeas: Bool?
     var skipParentalGate = false
     var openPage: String?
     var tab: AppTab?
@@ -112,6 +118,8 @@ struct LaunchOptions {
         splashHold = arguments.contains("--splash-hold")
         // Keep the page-finished celebration up until it is tapped (UI tests).
         celebrationHold = arguments.contains("--celebration-hold")
+        // Set the parent's color ideas switch: --color-ideas on | off
+        colorIdeas = value(after: "--color-ideas").map { $0 == "on" }
         skipParentalGate = arguments.contains("--skip-parental-gate")
         // Open straight onto a page: --open-page dinosaur_001
         openPage = value(after: "--open-page")

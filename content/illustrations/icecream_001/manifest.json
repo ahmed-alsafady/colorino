@@ -18,6 +18,7 @@
     {
       "id": "cone",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E0A57A",
       "label": {
         "en": "Cone",
         "ar": "البسكويت"
@@ -26,6 +27,7 @@
     {
       "id": "bottom_scoop",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Bottom scoop",
         "ar": "الكرة السفلية"
@@ -34,6 +36,7 @@
     {
       "id": "top_scoop",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFBFA8",
       "label": {
         "en": "Top scoop",
         "ar": "الكرة العلوية"
@@ -42,6 +45,7 @@
     {
       "id": "sprinkles",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Sprinkles",
         "ar": "الحلويات الملونة"
@@ -50,12 +54,14 @@
     {
       "id": "cherry",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Cherry",
         "ar": "الكرز"
       }
     }
   ],
+  "suggested_background": "#A8E6CF",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

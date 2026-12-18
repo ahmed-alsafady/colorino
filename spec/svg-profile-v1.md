@@ -274,7 +274,7 @@ Every finding has a stable code. Tests on every platform assert on codes, never 
 | `geometry.outside_viewbox` | Geometry outside the viewBox. |
 | `geometry.zero_area` | A subpath encloses (almost) no area. |
 | `region.tiny` / `region.thin` | Warnings, section 6. |
-| `manifest.*` | Manifest problems: `schema`, `duplicate_region`, `id_mismatch`, `version_mismatch`, `view_box_mismatch`, `sha256_mismatch`, `svg_file_mismatch`, `region_missing_in_manifest`, `region_missing_in_svg`, `retired_region_present`, `region_removed`, `version_not_incremented`, `missing`, `json_invalid`, `svg_missing`, `previous_invalid`; warning `region_order`. |
+| `manifest.*` | Manifest problems: `schema`, `duplicate_region`, `id_mismatch`, `version_mismatch`, `view_box_mismatch`, `sha256_mismatch`, `svg_file_mismatch`, `region_missing_in_manifest`, `region_missing_in_svg`, `retired_region_present`, `region_removed`, `version_not_incremented`, `missing`, `json_invalid`, `svg_missing`, `previous_invalid`; warnings `region_order`, `suggestions_incomplete`. |
 
 ## 13. Manifest
 
@@ -302,6 +302,20 @@ Schema: [`schemas/illustration-manifest-v1.schema.json`](schemas/illustration-ma
 - `retired_regions` lists ids deliberately removed in this version.
 - `geometry_compatible_with` lists earlier versions whose saved strokes still line up.
 - Cross-checks: id, version and viewBox equal the SVG; the hash matches; region sets are equal; no region disappears from one version to the next unless retired; a changed SVG has a higher version.
+
+### 13.1 Color ideas
+
+A page MAY carry color ideas: `suggested_color` on a region and `suggested_background` at the top level, each `#RRGGBB`. They are optional and are never applied to the child's artwork by themselves.
+
+- **Colored preview.** The apps draw the page with every region filled with its suggested color (its `default_color` when it has none) and the page background with `suggested_background` (white when absent), using the normal renderer and line art. No preview image is stored.
+- **Page colors.** The distinct suggested colors, region colors in paint order and then the background color, are offered as a short row of crayons for this page.
+- A page with no color ideas shows neither.
+- If any color idea is present, every region SHOULD have one; otherwise the validator warns `manifest.suggestions_incomplete`.
+- Adding, changing or removing color ideas changes only the manifest: the SVG, its hash, its version and saved artwork are unaffected.
+
+```json
+{ "id": "body", "default_color": "#FFFFFF", "suggested_color": "#9BD770", "label": { "en": "Body", "ar": "الجسم" } }
+```
 
 ## 14. Versioning of this profile
 

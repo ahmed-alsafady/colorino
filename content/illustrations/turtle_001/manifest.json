@@ -18,6 +18,7 @@
     {
       "id": "seagrass",
       "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
       "label": {
         "en": "Sea grass",
         "ar": "الأعشاب البحرية"
@@ -26,6 +27,7 @@
     {
       "id": "fish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Little fish",
         "ar": "الأسماك الصغيرة"
@@ -34,6 +36,7 @@
     {
       "id": "bubbles",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Bubbles",
         "ar": "الفقاعات"
@@ -42,6 +45,7 @@
     {
       "id": "flippers",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Flippers",
         "ar": "الزعانف"
@@ -50,6 +54,7 @@
     {
       "id": "tail",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Tail",
         "ar": "الذيل"
@@ -58,6 +63,7 @@
     {
       "id": "head",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Head",
         "ar": "الرأس"
@@ -66,6 +72,7 @@
     {
       "id": "shell",
       "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
       "label": {
         "en": "Shell",
         "ar": "الصدفة"
@@ -74,6 +81,7 @@
     {
       "id": "middle_plate",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A8E6CF",
       "label": {
         "en": "Middle plate",
         "ar": "القطعة الوسطى"
@@ -82,12 +90,14 @@
     {
       "id": "plates",
       "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
       "label": {
         "en": "Shell plates",
         "ar": "قطع الصدفة"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

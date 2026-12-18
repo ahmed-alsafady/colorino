@@ -85,6 +85,10 @@ This is the core experience. Requirements:
     find again.
 -   "Find missed spots": one button makes every region that is still
     empty glow, so a child can finish a busy page.
+-   Color ideas: "Show me" opens a colored example of the page, and a
+    light bulb in the palette offers the page's own colors. Both come
+    from per-region suggested colors in the manifest, drawn on the
+    device (no stored images), and a parent can turn them off.
 -   Eraser: dragging erases brush paint inside the starting region and
     reveals the region's fill; tapping a region clears its fill. The
     eraser never removes line art.

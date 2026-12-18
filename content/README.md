@@ -12,6 +12,8 @@ Source illustrations, one folder per illustration under `illustrations/<illustra
 
 [`catalog.json`](catalog.json) lists the sections, paid packs and books that ship in the apps and the pages in each ([spec](../spec/catalog-v1.md), [schema](../spec/schemas/catalog-v1.schema.json)). Every child page belongs to exactly one book; `stress_001` is never listed. `npm test` in the pipeline checks this and the catalog rules.
 
+Every child page has **color ideas**: a suggested crayon for each region and for the page background ([spec §13.1](../spec/svg-profile-v1.md#131-color-ideas)). They live in [`scripts/lib/color-ideas.ts`](../tools/content-pipeline/scripts/lib/color-ideas.ts) and the generators write them into each manifest; changing them never changes the SVG.
+
 Pages come in two styles: **classic** (`npm run generate:starter`) and **modern** (`npm run generate:modern`), both drawn by scripts in `tools/content-pipeline/scripts/`. The pages of the paid packs (Under the Sea, Space Explorers) are **sample art** (`"sample": true` in the catalog, "SAMPLE art" in each manifest's license notes): real paid artwork must never be committed to this public repository (ADR 013).
 
 ## Name pages

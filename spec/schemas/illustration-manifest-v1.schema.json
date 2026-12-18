@@ -51,6 +51,10 @@
       "uniqueItems": true,
       "description": "Earlier versions whose saved strokes still line up with this version's geometry."
     },
+    "suggested_background": {
+      "$ref": "#/$defs/color",
+      "description": "Optional color idea for the page background (spec/svg-profile-v1.md §13.1). Without it the colored preview keeps a white page."
+    },
     "license": {
       "type": "object",
       "required": ["owner", "terms"],
@@ -81,6 +85,10 @@
       "properties": {
         "id": { "$ref": "#/$defs/regionId" },
         "default_color": { "$ref": "#/$defs/color" },
+        "suggested_color": {
+          "$ref": "#/$defs/color",
+          "description": "Optional color idea for this region: the colored preview and the page colors in the palette (spec/svg-profile-v1.md §13.1)."
+        },
         "label": { "$ref": "#/$defs/localizedText" }
       }
     }

@@ -64,7 +64,10 @@ struct ColoringPage: View {
     @Environment(ParentGate.self) private var gate
     @State private var printing = false
     @State private var celebrating = 0
+    @State private var showingIdea = false
     private var language: String { lang.code }
+    private var offersIdeas: Bool { settings.colorIdeas && model.manifest.hasColorIdeas }
+    private var pageColors: [RGBColor] { offersIdeas ? model.manifest.pageColors : [] }
 
     @LayoutMetrics private var metrics
 
@@ -88,7 +91,7 @@ struct ColoringPage: View {
                         canvas
                         VStack(spacing: Brand.Spacing.m) {
                             if !split { ToolRow(model: model, layout: .grid) }
-                            PaletteBar(selected: $model.selectedColor, language: language, recent: settings.recentColors, axis: .vertical)
+                            PaletteBar(selected: $model.selectedColor, language: language, recent: settings.recentColors, ideas: pageColors, axis: .vertical)
                                 .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.tile, style: .continuous))
                         }
                         .frame(width: split ? PaletteBar.columnWidth(metrics) : max(2 * metrics.childTool + 12, PaletteBar.columnWidth(metrics)))
@@ -98,7 +101,7 @@ struct ColoringPage: View {
                 } else {
                     canvas
                     ToolRow(model: model)
-                    PaletteBar(selected: $model.selectedColor, language: language, recent: settings.recentColors)
+                    PaletteBar(selected: $model.selectedColor, language: language, recent: settings.recentColors, ideas: pageColors)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -139,6 +142,19 @@ struct ColoringPage: View {
     private var topBar: some View {
         ScreenTopBar(title: model.manifest.title.text(for: language), onBack: onBack) {
             SoundToggle()
+            if offersIdeas {
+                Button {
+                    withAnimation(Brand.spring) { showingIdea.toggle() }
+                    sound.play(.tick)
+                } label: {
+                    Image(systemName: showingIdea ? "lightbulb.fill" : "lightbulb")
+                }
+                .buttonStyle(StickerButtonStyle(pastel: .butter, selected: showingIdea))
+                .accessibilityLabel(lang.text("Show me"))
+                .accessibilityHint(lang.text("Shows the picture colored in, as an idea"))
+                .accessibilityAddTraits(showingIdea ? .isSelected : [])
+                .accessibilityIdentifier("coloring.colorIdea")
+            }
             Button {
                 model.showMissedSpots()
                 sound.play(.twinkle)
@@ -165,8 +181,64 @@ struct ColoringPage: View {
         ColoringCanvas(model: model, language: language, backgroundLabel: lang.text("Page background"))
             .environment(\.layoutDirection, .leftToRight)
             .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.tile, depth: Brand.Depth.edgeLarge))
+            .overlay(alignment: .topLeading) {
+                if showingIdea, offersIdeas {
+                    ColorIdeaCard(model: model) {
+                        withAnimation(Brand.spring) { showingIdea = false }
+                    }
+                    .padding(Brand.Spacing.s)
+                    .transition(.scale(scale: 0.3, anchor: .topLeading).combined(with: .opacity))
+                }
+            }
             .padding(.horizontal, metrics.layout == .regular ? Brand.Spacing.xl : Brand.Spacing.m)
             .padding(.vertical, Brand.Spacing.s)
+    }
+}
+
+/// "Show me": the page colored with its color ideas, in a corner card over
+/// the page (spec/svg-profile-v1.md §13.1). A tap puts it away.
+struct ColorIdeaCard: View {
+    let model: ColoringModel
+    let onClose: () -> Void
+    @Environment(LanguageService.self) private var lang
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        GeometryReader { geo in
+            // About two fifths of the page, in the page's own shape.
+            let viewBox = model.scene.viewBox
+            let aspect = CGFloat(viewBox.width / viewBox.height)
+            let width = min(geo.size.width * 0.42, geo.size.height * 0.42 * aspect)
+            let size = CGSize(width: width, height: width / aspect)
+            Button(action: onClose) {
+                Group {
+                    if let image = model.colorIdeaImage(size: size, scale: displayScale) {
+                        Image(decorative: image, scale: displayScale)
+                            .resizable()
+                    } else {
+                        Color.white
+                    }
+                }
+                .frame(width: size.width, height: size.height)
+                .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.tile - 4, style: .continuous))
+                .padding(6)
+                .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.tile))
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "lightbulb.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Brand.plum)
+                        .padding(6)
+                        .background(Circle().fill(Brand.Pastel.butter.surface))
+                        .offset(x: 6, y: -6)
+                        .accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(lang.text("Color idea"))
+            .accessibilityHint(lang.text("Tap to put it away"))
+            .accessibilityIdentifier("colorIdea.preview")
+        }
     }
 }
 
@@ -471,11 +543,14 @@ struct PaletteBar: View {
     let language: String
     /// The colors the child used last, newest first; shown before the crayons.
     var recent: [RGBColor] = []
+    /// This page's color ideas (spec/svg-profile-v1.md §13.1), behind a light bulb.
+    var ideas: [RGBColor] = []
     var axis: Axis = .horizontal
     @Environment(LanguageService.self) private var lang
     @Environment(SoundPlayer.self) private var sound
     @LayoutMetrics private var metrics
     @State private var custom: Color = .pink
+    @State private var showingIdeas = false
 
     private var swatch: CGFloat { Self.swatchSize(metrics) }
 
@@ -515,6 +590,7 @@ struct PaletteBar: View {
         // Palette order is the same in both languages.
         .environment(\.layoutDirection, .leftToRight)
         .animation(Brand.spring, value: selected)
+        .animation(Brand.spring, value: showingIdeas)
     }
 
     @ViewBuilder
@@ -537,10 +613,43 @@ struct PaletteBar: View {
             .accessibilityIdentifier("palette.recent.\(index)")
         }
         if !recent.isEmpty, axis == .horizontal {
-            Capsule()
-                .fill(Brand.plum.opacity(0.2))
-                .frame(width: 3, height: swatch * 0.7)
-                .accessibilityHidden(true)
+            divider
+        }
+        if !ideas.isEmpty {
+            Button {
+                showingIdeas.toggle()
+                sound.play(.tick)
+            } label: {
+                Image(systemName: showingIdeas ? "lightbulb.fill" : "lightbulb")
+                    .font(.system(size: swatch * 0.42, weight: .bold))
+                    .foregroundStyle(Brand.plum)
+                    .frame(width: swatch, height: swatch)
+                    .background(Circle().fill(Brand.Pastel.butter.surface))
+                    .overlay(Circle().strokeBorder(Brand.Pastel.butter.edge, lineWidth: 2))
+                    .padding(4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(lang.text("Page colors"))
+            .accessibilityValue(lang.text(showingIdeas ? "Shown" : "Hidden"))
+            .accessibilityIdentifier("palette.ideas")
+            if showingIdeas {
+                ForEach(Array(ideas.enumerated()), id: \.offset) { index, color in
+                    let isSelected = color == selected
+                    Button {
+                        selected = color
+                        sound.play(.tick)
+                    } label: {
+                        Swatch(color: color.swiftUIColor, selected: isSelected, size: swatch)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Self.name(of: color, language: language, custom: lang.text("Your color")))
+                    .accessibilityHint(lang.text("Color idea for this page"))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .accessibilityIdentifier("palette.idea.\(index)")
+                    .transition(.scale.combined(with: .opacity))
+                }
+            }
+            if axis == .horizontal { divider }
         }
         ForEach(Palette.colors) { crayon in
             let isSelected = crayon.color == selected
@@ -566,6 +675,13 @@ struct PaletteBar: View {
         .onChange(of: custom) { _, color in
             selected = RGBColor(color)
         }
+    }
+
+    private var divider: some View {
+        Capsule()
+            .fill(Brand.plum.opacity(0.2))
+            .frame(width: 3, height: swatch * 0.7)
+            .accessibilityHidden(true)
     }
 
     /// The crayon's name, or a word for a color the child mixed themselves.

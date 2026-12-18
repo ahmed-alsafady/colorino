@@ -106,6 +106,48 @@ describe('manifest cross-checks', () => {
   });
 });
 
+describe('color ideas (spec §13.1)', () => {
+  const warnings = (dir: string) => validateIllustrationDir(dir).issues.warnings.map((w) => w.code);
+
+  it('accepts a page with a color idea for every region and the background', () => {
+    const dir = copy('dinosaur_001');
+    expect(codes(dir)).toEqual([]);
+    expect(warnings(dir)).not.toContain('manifest.suggestions_incomplete');
+  });
+
+  it('accepts a page with no color ideas at all', () => {
+    const dir = copy('dinosaur_001');
+    editManifest(dir, (m) => {
+      for (const r of m.regions) delete r.suggested_color;
+      delete m.suggested_background;
+    });
+    expect(codes(dir)).toEqual([]);
+    expect(warnings(dir)).not.toContain('manifest.suggestions_incomplete');
+  });
+
+  it('warns when only some regions have one', () => {
+    const dir = copy('dinosaur_001');
+    editManifest(dir, (m) => {
+      delete m.regions[2].suggested_color;
+    });
+    expect(codes(dir)).toEqual([]);
+    expect(warnings(dir)).toContain('manifest.suggestions_incomplete');
+  });
+
+  it('rejects a color that is not #RRGGBB', () => {
+    const dir = copy('dinosaur_001');
+    editManifest(dir, (m) => {
+      m.regions[0].suggested_color = 'green';
+    });
+    expect(codes(dir)).toContain('manifest.schema');
+    const bg = copy('dinosaur_001');
+    editManifest(bg, (m) => {
+      m.suggested_background = '#12345';
+    });
+    expect(codes(bg)).toContain('manifest.schema');
+  });
+});
+
 describe('content/catalog.json', () => {
   const catalog = JSON.parse(readFileSync(path.join(CONTENT_DIR, '..', 'catalog.json'), 'utf8'));
   const installed = new Set(findIllustrationDirs(CONTENT_DIR).map((d) => path.basename(d)));
@@ -113,6 +155,15 @@ describe('content/catalog.json', () => {
   it('matches the catalog schema', () => {
     const validate = validator('catalog-v1');
     expect(validate(catalog), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it('gives every child page a color idea for each region', () => {
+    const pages: string[] = catalog.books.flatMap((b: { pages: string[] }) => b.pages);
+    for (const page of pages) {
+      const m = JSON.parse(readFileSync(path.join(CONTENT_DIR, page, 'manifest.json'), 'utf8'));
+      const missing = m.regions.filter((r: { suggested_color?: string }) => !r.suggested_color).map((r: { id: string }) => r.id);
+      expect(missing, page).toEqual([]);
+    }
   });
 
   it('has unique book ids, and every page is an installed illustration in one book only', () => {

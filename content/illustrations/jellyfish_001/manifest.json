@@ -18,6 +18,7 @@
     {
       "id": "sand",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Sand",
         "ar": "الرمل"
@@ -26,6 +27,7 @@
     {
       "id": "rocks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Rocks",
         "ar": "الصخور"
@@ -34,6 +36,7 @@
     {
       "id": "starfish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Starfish",
         "ar": "نجم البحر"
@@ -42,6 +45,7 @@
     {
       "id": "fish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Little fish",
         "ar": "الأسماك الصغيرة"
@@ -50,6 +54,7 @@
     {
       "id": "tentacles",
       "default_color": "#FFFFFF",
+      "suggested_color": "#B9A7F5",
       "label": {
         "en": "Tentacles",
         "ar": "المجسات"
@@ -58,6 +63,7 @@
     {
       "id": "frills",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Frills",
         "ar": "الحواف"
@@ -66,6 +72,7 @@
     {
       "id": "bell",
       "default_color": "#FFFFFF",
+      "suggested_color": "#B9A7F5",
       "label": {
         "en": "Bell",
         "ar": "المظلة"
@@ -74,6 +81,7 @@
     {
       "id": "bell_pattern",
       "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
       "label": {
         "en": "Bell pattern",
         "ar": "نقش المظلة"
@@ -82,12 +90,14 @@
     {
       "id": "cheeks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Cheeks",
         "ar": "الخدّان"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

@@ -443,6 +443,21 @@ final class ColoringModel {
         showingMissedSpots = false
     }
 
+    // MARK: Color ideas (spec/svg-profile-v1.md §13.1)
+
+    @ObservationIgnored private var ideaImage: (size: CGSize, scale: CGFloat, image: CGImage)?
+
+    /// The page colored with its color ideas, drawn by the same renderer
+    /// from the same SVG: no stored picture.
+    func colorIdeaImage(size: CGSize, scale: CGFloat) -> CGImage? {
+        guard manifest.hasColorIdeas, size.width > 0, size.height > 0 else { return nil }
+        if let ideaImage, ideaImage.size == size, ideaImage.scale == scale { return ideaImage.image }
+        let state = ArtworkState(fills: manifest.colorIdeaFills)
+        guard let image = BitmapRenderer.image(scene, state: state, canvas: Size(width: size.width, height: size.height), scale: scale) else { return nil }
+        ideaImage = (size, scale, image)
+        return image
+    }
+
     func fillColor(of region: String) -> RGBColor? {
         session.state.fills[region]
     }

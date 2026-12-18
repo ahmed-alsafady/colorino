@@ -6,6 +6,7 @@
  *
  * Run: npm run generate:samples
  */
+import { colorIdeasFor } from './lib/color-ideas.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { CONTENT_DIR } from '../src/paths.js';
@@ -180,6 +181,7 @@ function writeIllustration(
   if (!check.issues.ok) {
     throw new Error(`${id} breaks the profile: ${JSON.stringify(check.issues.errors, null, 2)}`);
   }
+  const ideas = colorIdeasFor(id, regions.map((r) => r.id));
   const manifest: Manifest = {
     illustration_id: id,
     version: 1,
@@ -188,7 +190,8 @@ function writeIllustration(
     svg_file: `${id}.svg`,
     svg_sha256: sha256Hex(svg),
     title,
-    regions: regions.map((r) => ({ id: r.id, default_color: '#FFFFFF', label: { en: r.en, ar: r.ar } })),
+    regions: regions.map((r) => ({ id: r.id, default_color: '#FFFFFF', suggested_color: ideas.suggested(r.id), label: { en: r.en, ar: r.ar } })),
+    suggested_background: ideas.background,
     license: {
       owner: 'Colorino',
       terms: 'Original work created for Colorino. All rights reserved.',

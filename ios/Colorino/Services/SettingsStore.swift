@@ -12,6 +12,7 @@ final class SettingsStore {
     static let hapticsKey = "colorino.haptics"
     static let openingAnimationKey = "colorino.openingAnimation"
     static let recentColorsKey = "colorino.recentColors"
+    static let colorIdeasKey = "colorino.colorIdeas"
     /// How many recent colors the palette keeps.
     static let recentColorLimit = 4
 
@@ -26,6 +27,12 @@ final class SettingsStore {
     /// The Rino splash on launch (ADR 012). Off goes straight to Home.
     var openingAnimation: Bool {
         didSet { defaults.set(openingAnimation, forKey: Self.openingAnimationKey) }
+    }
+
+    /// A colored example and page colors on pages that have color ideas
+    /// (spec/svg-profile-v1.md §13.1). On until a parent turns it off.
+    var colorIdeas: Bool {
+        didSet { defaults.set(colorIdeas, forKey: Self.colorIdeasKey) }
     }
 
     /// The colors last put on a page, newest first, without repeats. Shared
@@ -52,6 +59,7 @@ final class SettingsStore {
         soundEffects = defaults.object(forKey: Self.soundKey) as? Bool ?? true
         haptics = defaults.object(forKey: Self.hapticsKey) as? Bool ?? true
         openingAnimation = defaults.object(forKey: Self.openingAnimationKey) as? Bool ?? true
+        colorIdeas = defaults.object(forKey: Self.colorIdeasKey) as? Bool ?? true
         let saved = defaults.stringArray(forKey: Self.recentColorsKey) ?? []
         recentColors = Array(saved.compactMap(RGBColor.init(hex:)).prefix(Self.recentColorLimit))
     }

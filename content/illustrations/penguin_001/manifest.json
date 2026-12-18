@@ -18,6 +18,7 @@
     {
       "id": "snowflakes",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Snowflakes",
         "ar": "ندف الثلج"
@@ -26,6 +27,7 @@
     {
       "id": "icebergs",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Icebergs",
         "ar": "الجبال الجليدية"
@@ -34,6 +36,7 @@
     {
       "id": "iceberg_shade",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Iceberg shadows",
         "ar": "ظلال الجبال الجليدية"
@@ -42,6 +45,7 @@
     {
       "id": "sea",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Sea",
         "ar": "البحر"
@@ -50,6 +54,7 @@
     {
       "id": "ice_floe",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Ice floe",
         "ar": "قطعة الجليد"
@@ -58,6 +63,7 @@
     {
       "id": "feet",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Feet",
         "ar": "القدمان"
@@ -66,6 +72,7 @@
     {
       "id": "wings",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Wings",
         "ar": "الجناحان"
@@ -74,6 +81,7 @@
     {
       "id": "body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Body",
         "ar": "الجسم"
@@ -82,6 +90,7 @@
     {
       "id": "belly",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Tummy",
         "ar": "البطن"
@@ -90,6 +99,7 @@
     {
       "id": "face",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Face",
         "ar": "الوجه"
@@ -98,6 +108,7 @@
     {
       "id": "scarf",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Scarf",
         "ar": "الوشاح"
@@ -106,6 +117,7 @@
     {
       "id": "scarf_stripes",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Scarf stripes",
         "ar": "خطوط الوشاح"
@@ -114,6 +126,7 @@
     {
       "id": "eyes",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Eyes",
         "ar": "العينان"
@@ -122,6 +135,7 @@
     {
       "id": "cheeks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Cheeks",
         "ar": "الخدّان"
@@ -130,12 +144,14 @@
     {
       "id": "beak",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Beak",
         "ar": "المنقار"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

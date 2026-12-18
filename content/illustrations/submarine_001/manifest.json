@@ -18,6 +18,7 @@
     {
       "id": "sea_floor",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Sea floor",
         "ar": "قاع البحر"
@@ -26,6 +27,7 @@
     {
       "id": "rocks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Rocks",
         "ar": "الصخور"
@@ -34,6 +36,7 @@
     {
       "id": "seaweed",
       "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
       "label": {
         "en": "Seaweed",
         "ar": "الأعشاب البحرية"
@@ -42,6 +45,7 @@
     {
       "id": "fish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Little fish",
         "ar": "الأسماك الصغيرة"
@@ -50,6 +54,7 @@
     {
       "id": "bubbles",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Bubbles",
         "ar": "الفقاعات"
@@ -58,6 +63,7 @@
     {
       "id": "light",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Light beam",
         "ar": "شعاع الضوء"
@@ -66,6 +72,7 @@
     {
       "id": "periscope",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Periscope",
         "ar": "المنظار"
@@ -74,6 +81,7 @@
     {
       "id": "tower",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Tower",
         "ar": "البرج"
@@ -82,6 +90,7 @@
     {
       "id": "tail_fin",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Tail fin",
         "ar": "زعنفة الذيل"
@@ -90,6 +99,7 @@
     {
       "id": "propeller",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Propeller",
         "ar": "المروحة"
@@ -98,6 +108,7 @@
     {
       "id": "hull",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Body",
         "ar": "الجسم"
@@ -106,6 +117,7 @@
     {
       "id": "stripe",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Stripe",
         "ar": "الشريط"
@@ -114,6 +126,7 @@
     {
       "id": "rims",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Window rims",
         "ar": "إطارات النوافذ"
@@ -122,12 +135,14 @@
     {
       "id": "windows",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Windows",
         "ar": "النوافذ"
       }
     }
   ],
+  "suggested_background": "#1F9D8A",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

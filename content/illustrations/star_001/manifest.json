@@ -18,6 +18,7 @@
     {
       "id": "little_stars",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Little stars",
         "ar": "النجوم الصغيرة"
@@ -26,6 +27,7 @@
     {
       "id": "cloud",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Cloud",
         "ar": "الغيمة"
@@ -34,6 +36,7 @@
     {
       "id": "star",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Big star",
         "ar": "النجمة الكبيرة"
@@ -42,12 +45,14 @@
     {
       "id": "cheeks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Cheeks",
         "ar": "الخدّان"
       }
     }
   ],
+  "suggested_background": "#27408B",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

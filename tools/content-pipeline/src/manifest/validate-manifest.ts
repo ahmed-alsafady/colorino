@@ -6,6 +6,7 @@ import type { ProfileDocument } from '../profile/validate-svg.js';
 export interface ManifestRegion {
   id: string;
   default_color: string;
+  suggested_color?: string;
   label: { en: string; ar: string };
 }
 
@@ -18,6 +19,7 @@ export interface Manifest {
   svg_sha256: string;
   title: { en: string; ar: string };
   regions: ManifestRegion[];
+  suggested_background?: string;
   retired_regions?: string[];
   geometry_compatible_with?: number[];
   license?: { owner: string; terms: string; notes?: string };
@@ -77,6 +79,19 @@ export function crossCheck(manifest: Manifest, doc: ProfileDocument, svgBytes: B
   }
   for (const id of manifest.retired_regions ?? []) {
     if (svgIds.includes(id)) issues.error('manifest.retired_region_present', `Retired region "${id}" is still in the SVG.`, id);
+  }
+  checkSuggestions(manifest, issues);
+}
+
+/** Color ideas (spec §13.1): all regions or none, so the colored preview has no blank parts. */
+export function checkSuggestions(manifest: Manifest, issues: IssueList): void {
+  const missing = manifest.regions.filter((r) => r.suggested_color === undefined).map((r) => r.id);
+  const hasAny = missing.length < manifest.regions.length || manifest.suggested_background !== undefined;
+  if (hasAny && missing.length > 0) {
+    issues.warn(
+      'manifest.suggestions_incomplete',
+      `Some regions have a suggested color and these do not: ${missing.join(', ')}. The preview leaves them white.`,
+    );
   }
 }
 
