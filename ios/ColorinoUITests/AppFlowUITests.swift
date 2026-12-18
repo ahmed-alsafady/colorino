@@ -137,7 +137,7 @@ final class AppFlowUITests: XCTestCase {
     }
 
     /// With "Opening animation" off in the parent area, the app goes straight to
-    /// Home: the splash is gone long before the 2.45 s show would have ended.
+    /// Home: the splash is gone long before the 3.25 s show would have ended.
     @MainActor
     func testOpeningAnimationOffGoesStraightToHome() throws {
         let app = XCUIApplication()

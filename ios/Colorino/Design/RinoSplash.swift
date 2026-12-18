@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Which version of the splash plays.
 enum SplashVariant: String {
-    /// Rino draws the logo, then it bounces, about 2.45 s.
+    /// Rino draws the logo, then it bounces, then holds: about 3.25 s.
     case full
     /// Reduce Motion: the finished frame, no movement.
     case still
@@ -42,10 +42,22 @@ struct RinoSplashFrame {
 /// The splash timeline as pure functions of time, so it is the same on every
 /// device and easy to read against the tokens.
 enum RinoSplashTimeline {
-    /// Milliseconds before handing over to Home (`splash.full.exit`; the still frame holds 600 ms).
+    /// Real milliseconds per timeline millisecond (`splash.pace`): slows the
+    /// whole show evenly, sounds included. Every time below is timeline time.
+    static let pace = 1.25
+    /// Timeline ms when the last movement ends (`splash.full.exit`).
+    static let end = 2440.0
+    /// Real ms the finished logo stays still before the crossfade (`splash.holdAfterEnd`).
+    static let holdAfterEnd = 200.0
+
+    /// Timeline time for real milliseconds since the show started.
+    static func timeline(_ realMs: Double) -> Double { realMs / pace }
+
+    /// Real milliseconds before handing over to Home: the full show and its
+    /// hold (3250 ms), or the still frame's 600 ms.
     static func exit(_ variant: SplashVariant) -> Double {
         switch variant {
-        case .full: 2450
+        case .full: end * pace + holdAfterEnd
         case .still: 600
         }
     }
@@ -283,7 +295,7 @@ struct SplashView: View {
             let full = CGSize(width: geo.size.width + insets.leading + insets.trailing,
                               height: geo.size.height + insets.top + insets.bottom)
             TimelineView(.animation(paused: variant == nil || variant == .still)) { timeline in
-                let t = variant == .still ? 0 : timeline.date.timeIntervalSince(start) * 1000
+                let t = variant == .still ? 0 : RinoSplashTimeline.timeline(timeline.date.timeIntervalSince(start) * 1000)
                 let origin = CGPoint(x: center.x - 60 * scale, y: center.y - 60 * scale)
                 let offscreen = CGPoint(x: (full.width + 40 - origin.x) / scale, y: (full.height + 80 - origin.y) / scale)
                 let frame = RinoSplashTimeline.frame(at: t, variant: variant ?? .still, offscreen: offscreen)
@@ -413,7 +425,7 @@ struct SplashView: View {
     /// Plays each cue at its time, stopping as soon as the splash is skipped or ends.
     private func playCues(_ variant: SplashVariant) async {
         for (at, effect, volume) in RinoSplashTimeline.sound(variant).sorted(by: { $0.0 < $1.0 }) {
-            let wait = at - Date().timeIntervalSince(start) * 1000
+            let wait = at * RinoSplashTimeline.pace - Date().timeIntervalSince(start) * 1000
             if wait > 0 { try? await Task.sleep(for: .milliseconds(Int(wait))) }
             guard !finished else { return }
             sound.play(effect, volume: volume)

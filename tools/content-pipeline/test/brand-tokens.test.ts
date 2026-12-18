@@ -93,8 +93,12 @@ describe('brand tokens', () => {
       );
       return Math.max(...parts.map((p: any) => p.start + p.duration));
     };
-    expect(end(s.full)).toBeLessThanOrEqual(s.full.exit);
-    expect(s.full.exit).toBeLessThanOrEqual(s.maxFullBeforeExit);
+    // The last movement ends at exit; then the finished logo holds briefly. Real time is timeline time × pace.
+    expect(end(s.full)).toBe(s.full.exit.$value);
+    expect(s.pace.$value).toBeGreaterThanOrEqual(1);
+    expect(s.holdAfterEnd.$value).toBeGreaterThanOrEqual(100);
+    expect(s.holdAfterEnd.$value).toBeLessThanOrEqual(300);
+    expect(s.full.exit.$value * s.pace.$value + s.holdAfterEnd.$value).toBeLessThanOrEqual(s.maxFullBeforeExit.$value);
     expect(s.full.scribble.map((x: any) => x.region)).toEqual(['grape', 'tangerine', 'sunny']);
     const b = s.full.bounce;
     const lift = b.lift.map((k: any) => k.at);
@@ -111,7 +115,7 @@ describe('brand tokens', () => {
     // Splash sound: a few soft cues inside the show, none under Reduce Motion, never louder than normal.
     for (const variant of ['full'] as const) {
       for (const cue of s.sound[variant]) {
-        expect(cue.at).toBeLessThan(s[variant].exit);
+        expect(cue.at).toBeLessThan(s[variant].exit.$value);
         expect(cue.volume).toBeGreaterThan(0);
         expect(cue.volume).toBeLessThanOrEqual(1);
         expect(['scribble', 'boing', 'twinkle']).toContain(cue.effect);
