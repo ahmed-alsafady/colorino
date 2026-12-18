@@ -18,6 +18,7 @@
     {
       "id": "fish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Little fish",
         "ar": "الأسماك الصغيرة"
@@ -26,6 +27,7 @@
     {
       "id": "sand",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Sand",
         "ar": "الرمل"
@@ -34,6 +36,7 @@
     {
       "id": "coral",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFBFA8",
       "label": {
         "en": "Coral",
         "ar": "المرجان"
@@ -42,6 +45,7 @@
     {
       "id": "starfish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Starfish",
         "ar": "نجم البحر"
@@ -50,6 +54,7 @@
     {
       "id": "bubbles",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Bubbles",
         "ar": "الفقاعات"
@@ -58,6 +63,7 @@
     {
       "id": "tentacles",
       "default_color": "#FFFFFF",
+      "suggested_color": "#C04BC0",
       "label": {
         "en": "Tentacles",
         "ar": "المجسات"
@@ -66,6 +72,7 @@
     {
       "id": "head",
       "default_color": "#FFFFFF",
+      "suggested_color": "#C04BC0",
       "label": {
         "en": "Head",
         "ar": "الرأس"
@@ -74,6 +81,7 @@
     {
       "id": "spots",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Spots",
         "ar": "البقع"
@@ -82,6 +90,7 @@
     {
       "id": "eyes",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Eyes",
         "ar": "العينان"
@@ -90,12 +99,14 @@
     {
       "id": "cheeks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Cheeks",
         "ar": "الخدّان"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

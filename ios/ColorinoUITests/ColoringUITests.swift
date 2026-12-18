@@ -166,6 +166,67 @@ final class ColoringUITests: XCTestCase {
         XCTAssertEqual(again.buttons["palette.recent.1"].label, "Pink")
     }
 
+    /// "Show me" opens a colored example of the page in a corner card; a tap
+    /// on the card puts it away. The child's own page stays untouched.
+    @MainActor
+    func testShowMeOpensAColoredExample() throws {
+        let app = Self.launch(["--color-ideas", "on"])
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        let button = element(app, "coloring.colorIdea")
+        XCTAssertTrue(button.exists)
+        XCTAssertFalse(element(app, "colorIdea.preview").exists)
+
+        button.tap()
+        let card = element(app, "colorIdea.preview")
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        XCTAssertEqual(card.label, "Color idea")
+        XCTAssertEqual(element(app, "region.body").value as? String, "not colored", "the idea is not painted onto the page")
+
+        card.tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 3))
+        button.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        // A tap at the button itself: while the card springs open, XCUITest's
+        // own visibility check on the button can fail.
+        Self.tapCenter(button)
+        XCTAssertTrue(card.waitForNonExistence(timeout: 3), "the button puts it away too")
+    }
+
+    /// The light bulb in the palette opens this page's colors; choosing one
+    /// colors with it like any crayon.
+    @MainActor
+    func testPageColorsOpenFromThePalette() throws {
+        let app = Self.launch(["--color-ideas", "on"])
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        let ideas = app.buttons["palette.ideas"]
+        XCTAssertTrue(ideas.exists)
+        XCTAssertFalse(app.buttons["palette.idea.0"].exists, "page colors start folded away")
+
+        ideas.tap()
+        let first = app.buttons["palette.idea.0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 3))
+        XCTAssertEqual(first.label, "Light green")
+        XCTAssertEqual(app.buttons["palette.idea.1"].label, "Light yellow")
+        XCTAssertFalse(app.buttons["palette.idea.6"].exists, "each color once")
+
+        first.tap()
+        Self.tapCenter(element(app, "region.body"))
+        XCTAssertEqual(element(app, "region.body").value as? String, "#9BD770")
+
+        ideas.tap()
+        XCTAssertTrue(first.waitForNonExistence(timeout: 3))
+    }
+
+    /// A parent can turn color ideas off: no Show me button, no page colors.
+    @MainActor
+    func testColorIdeasCanBeTurnedOff() throws {
+        let app = Self.launch(["--color-ideas", "off"])
+        XCTAssertTrue(element(app, "region.body").waitForExistence(timeout: 15))
+        XCTAssertFalse(element(app, "coloring.colorIdea").exists)
+        XCTAssertFalse(app.buttons["palette.ideas"].exists)
+        XCTAssertTrue(element(app, "coloring.missedSpots").exists)
+    }
+
     /// The page background is a target too (spec/svg-profile-v1.md §8.1),
     /// and filling it leaves the regions alone.
     @MainActor
@@ -284,7 +345,7 @@ final class ColoringUITests: XCTestCase {
         let app = Self.launch(page: "rocket_001")
         let title = app.staticTexts["Space Rocket"]
         XCTAssertTrue(title.waitForExistence(timeout: 15))
-        for id in ["nav.back", "sound.toggle", "coloring.missedSpots", "coloring.print"] {
+        for id in ["nav.back", "sound.toggle", "coloring.colorIdea", "coloring.missedSpots", "coloring.print"] {
             let button = element(app, id)
             XCTAssertTrue(button.exists, id)
             XCTAssertFalse(title.frame.intersects(button.frame), "title overlaps \(id)")

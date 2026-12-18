@@ -18,6 +18,7 @@
     {
       "id": "sun",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Sun",
         "ar": "الشمس"
@@ -26,6 +27,7 @@
     {
       "id": "clouds",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Clouds",
         "ar": "الغيوم"
@@ -34,6 +36,7 @@
     {
       "id": "spout",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Water spout",
         "ar": "نافورة الماء"
@@ -42,6 +45,7 @@
     {
       "id": "drops",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Drops",
         "ar": "القطرات"
@@ -50,6 +54,7 @@
     {
       "id": "waves_back",
       "default_color": "#FFFFFF",
+      "suggested_color": "#1F9D8A",
       "label": {
         "en": "Far waves",
         "ar": "الأمواج البعيدة"
@@ -58,6 +63,7 @@
     {
       "id": "tail",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Tail",
         "ar": "الذيل"
@@ -66,6 +72,7 @@
     {
       "id": "body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Body",
         "ar": "الجسم"
@@ -74,6 +81,7 @@
     {
       "id": "belly",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Tummy",
         "ar": "البطن"
@@ -82,6 +90,7 @@
     {
       "id": "fin",
       "default_color": "#FFFFFF",
+      "suggested_color": "#27408B",
       "label": {
         "en": "Flipper",
         "ar": "الزعنفة"
@@ -90,6 +99,7 @@
     {
       "id": "eye",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Eye",
         "ar": "العين"
@@ -98,6 +108,7 @@
     {
       "id": "waves_middle",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Middle waves",
         "ar": "الأمواج الوسطى"
@@ -106,12 +117,14 @@
     {
       "id": "waves_front",
       "default_color": "#FFFFFF",
+      "suggested_color": "#27408B",
       "label": {
         "en": "Near waves",
         "ar": "الأمواج القريبة"
       }
     }
   ],
+  "suggested_background": "#FFF1A8",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

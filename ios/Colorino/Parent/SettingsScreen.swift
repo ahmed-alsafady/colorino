@@ -62,6 +62,18 @@ struct SettingsScreen: View {
                 }
 
                 Section {
+                    Toggle(isOn: $settings.colorIdeas) {
+                        Label(lang.text("Color ideas"), systemImage: "lightbulb.fill").brandFont(.body)
+                    }
+                    .accessibilityIdentifier("settings.colorIdeas")
+                } header: {
+                    sectionHeader("Coloring", systemImage: "paintpalette.fill")
+                } footer: {
+                    Text(lang.text("A colored example of the page and its colors in the palette. Turn off for children who like to choose every color themselves."))
+                        .brandFont(.caption)
+                }
+
+                Section {
                     LabeledContent(lang.text("Version"), value: Self.version)
                         .brandFont(.body)
                     NavigationLink {

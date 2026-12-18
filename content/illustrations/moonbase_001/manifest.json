@@ -18,6 +18,7 @@
     {
       "id": "stars",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Stars",
         "ar": "النجوم"
@@ -26,6 +27,7 @@
     {
       "id": "earth",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Planet Earth",
         "ar": "كوكب الأرض"
@@ -34,6 +36,7 @@
     {
       "id": "land",
       "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
       "label": {
         "en": "Land on Earth",
         "ar": "اليابسة على الأرض"
@@ -42,6 +45,7 @@
     {
       "id": "ground",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Moon ground",
         "ar": "سطح القمر"
@@ -50,6 +54,7 @@
     {
       "id": "craters",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Craters",
         "ar": "الفوهات"
@@ -58,6 +63,7 @@
     {
       "id": "base",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Moon base",
         "ar": "قاعدة القمر"
@@ -66,6 +72,7 @@
     {
       "id": "base_windows",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Base windows",
         "ar": "نوافذ القاعدة"
@@ -74,6 +81,7 @@
     {
       "id": "flag_pole",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Flag pole",
         "ar": "سارية العلم"
@@ -82,6 +90,7 @@
     {
       "id": "flag",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Flag",
         "ar": "العلم"
@@ -90,6 +99,7 @@
     {
       "id": "flag_star",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Flag star",
         "ar": "نجمة العلم"
@@ -98,6 +108,7 @@
     {
       "id": "dish",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Antenna dish",
         "ar": "طبق الهوائي"
@@ -106,6 +117,7 @@
     {
       "id": "cabin",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Cabin",
         "ar": "المقصورة"
@@ -114,6 +126,7 @@
     {
       "id": "cabin_window",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Cabin window",
         "ar": "نافذة المقصورة"
@@ -122,6 +135,7 @@
     {
       "id": "rover",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Rover",
         "ar": "المركبة"
@@ -130,6 +144,7 @@
     {
       "id": "wheels",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Wheels",
         "ar": "العجلات"
@@ -138,12 +153,14 @@
     {
       "id": "hubcaps",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Hubcaps",
         "ar": "أغطية العجلات"
       }
     }
   ],
+  "suggested_background": "#27408B",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

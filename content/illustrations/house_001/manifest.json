@@ -18,6 +18,7 @@
     {
       "id": "smoke",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Smoke",
         "ar": "الدخان"
@@ -26,6 +27,7 @@
     {
       "id": "chimney",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Chimney",
         "ar": "المدخنة"
@@ -34,6 +36,7 @@
     {
       "id": "walls",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Walls",
         "ar": "الجدران"
@@ -42,6 +45,7 @@
     {
       "id": "roof",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Roof",
         "ar": "السقف"
@@ -50,6 +54,7 @@
     {
       "id": "roof_window",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Round window",
         "ar": "النافذة الدائرية"
@@ -58,6 +63,7 @@
     {
       "id": "door",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Door",
         "ar": "الباب"
@@ -66,6 +72,7 @@
     {
       "id": "windows",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Windows",
         "ar": "النوافذ"
@@ -74,6 +81,7 @@
     {
       "id": "grass",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Grass",
         "ar": "العشب"
@@ -82,12 +90,14 @@
     {
       "id": "path",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E0A57A",
       "label": {
         "en": "Path",
         "ar": "الممر"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

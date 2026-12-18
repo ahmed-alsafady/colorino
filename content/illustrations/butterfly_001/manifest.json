@@ -18,6 +18,7 @@
     {
       "id": "lower_wings",
       "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
       "label": {
         "en": "Lower wings",
         "ar": "الجناحان السفليان"
@@ -26,6 +27,7 @@
     {
       "id": "upper_wings",
       "default_color": "#FFFFFF",
+      "suggested_color": "#B9A7F5",
       "label": {
         "en": "Upper wings",
         "ar": "الجناحان العلويان"
@@ -34,6 +36,7 @@
     {
       "id": "wing_spots",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Wing spots",
         "ar": "بقع الجناحين"
@@ -42,6 +45,7 @@
     {
       "id": "body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Body",
         "ar": "الجسم"
@@ -50,12 +54,14 @@
     {
       "id": "head",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Head",
         "ar": "الرأس"
       }
     }
   ],
+  "suggested_background": "#A8E6CF",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

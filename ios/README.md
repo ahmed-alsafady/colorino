@@ -35,7 +35,7 @@ Compared with the planned layout in the [architecture](../docs/TECHNICAL_ARCHITE
 
 - Open `Colorino.xcodeproj` in Xcode 16 or later and run the `Colorino` scheme.
 - Engine tests on a Mac: `swift test --package-path ios/ColorinoKit`.
-- UI tests: run the scheme's tests on an iPhone simulator. DEBUG builds accept `--reset-artworks` (start with no saved artwork and no recent colors), `--language en|ar`, `--no-splash`, `--skip-parental-gate`, `--open-page <illustration_id>`, `--tab color|books|art|shop`, and `--fake-store` with optional `--owned <product ids, comma separated>` (an in-memory store instead of StoreKit).
+- UI tests: run the scheme's tests on an iPhone simulator. DEBUG builds accept `--reset-artworks` (start with no saved artwork, no recent colors and color ideas on), `--color-ideas on|off`, `--language en|ar`, `--no-splash`, `--skip-parental-gate`, `--open-page <illustration_id>`, `--tab color|books|art|shop`, and `--fake-store` with optional `--owned <product ids, comma separated>` (an in-memory store instead of StoreKit).
 - Purchases: run the app from Xcode and the scheme's `Colorino.storekit` answers instead of the App Store, so packs can be bought, refunded and restored in the simulator (Debug > StoreKit > Manage Transactions). Before release, create the same product ids as non-consumables in App Store Connect.
 
 ## App structure

@@ -207,3 +207,44 @@ struct PathDataParserTests {
         #expect(!r.issues.isEmpty)
     }
 }
+
+@Suite("Color ideas (spec/svg-profile-v1.md §13.1)")
+struct ColorIdeaTests {
+    static func manifest(_ id: String) throws -> IllustrationManifest {
+        try IllustrationManifest.decode(Repo.data("content/illustrations/\(id)/manifest.json"))
+    }
+
+    @Test func dinosaurHasAnIdeaForEveryRegionAndTheBackground() throws {
+        let m = try Self.manifest("dinosaur_001")
+        #expect(m.hasColorIdeas)
+        #expect(m.regions.allSatisfy { $0.suggestedColor != nil })
+        #expect(m.suggestedBackground == RGBColor(hex: "#A9DDF5"))
+        let fills = m.colorIdeaFills
+        #expect(fills["body"] == RGBColor(hex: "#9BD770"))
+        #expect(fills[Identifier.background] == RGBColor(hex: "#A9DDF5"))
+        #expect(Set(fills.keys) == Set(m.regions.map(\.id) + [Identifier.background]))
+    }
+
+    @Test func pageColorsAreDistinctRegionsFirstThenBackground() throws {
+        let m = try Self.manifest("dinosaur_001")
+        let colors = m.pageColors
+        #expect(colors.count == Set(colors).count)
+        #expect(colors.first == RGBColor(hex: "#9BD770"))
+        #expect(colors.last == RGBColor(hex: "#A9DDF5"))
+    }
+
+    @Test func stressPageHasNoIdeas() throws {
+        let m = try Self.manifest("stress_001")
+        #expect(!m.hasColorIdeas)
+        #expect(m.pageColors.isEmpty)
+        #expect(m.colorIdeaFills[Identifier.background] == nil)
+    }
+
+    @Test func aBadIdeaColorIsRejected() throws {
+        let json = """
+        {"illustration_id":"x_001","version":1,"svg_file":"x_001.svg","svg_sha256":"00","title":{"en":"X","ar":"X"},
+         "regions":[{"id":"a","default_color":"#FFFFFF","suggested_color":"green","label":{"en":"A","ar":"A"}}]}
+        """
+        #expect(throws: DecodingError.self) { try IllustrationManifest.decode(Data(json.utf8)) }
+    }
+}

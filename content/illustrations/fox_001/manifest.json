@@ -18,6 +18,7 @@
     {
       "id": "sun",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Sun",
         "ar": "الشمس"
@@ -26,6 +27,7 @@
     {
       "id": "hills",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Hills",
         "ar": "التلال"
@@ -34,6 +36,7 @@
     {
       "id": "tail",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Tail",
         "ar": "الذيل"
@@ -42,6 +45,7 @@
     {
       "id": "tail_tip",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Tail tip",
         "ar": "طرف الذيل"
@@ -50,6 +54,7 @@
     {
       "id": "body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Body",
         "ar": "الجسم"
@@ -58,6 +63,7 @@
     {
       "id": "chest",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Chest",
         "ar": "الصدر"
@@ -66,6 +72,7 @@
     {
       "id": "paws",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Paws",
         "ar": "الكفوف"
@@ -74,6 +81,7 @@
     {
       "id": "ears",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Ears",
         "ar": "الأذنان"
@@ -82,6 +90,7 @@
     {
       "id": "inner_ears",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFBFA8",
       "label": {
         "en": "Inside the ears",
         "ar": "داخل الأذنين"
@@ -90,6 +99,7 @@
     {
       "id": "head",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Head",
         "ar": "الرأس"
@@ -98,6 +108,7 @@
     {
       "id": "muzzle",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Muzzle",
         "ar": "الخطم"
@@ -106,6 +117,7 @@
     {
       "id": "eyes",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Eyes",
         "ar": "العينان"
@@ -114,12 +126,14 @@
     {
       "id": "nose",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Nose",
         "ar": "الأنف"
       }
     }
   ],
+  "suggested_background": "#FFF1A8",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

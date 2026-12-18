@@ -18,6 +18,7 @@
     {
       "id": "stars",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Stars",
         "ar": "النجوم"
@@ -26,6 +27,7 @@
     {
       "id": "moon",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Moon",
         "ar": "القمر"
@@ -34,6 +36,7 @@
     {
       "id": "craters",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Craters",
         "ar": "الفوهات"
@@ -42,6 +45,7 @@
     {
       "id": "comet",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Comet",
         "ar": "المذنب"
@@ -50,6 +54,7 @@
     {
       "id": "ring_back",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Back of the ring",
         "ar": "الحلقة الخلفية"
@@ -58,6 +63,7 @@
     {
       "id": "planet",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Planet",
         "ar": "الكوكب"
@@ -66,6 +72,7 @@
     {
       "id": "bands",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Planet stripes",
         "ar": "خطوط الكوكب"
@@ -74,12 +81,14 @@
     {
       "id": "ring_front",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Front of the ring",
         "ar": "الحلقة الأمامية"
       }
     }
   ],
+  "suggested_background": "#27408B",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

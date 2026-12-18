@@ -18,6 +18,7 @@
     {
       "id": "sun",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Sun",
         "ar": "الشمس"
@@ -26,6 +27,7 @@
     {
       "id": "mountains",
       "default_color": "#FFFFFF",
+      "suggested_color": "#B9A7F5",
       "label": {
         "en": "Mountains",
         "ar": "الجبال"
@@ -34,6 +36,7 @@
     {
       "id": "snow",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Snow caps",
         "ar": "قمم الثلج"
@@ -42,6 +45,7 @@
     {
       "id": "grass",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Grass",
         "ar": "العشب"
@@ -50,6 +54,7 @@
     {
       "id": "ears",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Ears",
         "ar": "الأذنان"
@@ -58,6 +63,7 @@
     {
       "id": "inner_ears",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E0A57A",
       "label": {
         "en": "Inside the ears",
         "ar": "داخل الأذنين"
@@ -66,6 +72,7 @@
     {
       "id": "body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Body",
         "ar": "الجسم"
@@ -74,6 +81,7 @@
     {
       "id": "belly",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E0A57A",
       "label": {
         "en": "Tummy",
         "ar": "البطن"
@@ -82,6 +90,7 @@
     {
       "id": "legs",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Legs",
         "ar": "الساقان"
@@ -90,6 +99,7 @@
     {
       "id": "foot_pads",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E0A57A",
       "label": {
         "en": "Foot pads",
         "ar": "باطن القدمين"
@@ -98,6 +108,7 @@
     {
       "id": "heart",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Heart",
         "ar": "القلب"
@@ -106,6 +117,7 @@
     {
       "id": "arms",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Arms",
         "ar": "الذراعان"
@@ -114,6 +126,7 @@
     {
       "id": "head",
       "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
       "label": {
         "en": "Head",
         "ar": "الرأس"
@@ -122,6 +135,7 @@
     {
       "id": "muzzle",
       "default_color": "#FFFFFF",
+      "suggested_color": "#F5CBA7",
       "label": {
         "en": "Muzzle",
         "ar": "الخطم"
@@ -130,6 +144,7 @@
     {
       "id": "nose",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
       "label": {
         "en": "Nose",
         "ar": "الأنف"
@@ -138,12 +153,14 @@
     {
       "id": "cheeks",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
       "label": {
         "en": "Cheeks",
         "ar": "الخدّان"
       }
     }
   ],
+  "suggested_background": "#A9DDF5",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

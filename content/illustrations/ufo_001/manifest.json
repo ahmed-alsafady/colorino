@@ -18,6 +18,7 @@
     {
       "id": "stars",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Stars",
         "ar": "النجوم"
@@ -26,6 +27,7 @@
     {
       "id": "beam",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Light beam",
         "ar": "شعاع الضوء"
@@ -34,6 +36,7 @@
     {
       "id": "ground",
       "default_color": "#FFFFFF",
+      "suggested_color": "#B9A7F5",
       "label": {
         "en": "Ground",
         "ar": "الأرض"
@@ -42,6 +45,7 @@
     {
       "id": "craters",
       "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
       "label": {
         "en": "Craters",
         "ar": "الفوهات"
@@ -50,6 +54,7 @@
     {
       "id": "dome",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Glass dome",
         "ar": "القبة الزجاجية"
@@ -58,6 +63,7 @@
     {
       "id": "antennas",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Antennas",
         "ar": "الهوائيات"
@@ -66,6 +72,7 @@
     {
       "id": "antenna_balls",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Antenna balls",
         "ar": "كرات الهوائيات"
@@ -74,6 +81,7 @@
     {
       "id": "alien",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
       "label": {
         "en": "Alien",
         "ar": "الكائن الفضائي"
@@ -82,6 +90,7 @@
     {
       "id": "saucer",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Saucer",
         "ar": "الصحن"
@@ -90,6 +99,7 @@
     {
       "id": "saucer_band",
       "default_color": "#FFFFFF",
+      "suggested_color": "#6A4FE0",
       "label": {
         "en": "Saucer band",
         "ar": "حزام الصحن"
@@ -98,12 +108,14 @@
     {
       "id": "lights",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
       "label": {
         "en": "Lights",
         "ar": "الأضواء"
       }
     }
   ],
+  "suggested_background": "#27408B",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",

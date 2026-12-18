@@ -18,6 +18,7 @@
     {
       "id": "stars",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
       "label": {
         "en": "Stars",
         "ar": "النجوم"
@@ -26,6 +27,7 @@
     {
       "id": "planet",
       "default_color": "#FFFFFF",
+      "suggested_color": "#C04BC0",
       "label": {
         "en": "Planet",
         "ar": "الكوكب"
@@ -34,6 +36,7 @@
     {
       "id": "flame",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
       "label": {
         "en": "Flame",
         "ar": "اللهب"
@@ -42,6 +45,7 @@
     {
       "id": "fins",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Fins",
         "ar": "الأجنحة"
@@ -50,6 +54,7 @@
     {
       "id": "body",
       "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
       "label": {
         "en": "Rocket body",
         "ar": "جسم الصاروخ"
@@ -58,6 +63,7 @@
     {
       "id": "nose",
       "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
       "label": {
         "en": "Nose cone",
         "ar": "مقدمة الصاروخ"
@@ -66,6 +72,7 @@
     {
       "id": "window_frame",
       "default_color": "#FFFFFF",
+      "suggested_color": "#9E9E9E",
       "label": {
         "en": "Window frame",
         "ar": "إطار النافذة"
@@ -74,6 +81,7 @@
     {
       "id": "window",
       "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
       "label": {
         "en": "Window",
         "ar": "النافذة"
@@ -82,12 +90,14 @@
     {
       "id": "stripe",
       "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
       "label": {
         "en": "Stripe",
         "ar": "الشريط"
       }
     }
   ],
+  "suggested_background": "#27408B",
   "license": {
     "owner": "Colorino",
     "terms": "Original work created for Colorino. All rights reserved.",
