@@ -263,10 +263,14 @@ export function regionPaths(grid: LabelGrid, cell: number): DrawnRegion[] {
 }
 
 /** The whole of §4: regions for a drawing, trying coarser cells while the paths are too big. */
-export function drawnRegions(lines: PenLine[], viewBox: XY = DRAWN_VIEW_BOX): { cell: number; regions: DrawnRegion[] } {
+export function drawnRegions(
+  lines: PenLine[],
+  viewBox: XY = DRAWN_VIEW_BOX,
+  gap: number = DRAWN_PARAMS.gap,
+): { cell: number; regions: DrawnRegion[] } {
   let result: { cell: number; regions: DrawnRegion[] } = { cell: CELL_SIZES[0]!, regions: [] };
   for (const cell of CELL_SIZES) {
-    const grid = labelCells(lines, viewBox, { ...DRAWN_PARAMS, cell, minCells: Math.ceil((DRAWN_PARAMS.minCells * 16) / (cell * cell)) });
+    const grid = labelCells(lines, viewBox, { ...DRAWN_PARAMS, gap, cell, minCells: Math.ceil((DRAWN_PARAMS.minCells * 16) / (cell * cell)) });
     result = { cell, regions: regionPaths(grid, cell) };
     if (result.regions.reduce((s, r) => s + r.points, 0) <= MAX_REGION_POINTS) break;
   }

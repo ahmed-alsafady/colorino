@@ -1,4 +1,5 @@
 import ArtworkStorage
+import BookMaker
 import ColoringCore
 import ColoringRender
 import ContentCatalog
@@ -160,6 +161,11 @@ enum PageAssets {
         if id.hasPrefix("drawn_") {
             guard let root = try? DrawingStore.defaultRoot() else { throw LoadError.missingFile(id) }
             return DrawingStore(root: root).folder(for: id)
+        }
+        // Book pages are built on the device too (spec/book-pages-v1.md §6).
+        if id.hasPrefix("bookpage_") {
+            guard let root = try? BookStore.defaultRoot() else { throw LoadError.missingFile(id) }
+            return BookStore(root: root).pageFolder(for: id)
         }
         // Trace-the-dots pages ship in their own folder (spec/trace-pages-v1.md §1).
         let group = id.hasPrefix("trace_") ? "trace" : "illustrations"

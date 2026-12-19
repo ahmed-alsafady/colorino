@@ -26,9 +26,38 @@ public enum DrawnPageError: Error, Equatable {
 public enum DrawnPageBuilder {
     public static let lineColor = RGBColor(red: 0x3E, green: 0x36, blue: 0x54)
 
-    public static func build(pageID: String, version: Int, lines: [PenLine]) throws(DrawnPageError) -> BuiltDrawnPage {
+    /// What a built page is called and where it came from. Book pages
+    /// (spec/book-pages-v1.md §5) use their own.
+    public struct PageText: Sendable {
+        public var titleEN: String
+        public var titleAR: String
+        public var notes: String
+        public var terms: String
+
+        public init(titleEN: String, titleAR: String, notes: String, terms: String) {
+            self.titleEN = titleEN
+            self.titleAR = titleAR
+            self.notes = notes
+            self.terms = terms
+        }
+
+        public static let drawing = PageText(
+            titleEN: "My drawing",
+            titleAR: "رسمتي",
+            notes: text.notes,
+            terms: text.terms
+        )
+    }
+
+    public static func build(
+        pageID: String,
+        version: Int,
+        lines: [PenLine],
+        gap: Double = DrawnRegions.gap,
+        text: PageText = .drawing
+    ) throws(DrawnPageError) -> BuiltDrawnPage {
         let viewBox = DrawnRegions.viewBox
-        let found = DrawnRegions.find(lines)
+        let found = DrawnRegions.find(lines, gap: gap)
         // The profile needs at least one region (svg-profile-v1 §10).
         guard !found.regions.isEmpty else { throw .noShapes }
         let regions = found.regions.map { ProfileWriter.RegionPath(id: $0.id, fillRule: .nonzero, subpaths: $0.subpaths) }
@@ -47,12 +76,12 @@ public enum DrawnPageBuilder {
             version: version,
             viewBox: viewBox,
             svgSHA256: ProfileWriter.sha256(svg),
-            title: .init(en: "My drawing", ar: "رسمتي"),
+            title: .init(en: text.titleEN, ar: text.titleAR),
             regions: found.regions.enumerated().map { index, region in
                 .init(id: region.id, defaultColor: RGBColor.white.hex, label: .init(en: "Shape \(index + 1)", ar: "شكل \(index + 1)"))
             },
-            notes: "Drawn page built on the device (spec/drawn-pages-v1.md).",
-            terms: "Drawn by a child on this device."
+            notes: text.notes,
+            terms: text.terms
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]

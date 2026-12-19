@@ -9,6 +9,12 @@ enum Route: Hashable {
     case drawing(String)
     /// A trace-the-dots page, before it is colored (ADR 017).
     case trace(String)
+    /// Build My Book: the child's books (ADR 018).
+    case myBooks
+    /// One of the child's books.
+    case myBook(String)
+    /// Placing pictures on a book page, before it is colored.
+    case bookPage(String)
 }
 
 /// The Color tab: the logo, a hello from Rino with a surprise page, pages
