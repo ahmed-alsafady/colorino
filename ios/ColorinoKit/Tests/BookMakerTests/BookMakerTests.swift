@@ -80,7 +80,7 @@ struct BookLinesFixtureTests {
         for (k, (got, want)) in zip(lines, c.lines).enumerated() {
             #expect(got.width == want.width, "line \(k)")
             #expect(got.points.count == want.points.count, "line \(k) point count")
-            if let i = zip(got.points, want.points).firstIndex(where: { $0 != $1 }) {
+            if let i = got.points.indices.first(where: { $0 < want.points.count && got.points[$0] != want.points[$0] }) {
                 Issue.record("line \(k) differs at point \(i): got \(got.points[i]) want \(want.points[i])")
             }
         }
