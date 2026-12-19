@@ -44,8 +44,8 @@ public enum DrawnPageBuilder {
         public static let drawing = PageText(
             titleEN: "My drawing",
             titleAR: "رسمتي",
-            notes: text.notes,
-            terms: text.terms
+            notes: "Drawn page built on the device (spec/drawn-pages-v1.md).",
+            terms: "Drawn by a child on this device."
         )
     }
 
