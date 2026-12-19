@@ -275,4 +275,28 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "gate.question").exists)
         XCTAssertFalse(element(app, "language.ar").exists)
     }
+
+    /// A grown-up can delete a coloring from My Art (behind the gate, with a
+    /// confirmation): the page leaves My Art.
+    @MainActor
+    func testAGrownUpCanDeleteAColoringFromMyArt() throws {
+        let app = ColoringUITests.launch(["--skip-parental-gate"])
+        let body = element(app, "region.body")
+        XCTAssertTrue(body.waitForExistence(timeout: 30), "coloring page did not appear")
+        ColoringUITests.tapCenter(body)
+        element(app, "nav.back").tap()
+        let tab = app.tabBars.buttons["My Art"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10))
+        tab.tap()
+        let card = element(app, "page.dinosaur_001")
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "The colored page is not in My Art")
+        element(app, "art.deleteColorings").tap()
+        let delete = element(app, "art.delete.dinosaur_001")
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "No delete badge on the page")
+        delete.tap()
+        let confirm = app.alerts.buttons["Delete"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "No confirmation before deleting")
+        confirm.tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 10), "The coloring was not deleted")
+    }
 }

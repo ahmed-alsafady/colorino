@@ -167,3 +167,9 @@
 "Dots" = "نقاط";
 "1-2-3" = "١-٢-٣";
 "Color now" = "لوّن الآن";
+"Draw new" = "رسمة جديدة";
+"Tap a drawing to delete it" = "اضغط على رسمة لحذفها";
+"Tap a picture to delete its coloring" = "اضغط على صورة لحذف تلوينها";
+"Delete this coloring?" = "حذف هذا التلوين؟";
+"The coloring will be gone for good and the page will be blank again." = "سيُحذف التلوين نهائيًا وتعود الصفحة فارغة.";
+"Delete colorings" = "حذف التلوينات";

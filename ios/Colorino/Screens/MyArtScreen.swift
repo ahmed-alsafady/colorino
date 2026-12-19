@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The My Art tab: every page the child has colored, newest first. Tapping
 /// one goes back to coloring it; the printer badge prints or shares it
-/// (behind the parental gate).
+/// (behind the parental gate). A grown-up can also delete colorings: the
+/// page goes back to blank and leaves My Art.
 struct MyArtScreen: View {
     let catalog: Catalog
     @Environment(LanguageService.self) private var lang
@@ -12,12 +13,28 @@ struct MyArtScreen: View {
     @Environment(AppNavigator.self) private var navigator
     @LayoutMetrics private var metrics
     @State private var printingPage: BookScreen.PrintTarget?
+    /// A grown-up opened the gate to delete colorings.
+    @State private var editing = false
+    @State private var confirmingDelete: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
-                TabTitle(text: lang.text("My Art"))
                 let pages = library.recent.filter { library.page($0, in: catalog) != nil }
+                HStack(alignment: .firstTextBaseline) {
+                    TabTitle(text: lang.text("My Art"))
+                    Spacer(minLength: 0)
+                    if !pages.isEmpty { deleteControl }
+                }
+                if editing {
+                    Label(lang.text("Tap a picture to delete its coloring"), systemImage: "hand.tap.fill")
+                        .brandFont(.label)
+                        .foregroundStyle(Brand.plum)
+                        .padding(.horizontal, Brand.Spacing.m)
+                        .padding(.vertical, Brand.Spacing.s)
+                        .background(Capsule().fill(Brand.Pastel.peach.surface.opacity(0.5)))
+                        .accessibilityIdentifier("art.deleteHint")
+                }
                 if pages.isEmpty {
                     empty
                 } else {
@@ -31,6 +48,29 @@ struct MyArtScreen: View {
                             ) {
                                 gate.request { printingPage = BookScreen.PrintTarget(id: id) }
                             }
+                            .allowsHitTesting(!editing)
+                            .opacity(editing ? 0.75 : 1)
+                            .overlay(alignment: .topTrailing) {
+                                if editing {
+                                    Button {
+                                        confirmingDelete = id
+                                    } label: {
+                                        ZStack(alignment: .topTrailing) {
+                                            Color.clear.contentShape(Rectangle())
+                                            Image(systemName: "trash.fill")
+                                                .font(.system(size: 20, weight: .bold))
+                                                .foregroundStyle(.white)
+                                                .frame(width: 48, height: 48)
+                                                .background(Circle().fill(Brand.berry))
+                                                .overlay(Circle().strokeBorder(.white, lineWidth: 3))
+                                                .offset(x: 10, y: -10)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(lang.text("Delete this coloring?"))
+                                    .accessibilityIdentifier("art.delete.\(id)")
+                                }
+                            }
                         }
                     }
                 }
@@ -43,6 +83,56 @@ struct MyArtScreen: View {
         .task { await library.refreshRecent(in: catalog) }
         .sheet(item: $printingPage) { target in
             PrintSheetLoader(pageID: target.id)
+        }
+        .onDisappear { editing = false }
+        // An alert, not a dialog: on iPad a dialog becomes a popover (ADR 015).
+        .alert(lang.text("Delete this coloring?"), isPresented: Binding(get: { confirmingDelete != nil }, set: { if !$0 { confirmingDelete = nil } })) {
+            Button(lang.text("Delete"), role: .destructive) {
+                guard let id = confirmingDelete else { return }
+                confirmingDelete = nil
+                Task {
+                    try? await library.store?.deleteAll(for: id)
+                    library.forget(id)
+                    if library.recent.isEmpty { editing = false }
+                }
+            }
+            Button(lang.text("Keep it"), role: .cancel) { confirmingDelete = nil }
+        } message: {
+            Text(lang.text("The coloring will be gone for good and the page will be blank again."))
+        }
+    }
+
+    /// Deleting colorings is for grown-ups: behind the gate.
+    @ViewBuilder
+    private var deleteControl: some View {
+        if editing {
+            Button {
+                editing = false
+            } label: {
+                Label(lang.text("Done"), systemImage: "checkmark")
+                    .brandFont(.label)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, Brand.Spacing.m)
+                    .frame(minHeight: 48)
+                    .background(Capsule().fill(Brand.grape))
+            }
+            .buttonStyle(PressableCardStyle())
+            .accessibilityIdentifier("art.doneDeleting")
+        } else {
+            Button {
+                gate.request { editing = true }
+            } label: {
+                Label(lang.text("Delete"), systemImage: "trash")
+                    .brandFont(.label)
+                    .foregroundStyle(Brand.plum)
+                    .padding(.horizontal, Brand.Spacing.m)
+                    .frame(minHeight: 48)
+                    .background(Capsule().fill(Brand.Pastel.peach.surface))
+            }
+            .buttonStyle(PressableCardStyle())
+            .accessibilityLabel(lang.text("Delete colorings"))
+            .accessibilityHint(lang.text("For grown-ups"))
+            .accessibilityIdentifier("art.deleteColorings")
         }
     }
 
