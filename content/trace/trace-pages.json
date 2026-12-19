@@ -62,6 +62,30 @@
       "level": "dots"
     },
     {
+      "page_id": "trace_mushroom",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_cupcake",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_butterfly",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_turtle",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_tulip",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_ladybug",
+      "level": "dots"
+    },
+    {
       "page_id": "trace_star",
       "level": "numbers"
     },
@@ -99,6 +123,30 @@
     },
     {
       "page_id": "trace_heart_numbers",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_arrow",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_castle",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_tent",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_fox",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_trophy",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_lightning",
       "level": "numbers"
     },
     {

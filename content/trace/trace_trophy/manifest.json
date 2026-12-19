@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_trophy",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_trophy.svg",
+  "svg_sha256": "d9533635910492ec71f8301d37ae7d32ed06ea3b523fb088b3c31b0035c1e1d7",
+  "title": {
+    "en": "Connect the Trophy",
+    "ar": "صِل نقاط الكأس"
+  },
+  "regions": [
+    {
+      "id": "trophy",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Trophy",
+        "ar": "الكأس"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

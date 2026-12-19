@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_cupcake",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_cupcake.svg",
+  "svg_sha256": "5ffd3de55a60a5d3846c07516b47aa4512a9d687a3e6f2eee6bdf14da00be8ad",
+  "title": {
+    "en": "Trace a Cupcake",
+    "ar": "ارسم الكب كيك"
+  },
+  "regions": [
+    {
+      "id": "cup",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
+      "label": {
+        "en": "Cup",
+        "ar": "الكوب"
+      }
+    },
+    {
+      "id": "frosting",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Frosting",
+        "ar": "الكريمة"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

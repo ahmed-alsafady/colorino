@@ -33,16 +33,7 @@ struct TraceScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenTopBar(title: title, onBack: { dismiss() }) {
-                Button {
-                    startDemo(force: true)
-                } label: {
-                    Image(systemName: "hand.point.up.left.fill")
-                }
-                .buttonStyle(StickerButtonStyle(pastel: .butter))
-                .disabled(session?.isFinished ?? true)
-                .accessibilityLabel(lang.text("Show me how"))
-                .accessibilityIdentifier("trace.showMe")
+            ScreenTopBar(title: title, titleBelow: true, onBack: { dismiss() }) {
                 Button {
                     gate.request { printing = true }
                 } label: {
@@ -52,28 +43,29 @@ struct TraceScreen: View {
                 .accessibilityLabel(lang.text("Print or share"))
                 .accessibilityIdentifier("trace.print")
                 Button {
-                    undo()
-                } label: {
-                    Image(systemName: "arrow.uturn.backward")
-                }
-                .buttonStyle(StickerButtonStyle(pastel: .peach))
-                .disabled(session?.ink[safe: session?.current ?? 0]?.isEmpty ?? true)
-                .accessibilityLabel(lang.text("Undo"))
-                .accessibilityIdentifier("trace.undo")
-                Button {
                     openForColoring()
                 } label: {
-                    Image(systemName: "forward.end.fill")
+                    HStack(spacing: Brand.Spacing.xs) {
+                        Text(lang.text("Color now"))
+                            .lineLimit(1)
+                        Image(systemName: "forward.end.fill")
+                            .flipsForRightToLeftLayoutDirection(true)
+                    }
+                    .brandFont(.label)
+                    .foregroundStyle(Brand.plum)
+                    .padding(.horizontal, Brand.Spacing.m)
+                    .frame(minHeight: metrics.childTool)
+                    .background(StickerBackground(fill: Brand.Pastel.mint.surface, edge: Brand.Pastel.mint.edge, radius: Brand.Radius.small))
                 }
-                .buttonStyle(StickerButtonStyle(pastel: .mint))
-                .accessibilityLabel(lang.text("Skip"))
+                .buttonStyle(PressableCardStyle())
                 .accessibilityHint(lang.text("Color the picture now"))
                 .accessibilityIdentifier("trace.skip")
             }
             if let session {
-                progress(session)
-                canvas(session)
                 hint(session.page.level)
+                canvas(session)
+                progress(session)
+                bottomBar(session)
             } else {
                 ContentUnavailableView(lang.text("Can't open this picture"), systemImage: "exclamationmark.triangle")
             }
@@ -162,6 +154,34 @@ struct TraceScreen: View {
         }
         .padding(.horizontal, metrics.layout == .regular ? Brand.Spacing.xl : Brand.Spacing.m)
         .padding(.vertical, Brand.Spacing.s)
+    }
+
+    /// Show me how and Undo, big and near the child's thumb.
+    private func bottomBar(_ session: TraceSession) -> some View {
+        HStack(spacing: Brand.Spacing.m) {
+            Button {
+                startDemo(force: true)
+            } label: {
+                Label(lang.text("Show me how"), systemImage: "hand.point.up.left.fill")
+                    .brandFont(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .buttonStyle(PrimaryButtonStyle(fill: Brand.Pastel.butter.surface, edge: Brand.Pastel.butter.edge, foreground: Brand.plum))
+            .disabled(session.isFinished)
+            .accessibilityIdentifier("trace.showMe")
+            Button {
+                undo()
+            } label: {
+                Image(systemName: "arrow.uturn.backward")
+            }
+            .buttonStyle(StickerButtonStyle(pastel: .peach))
+            .disabled(session.ink[safe: session.current]?.isEmpty ?? true)
+            .accessibilityLabel(lang.text("Undo"))
+            .accessibilityIdentifier("trace.undo")
+        }
+        .padding(.horizontal, metrics.layout == .regular ? Brand.Spacing.xl : Brand.Spacing.m)
+        .padding(.bottom, Brand.Spacing.s)
     }
 
     private func hint(_ level: TraceLevel) -> some View {

@@ -210,7 +210,7 @@ struct TraceGuideFixtureTests {
 struct TracePageTests {
     @Test func everyListedPageLoadsAndMatchesItsIllustration() throws {
         let list = try TracePage.decodeList(Data(contentsOf: Repo.url("content/trace/trace-pages.json")))
-        #expect(list.count == 79)
+        #expect(list.count == 91)
         #expect(list.filter { $0.shelf == .abc }.count == 26)
         #expect(list.filter { $0.shelf == .arabic }.count == 28)
         for entry in list {

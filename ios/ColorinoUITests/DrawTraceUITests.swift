@@ -109,17 +109,22 @@ final class DrawTraceUITests: XCTestCase {
     @MainActor
     func testLetterPagesOpenForTracing() throws {
         let app = ColoringUITests.launch(["--tab", "draw"], page: nil)
-        XCTAssertTrue(element(app, "draw.section.abc").waitForExistence(timeout: 15), "No ABC shelf")
+        let abc = element(app, "draw.section.abc")
+        XCTAssertTrue(abc.waitForExistence(timeout: 15), "No ABC tab")
+        // The Arabic letters have their own tab.
+        element(app, "draw.section.arabic").tap()
+        let alif = element(app, "draw.trace.trace_arabic_alif")
+        XCTAssertTrue(alif.waitForExistence(timeout: 5), "No alif")
+        abc.tap()
         let letter = element(app, "draw.trace.trace_letter_a")
+        XCTAssertTrue(letter.waitForExistence(timeout: 5), "No letter A")
+        XCTAssertFalse(alif.exists, "The ABC tab still shows Arabic letters")
         let window = app.windows.firstMatch.frame
         var tries = 0
-        while !(letter.exists && window.insetBy(dx: 0, dy: 90).contains(letter.frame)), tries < 4 {
+        while !window.insetBy(dx: 0, dy: 90).contains(letter.frame), tries < 3 {
             app.swipeUp()
             tries += 1
         }
-        XCTAssertTrue(letter.exists, "No letter A")
-        XCTAssertTrue(element(app, "draw.section.arabic").exists, "No Arabic letters shelf")
-        XCTAssertTrue(element(app, "draw.trace.trace_arabic_alif").exists, "No alif")
         letter.tap()
         XCTAssertTrue(element(app, "trace.canvas").waitForExistence(timeout: 10))
         element(app, "trace.skip").tap()
@@ -142,8 +147,9 @@ final class DrawTraceUITests: XCTestCase {
     func testJoiningTheDotsFinishesThePage() throws {
         let app = ColoringUITests.launch(["--tab", "draw", "--celebration-hold"], page: nil)
         XCTAssertTrue(element(app, "draw.blank").waitForExistence(timeout: 15))
-        // The kite is on the 1-2-3 shelf further down; the grid only makes
-        // cards near the screen, so scroll until it is there and on screen.
+        // The kite is on the 1-2-3 tab; the grid only makes cards near the
+        // screen, so scroll until it is there and on screen.
+        element(app, "draw.section.numbers").tap()
         let card = element(app, "draw.trace.trace_kite")
         let window = app.windows.firstMatch.frame
         var tries = 0

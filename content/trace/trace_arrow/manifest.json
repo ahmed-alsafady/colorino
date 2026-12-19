@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_arrow",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_arrow.svg",
+  "svg_sha256": "95224cb1a9504e678ed8a144704cc863270890d6d8573eb51a947a72c4ef1a04",
+  "title": {
+    "en": "Connect the Arrow",
+    "ar": "صِل نقاط السهم"
+  },
+  "regions": [
+    {
+      "id": "arrow",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2C7FD6",
+      "label": {
+        "en": "Arrow",
+        "ar": "السهم"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}
