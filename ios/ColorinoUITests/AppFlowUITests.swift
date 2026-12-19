@@ -280,23 +280,34 @@ final class AppFlowUITests: XCTestCase {
     /// confirmation): the page leaves My Art.
     @MainActor
     func testAGrownUpCanDeleteAColoringFromMyArt() throws {
-        let app = ColoringUITests.launch(["--skip-parental-gate"])
-        let body = element(app, "region.body")
-        XCTAssertTrue(body.waitForExistence(timeout: 30), "coloring page did not appear")
-        ColoringUITests.tapCenter(body)
+        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil)
+        func myArt() {
+            // iPadOS 18 draws the tabs as a floating bar that may not report itself as a tab bar.
+            let inBar = app.tabBars.buttons["My Art"]
+            let button = inBar.waitForExistence(timeout: 15) ? inBar : app.buttons["My Art"].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "No My Art tab")
+            button.tap()
+        }
+        myArt()
+        let start = element(app, "art.start")
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        let surprise = element(app, "home.surprise")
+        XCTAssertTrue(surprise.waitForExistence(timeout: 10))
+        surprise.tap()
+        XCTAssertTrue(element(app, "coloring.print").waitForExistence(timeout: 15), "Surprise me did not open a page")
+        ColoringUITests.tapCenter(element(app, "region.background"))
         element(app, "nav.back").tap()
-        let tab = app.tabBars.buttons["My Art"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 10))
-        tab.tap()
-        let card = element(app, "page.dinosaur_001")
-        XCTAssertTrue(card.waitForExistence(timeout: 15), "The colored page is not in My Art")
+
+        myArt()
+        XCTAssertTrue(start.waitForNonExistence(timeout: 10), "The colored page did not show in My Art")
         element(app, "art.deleteColorings").tap()
-        let delete = element(app, "art.delete.dinosaur_001")
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "No delete badge on the page")
-        delete.tap()
+        let badge = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'art.delete.'")).firstMatch
+        XCTAssertTrue(badge.waitForExistence(timeout: 5), "No delete badge on the page")
+        badge.tap()
         let confirm = app.alerts.buttons["Delete"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "No confirmation before deleting")
         confirm.tap()
-        XCTAssertTrue(card.waitForNonExistence(timeout: 10), "The coloring was not deleted")
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "The coloring was not deleted")
     }
 }
