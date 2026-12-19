@@ -261,11 +261,14 @@ struct ColorIdeaCard: View {
 struct ScreenTopBar<Actions: View>: View {
     let title: String
     let onBack: () -> Void
+    /// Always puts the title on its own line under the buttons.
+    var titleBelow = false
     let actions: () -> Actions
     @Environment(LanguageService.self) private var lang
 
-    init(title: String, onBack: @escaping () -> Void, @ViewBuilder actions: @escaping () -> Actions) {
+    init(title: String, titleBelow: Bool = false, onBack: @escaping () -> Void, @ViewBuilder actions: @escaping () -> Actions) {
         self.title = title
+        self.titleBelow = titleBelow
         self.onBack = onBack
         self.actions = actions
     }
@@ -273,30 +276,41 @@ struct ScreenTopBar<Actions: View>: View {
     var body: some View {
         // The title is never squeezed by the buttons: when it does not fit
         // in full beside them, it moves to its own line under them.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Brand.Spacing.m) {
-                backButton
-                titleText
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .frame(maxWidth: .infinity)
-                actionButtons
-            }
-            VStack(spacing: Brand.Spacing.xs) {
-                HStack(spacing: Brand.Spacing.m) {
-                    backButton
-                    Spacer(minLength: 0)
-                    actionButtons
+        Group {
+            if titleBelow {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Brand.Spacing.m) {
+                        backButton
+                        titleText
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .frame(maxWidth: .infinity)
+                        actionButtons
+                    }
+                    stacked
                 }
-                titleText
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
             }
         }
         .padding(.horizontal, Brand.Spacing.m)
         .padding(.top, Brand.Spacing.s)
+    }
+
+    /// Buttons on one row, the title on its own line under them.
+    private var stacked: some View {
+        VStack(spacing: Brand.Spacing.xs) {
+            HStack(spacing: Brand.Spacing.m) {
+                backButton
+                Spacer(minLength: 0)
+                actionButtons
+            }
+            titleText
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     private var backButton: some View {
