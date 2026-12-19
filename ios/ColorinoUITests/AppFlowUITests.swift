@@ -106,7 +106,7 @@ final class AppFlowUITests: XCTestCase {
     @MainActor
     func testSplashHandsOverToHome() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks", "--language", "en"]
+        app.launchArguments = ["--reset-artworks", "--language", "en"] + ColoringUITests.quiet
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
         // The splash now plays on every launch (PR #9), over Home, and then
@@ -120,7 +120,7 @@ final class AppFlowUITests: XCTestCase {
     @MainActor
     func testTapSkipsTheRinoSplash() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks", "--language", "en", "--splash", "full", "--splash-hold"]
+        app.launchArguments = ["--reset-artworks", "--language", "en", "--splash", "full", "--splash-hold"] + ColoringUITests.quiet
         app.launch()
         let splash = element(app, "splash")
         XCTAssertTrue(splash.waitForExistence(timeout: 15), "The splash did not show")
@@ -133,7 +133,7 @@ final class AppFlowUITests: XCTestCase {
     @MainActor
     func testStillSplashHandsOverToHome() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks", "--language", "ar", "--splash", "still"]
+        app.launchArguments = ["--reset-artworks", "--language", "ar", "--splash", "still"] + ColoringUITests.quiet
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
         // The splash now plays on every launch (PR #9), over Home, and then
@@ -147,7 +147,7 @@ final class AppFlowUITests: XCTestCase {
     @MainActor
     func testOpeningAnimationOffGoesStraightToHome() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--reset-artworks", "--language", "en", "-colorino.openingAnimation", "NO"]
+        app.launchArguments = ["--reset-artworks", "--language", "en", "-colorino.openingAnimation", "NO"] + ColoringUITests.quiet
         app.launch()
         XCTAssertTrue(element(app, "book.animal_friends").waitForExistence(timeout: 15))
         XCTAssertTrue(element(app, "splash").waitForNonExistence(timeout: 1), "The splash played although it was turned off")
@@ -229,7 +229,7 @@ final class AppFlowUITests: XCTestCase {
     /// is remembered across launches.
     @MainActor
     func testSoundSwitchLivesInTheParentAreaAndIsRemembered() throws {
-        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil)
+        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil, sound: true)
         let gear = element(app, "home.settings")
         XCTAssertTrue(gear.waitForExistence(timeout: 15))
         gear.tap()
@@ -244,7 +244,7 @@ final class AppFlowUITests: XCTestCase {
         element(app, "settings.done").tap()
         app.terminate()
 
-        let again = ColoringUITests.launch(["--skip-parental-gate"], page: nil, reset: false)
+        let again = ColoringUITests.launch(["--skip-parental-gate"], page: nil, reset: false, sound: true)
         let gearAgain = element(again, "home.settings")
         XCTAssertTrue(gearAgain.waitForExistence(timeout: 15))
         gearAgain.tap()
