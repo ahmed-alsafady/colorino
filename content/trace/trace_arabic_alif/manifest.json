@@ -9,9 +9,9 @@
     1600
   ],
   "svg_file": "trace_arabic_alif.svg",
-  "svg_sha256": "5f9487e317fab4bb883fa213fdb8c8a8044e1f819212fc80f751498556b3356f",
+  "svg_sha256": "5ffe0b42259189b8a71dc86e1c7d79b89c7d03093e4f8ea724ee7264b4bcc307",
   "title": {
-    "en": "Trace the Letter ا",
+    "en": "Trace the Letter أ",
     "ar": "تتبّع حرف الألف"
   },
   "regions": [
@@ -20,8 +20,8 @@
       "default_color": "#FFFFFF",
       "suggested_color": "#E63946",
       "label": {
-        "en": "Letter ا",
-        "ar": "الحرف ا"
+        "en": "Letter أ",
+        "ar": "الحرف أ"
       }
     }
   ],

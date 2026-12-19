@@ -275,4 +275,39 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "gate.question").exists)
         XCTAssertFalse(element(app, "language.ar").exists)
     }
+
+    /// A grown-up can delete a coloring from My Art (behind the gate, with a
+    /// confirmation): the page leaves My Art.
+    @MainActor
+    func testAGrownUpCanDeleteAColoringFromMyArt() throws {
+        let app = ColoringUITests.launch(["--skip-parental-gate"], page: nil)
+        func myArt() {
+            // iPadOS 18 draws the tabs as a floating bar that may not report itself as a tab bar.
+            let inBar = app.tabBars.buttons["My Art"]
+            let button = inBar.waitForExistence(timeout: 15) ? inBar : app.buttons["My Art"].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "No My Art tab")
+            button.tap()
+        }
+        myArt()
+        let start = element(app, "art.start")
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        let surprise = element(app, "home.surprise")
+        XCTAssertTrue(surprise.waitForExistence(timeout: 10))
+        surprise.tap()
+        XCTAssertTrue(element(app, "coloring.print").waitForExistence(timeout: 15), "Surprise me did not open a page")
+        ColoringUITests.tapCenter(element(app, "region.background"))
+        element(app, "nav.back").tap()
+
+        myArt()
+        XCTAssertTrue(start.waitForNonExistence(timeout: 10), "The colored page did not show in My Art")
+        element(app, "art.deleteColorings").tap()
+        let badge = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'art.delete.'")).firstMatch
+        XCTAssertTrue(badge.waitForExistence(timeout: 5), "No delete badge on the page")
+        badge.tap()
+        let confirm = app.alerts.buttons["Delete"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "No confirmation before deleting")
+        confirm.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "The coloring was not deleted")
+    }
 }

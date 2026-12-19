@@ -66,68 +66,109 @@ struct DrawHomeScreen: View {
 
     private var cardSize: CGSize { metrics.shelfThumbnail }
 
-    /// Height of the big "Draw your own" card and the drawings beside it.
-    private var drawRowHeight: CGFloat { metrics.layout == .regular ? 220 : 160 }
+    /// Size of a drawing card, and of the "Draw new" card beside them.
+    private var drawingCard: CGSize {
+        metrics.layout == .regular ? CGSize(width: 150, height: 200) : CGSize(width: 120, height: 160)
+    }
 
-    // MARK: Draw your own + my drawings
+    // MARK: My drawings
 
+    /// "My drawings": a "Draw new" card first, then the child's drawings in
+    /// one row, all the same size. Deleting is for grown-ups (behind the
+    /// gate) and shows a big trash badge on every drawing.
     private var drawRow: some View {
-        HStack(alignment: .top, spacing: Brand.Spacing.m) {
-            Button {
-                guard let id = draw.newDrawing() else { return }
-                sound.play(.tick)
-                navigator.open(.drawing(id))
-            } label: {
-                VStack(spacing: Brand.Spacing.s) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Brand.grape)
-                        .frame(width: 60, height: 60)
-                        .background(Circle().fill(.white))
-                    Text(lang.text("Draw your own"))
-                        .brandFont(.headline)
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                }
-                .padding(Brand.Spacing.s)
-                .frame(maxWidth: .infinity)
-                .frame(height: drawRowHeight)
-                .background(StickerBackground(fill: Brand.grape, edge: Brand.grapeEdge, radius: Brand.Radius.tile))
+        VStack(alignment: .leading, spacing: Brand.Spacing.m) {
+            HStack(spacing: Brand.Spacing.s) {
+                Text(lang.text("My drawings"))
+                    .brandFont(.title)
+                    .foregroundStyle(Brand.plum)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("draw.section.drawings")
+                Spacer(minLength: 0)
+                deleteControl
             }
-            .buttonStyle(PressableCardStyle())
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(lang.text("Draw your own"))
-            .accessibilityHint(lang.text("Draw your own picture, then color it"))
-            .accessibilityIdentifier("draw.blank")
-
-            VStack(alignment: .leading, spacing: Brand.Spacing.s) {
-                HStack {
-                    Text(lang.text("My drawings"))
-                        .brandFont(.label)
-                        .foregroundStyle(Brand.plum)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("draw.section.drawings")
-                    Spacer(minLength: 0)
-                    deleteControl
-                }
-                if draw.drawings.isEmpty {
-                    Text(lang.text("Your drawings will be here."))
-                        .brandFont(.label)
-                        .foregroundStyle(Brand.plumSoft)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .multilineTextAlignment(.center)
-                        .background(RoundedRectangle(cornerRadius: Brand.Radius.small).fill(Brand.lavenderMist))
-                } else {
-                    drawingsGrid
-                }
+            if editing {
+                Label(lang.text("Tap a drawing to delete it"), systemImage: "hand.tap.fill")
+                    .brandFont(.label)
+                    .foregroundStyle(Brand.plum)
+                    .padding(.horizontal, Brand.Spacing.m)
+                    .padding(.vertical, Brand.Spacing.s)
+                    .background(Capsule().fill(Brand.Pastel.peach.surface.opacity(0.5)))
+                    .accessibilityIdentifier("draw.deleteHint")
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: drawRowHeight)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: Brand.Spacing.m) {
+                    if !editing { newDrawingCard }
+                    ForEach(Array(draw.drawings.enumerated()), id: \.element.pageID) { index, record in
+                        drawingCard(record, index: index)
+                    }
+                }
+                .padding(.top, editing ? 14 : 0)
+                .padding(.trailing, 14)
+                .padding(.bottom, Brand.Depth.edge + 2)
+                .padding(.horizontal, 2)
+            }
         }
+    }
+
+    private var newDrawingCard: some View {
+        Button {
+            guard let id = draw.newDrawing() else { return }
+            sound.play(.tick)
+            navigator.open(.drawing(id))
+        } label: {
+            VStack(spacing: Brand.Spacing.s) {
+                Image(systemName: "plus")
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(Circle().fill(Brand.grape))
+                Text(lang.text("Draw new"))
+                    .brandFont(.label)
+                    .foregroundStyle(Brand.grape)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            }
+            .padding(Brand.Spacing.s)
+            .frame(width: drawingCard.width, height: drawingCard.height)
+            .background(StickerBackground(fill: Brand.lavenderMist, edge: Brand.Pastel.lavender.edge, radius: Brand.Radius.small))
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(lang.text("Draw new"))
+        .accessibilityHint(lang.text("Draw your own picture, then color it"))
+        .accessibilityIdentifier("draw.blank")
+    }
+
+    private func drawingCard(_ record: DrawingRecord, index: Int) -> some View {
+        Button {
+            if editing {
+                confirmingDelete = record.pageID
+            } else {
+                navigator.open(record.pageVersion > 0 ? .page(record.pageID) : .drawing(record.pageID))
+            }
+        } label: {
+            DrawingThumbnail(record: record)
+                .frame(width: drawingCard.width, height: drawingCard.height)
+                .opacity(editing ? 0.75 : 1)
+                .overlay(alignment: .topTrailing) {
+                    if editing {
+                        Image(systemName: "trash.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 48, height: 48)
+                            .background(Circle().fill(Brand.berry))
+                            .overlay(Circle().strokeBorder(.white, lineWidth: 3))
+                            .offset(x: 12, y: -12)
+                            .accessibilityHidden(true)
+                    }
+                }
+        }
+        .buttonStyle(PressableCardStyle())
+        .popIn(index + 1)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(lang.text(editing ? "Delete this drawing?" : "My drawing"))
+        .accessibilityIdentifier("draw.drawing.\(index)")
     }
 
     /// Removing a drawing is for grown-ups: behind the gate.
@@ -135,59 +176,34 @@ struct DrawHomeScreen: View {
     private var deleteControl: some View {
         if !draw.drawings.isEmpty {
             if editing {
-                Button(lang.text("Done")) { editing = false }
-                    .brandFont(.label)
-                    .buttonStyle(.borderedProminent)
-                    .tint(Brand.grape)
-                    .accessibilityIdentifier("draw.doneDeleting")
+                Button {
+                    editing = false
+                } label: {
+                    Label(lang.text("Done"), systemImage: "checkmark")
+                        .brandFont(.label)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, Brand.Spacing.m)
+                        .frame(minHeight: 48)
+                        .background(Capsule().fill(Brand.grape))
+                }
+                .buttonStyle(PressableCardStyle())
+                .accessibilityIdentifier("draw.doneDeleting")
             } else {
                 Button {
                     gate.request { editing = true }
                 } label: {
-                    Image(systemName: "trash")
+                    Label(lang.text("Delete"), systemImage: "trash")
+                        .brandFont(.label)
+                        .foregroundStyle(Brand.plum)
+                        .padding(.horizontal, Brand.Spacing.m)
+                        .frame(minHeight: 48)
+                        .background(Capsule().fill(Brand.Pastel.peach.surface))
                 }
-                .buttonStyle(StickerButtonStyle(pastel: .peach, size: metrics.parentBadge))
+                .buttonStyle(PressableCardStyle())
                 .accessibilityLabel(lang.text("Delete drawings"))
                 .accessibilityHint(lang.text("For grown-ups"))
                 .accessibilityIdentifier("draw.deleteDrawings")
             }
-        }
-    }
-
-    /// The child's drawings in two rows that scroll sideways.
-    private var drawingsGrid: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHGrid(rows: [GridItem(.flexible(), spacing: Brand.Spacing.s), GridItem(.flexible(), spacing: Brand.Spacing.s)], spacing: Brand.Spacing.s) {
-                ForEach(Array(draw.drawings.enumerated()), id: \.element.pageID) { index, record in
-                    Button {
-                        if editing {
-                            confirmingDelete = record.pageID
-                        } else {
-                            navigator.open(record.pageVersion > 0 ? .page(record.pageID) : .drawing(record.pageID))
-                        }
-                    } label: {
-                        DrawingThumbnail(record: record)
-                            .aspectRatio(3 / 4, contentMode: .fit)
-                            .overlay(alignment: .topTrailing) {
-                                if editing {
-                                    Image(systemName: "minus")
-                                        .font(.system(size: 14, weight: .heavy))
-                                        .foregroundStyle(.white)
-                                        .frame(width: 28, height: 28)
-                                        .background(Circle().fill(Brand.berry))
-                                        .overlay(Circle().strokeBorder(.white, lineWidth: 2))
-                                        .accessibilityHidden(true)
-                                }
-                            }
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .popIn(index + 1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(lang.text(editing ? "Delete this drawing?" : "My drawing"))
-                    .accessibilityIdentifier("draw.drawing.\(index)")
-                }
-            }
-            .padding(.bottom, Brand.Depth.edge)
         }
     }
 
