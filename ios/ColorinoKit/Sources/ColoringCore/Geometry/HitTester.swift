@@ -98,8 +98,15 @@ public struct HitTester: Sendable {
                     x: b.minX + (b.maxX - b.minX) * (Double(i) + 0.5) / Double(grid + 1),
                     y: b.minY + (b.maxY - b.minY) * (Double(j) + 0.5) / Double(grid + 1)
                 )
-                guard exactRegion(at: p) == id else { continue }
+                // The region's own shape first: most lattice points miss it, so
+                // the regions above are looked at only where it matters.
+                guard Polygons.contains(region.polygons, rule: region.fillRule, p) else { continue }
                 var score = Polygons.boundaryDistance(region.polygons, p)
+                // The regions above can only lower the score.
+                guard score > bestScore else { continue }
+                guard !above.contains(where: {
+                    $0.bounds.contains(p) && Polygons.contains($0.polygons, rule: $0.fillRule, p)
+                }) else { continue }
                 for other in above where other.bounds.insetBy(-score).contains(p) {
                     score = min(score, Polygons.boundaryDistance(other.polygons, p))
                 }

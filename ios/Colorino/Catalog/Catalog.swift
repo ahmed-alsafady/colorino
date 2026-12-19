@@ -244,10 +244,18 @@ final class PageLibrary {
         }
     }
 
-    func scene(for pageID: String) -> RenderScene? {
+    /// The page's shapes, read off the main thread: a book of detailed pages
+    /// would otherwise stop the screen while its thumbnails load.
+    func scene(for pageID: String) async -> RenderScene? {
         if let cached = scenes[pageID] { return cached }
-        guard let loaded = try? PageAssets.load(pageID) else { return nil }
-        let scene = RenderScene(document: loaded.document, defaultColors: loaded.manifest.defaultColors)
+        let revision = revision(of: pageID)
+        let scene = await Task.detached(priority: .userInitiated) { () -> RenderScene? in
+            guard let loaded = try? PageAssets.load(pageID) else { return nil }
+            return RenderScene(document: loaded.document, defaultColors: loaded.manifest.defaultColors)
+        }.value
+        // The file may have changed meanwhile (a drawing built again): do not
+        // keep the older shapes.
+        guard let scene, revision == self.revision(of: pageID) else { return scene }
         scenes[pageID] = scene
         return scene
     }
@@ -261,7 +269,7 @@ final class PageLibrary {
         if coloring, let store, let saved = await store.latest(for: pageID) {
             state = ArtworkState(fills: saved.artwork.fills, strokes: saved.artwork.strokesNeedReview == true ? [] : saved.artwork.strokes)
         }
-        guard let scene = scene(for: pageID),
+        guard let scene = await scene(for: pageID),
               let image = BitmapRenderer.image(scene, state: state, canvas: Size(width: size.width, height: size.height), scale: scale)
         else { return nil }
         images[key] = (current, size, image)

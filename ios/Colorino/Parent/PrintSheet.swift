@@ -174,10 +174,20 @@ private struct PrintOption: View {
     let share: () -> Void
     @Environment(LanguageService.self) private var lang
     @Environment(\.displayScale) private var displayScale
+    @State private var previewImage: CGImage?
 
     var body: some View {
         VStack(spacing: Brand.Spacing.m) {
             preview
+                .task {
+                    // Drawn once, off the main thread, not on every layout pass.
+                    guard previewImage == nil else { return }
+                    let scene = model.scene, scale = displayScale
+                    let state = mode == .blank ? ArtworkState.empty : model.session.state
+                    previewImage = await Task.detached(priority: .userInitiated) {
+                        BitmapRenderer.image(scene, state: state, canvas: Size(width: 150, height: 200), scale: scale)
+                    }.value
+                }
                 .frame(width: 150, height: 200)
                 .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.small))
             Text(title)
@@ -200,9 +210,8 @@ private struct PrintOption: View {
 
     @ViewBuilder
     private var preview: some View {
-        let state = mode == .blank ? ArtworkState.empty : model.session.state
-        if let image = BitmapRenderer.image(model.scene, state: state, canvas: Size(width: 150, height: 200), scale: displayScale) {
-            Image(decorative: image, scale: displayScale)
+        if let previewImage {
+            Image(decorative: previewImage, scale: displayScale)
                 .resizable()
                 .clipShape(RoundedRectangle(cornerRadius: Brand.Radius.small, style: .continuous))
                 .accessibilityHidden(true)

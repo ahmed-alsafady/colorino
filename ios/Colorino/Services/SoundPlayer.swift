@@ -27,16 +27,19 @@ final class SoundPlayer {
     }
 
     @ObservationIgnored private let settings: SettingsStore
+    /// UI tests run without a sound on the developer's machine (`--mute`).
+    @ObservationIgnored private let muted: Bool
     @ObservationIgnored private var players: [Effect: AVAudioPlayer] = [:]
     @ObservationIgnored private var sessionReady = false
 
-    init(settings: SettingsStore) {
+    init(settings: SettingsStore, muted: Bool = false) {
         self.settings = settings
+        self.muted = muted
     }
 
     /// Plays an effect. `volume` is relative to the effect's normal level.
     func play(_ effect: Effect, volume: Float = 1) {
-        guard settings.soundEffects else { return }
+        guard settings.soundEffects, !muted else { return }
         prepareSession()
         guard let player = player(for: effect) else { return }
         player.volume = 0.8 * volume

@@ -4,8 +4,9 @@ import CoreGraphics
 import SVGProfile
 
 /// An illustration turned into native paths once, then drawn many times
-/// (spec/svg-profile-v1.md §10). Paths are in SVG units.
-public final class RenderScene {
+/// (spec/svg-profile-v1.md §10). Paths are in SVG units. Nothing changes after
+/// `init` and its CGPaths are immutable, so a scene can be drawn on any thread.
+public final class RenderScene: @unchecked Sendable {
     public struct Region {
         public let id: String
         public let path: CGPath
