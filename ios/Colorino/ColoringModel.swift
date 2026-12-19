@@ -177,9 +177,36 @@ final class ColoringModel {
         pageRevision += 1
     }
 
-    init(document: ProfileDocument, manifest: IllustrationManifest, artwork: Artwork? = nil, store: ArtworkStore? = nil) {
-        self.document = document
-        self.manifest = manifest
+    /// Everything about an illustration that does not depend on the child's
+    /// coloring. Detailed pages have hundreds of regions and take a moment to
+    /// prepare, so this is made off the main thread and only once per opening.
+    struct PreparedPage: Sendable {
+        let document: ProfileDocument
+        let manifest: IllustrationManifest
+        let scene: RenderScene
+        let hitTester: HitTester
+        let labelPoints: [String: Point]
+
+        init(document: ProfileDocument, manifest: IllustrationManifest) {
+            self.document = document
+            self.manifest = manifest
+            scene = RenderScene(document: document, defaultColors: manifest.defaultColors)
+            let hitTester = document.makeHitTester()
+            self.hitTester = hitTester
+            var points: [String: Point] = [:]
+            for id in document.regionIDs { points[id] = hitTester.labelPoint(for: id) }
+            points[Identifier.background] = hitTester.backgroundLabelPoint(viewBox: document.viewBox)
+            labelPoints = points
+        }
+    }
+
+    init(page: PreparedPage, artwork: Artwork? = nil, store: ArtworkStore? = nil) {
+        document = page.document
+        manifest = page.manifest
+        scene = page.scene
+        hitTester = page.hitTester
+        labelPoints = page.labelPoints
+        let document = page.document, manifest = page.manifest
         self.store = store
         let now = Timestamp.string(from: Date())
         let restored = artwork ?? Artwork(
@@ -188,33 +215,25 @@ final class ColoringModel {
         )
         self.artwork = restored
         session = ColoringSession(state: ArtworkState(fills: restored.fills, strokes: restored.strokes))
-        scene = RenderScene(document: document, defaultColors: manifest.defaultColors)
-        hitTester = document.makeHitTester()
-        var points: [String: Point] = [:]
-        for id in document.regionIDs { points[id] = hitTester.labelPoint(for: id) }
-        points[Identifier.background] = hitTester.backgroundLabelPoint(viewBox: document.viewBox)
-        labelPoints = points
     }
 
     /// Opens a bundled illustration and restores its most recent artwork,
     /// reconciled with the installed version (spec/artwork-format-v1.md §5).
     static func open(_ id: String, store: ArtworkStore?, bundle: Bundle = .main) async throws -> ColoringModel {
-        let blank = try load(id, bundle: bundle)
+        let page = try await Task.detached(priority: .userInitiated) {
+            let loaded = try PageAssets.load(id, bundle: bundle)
+            return PreparedPage(document: loaded.document, manifest: loaded.manifest)
+        }.value
         guard let store, let saved = await store.latest(for: id) else {
-            return ColoringModel(document: blank.document, manifest: blank.manifest, store: store)
+            return ColoringModel(page: page, store: store)
         }
         let installed = InstalledIllustration(
-            illustrationID: blank.manifest.illustrationID, version: blank.manifest.version,
-            viewBox: [0, 0, blank.document.viewBox.width, blank.document.viewBox.height],
-            regionIDs: blank.document.regionIDs, geometryCompatibleWith: blank.manifest.geometryCompatibleWith
+            illustrationID: page.manifest.illustrationID, version: page.manifest.version,
+            viewBox: [0, 0, page.document.viewBox.width, page.document.viewBox.height],
+            regionIDs: page.document.regionIDs, geometryCompatibleWith: page.manifest.geometryCompatibleWith
         )
         let artwork = (try? ArtworkReconciler.reconcile(saved.artwork, with: installed)) ?? saved.artwork
-        return ColoringModel(document: blank.document, manifest: blank.manifest, artwork: artwork, store: store)
-    }
-
-    static func load(_ id: String, bundle: Bundle = .main) throws -> ColoringModel {
-        let loaded = try PageAssets.load(id, bundle: bundle)
-        return ColoringModel(document: loaded.document, manifest: loaded.manifest)
+        return ColoringModel(page: page, artwork: artwork, store: store)
     }
 
     func transform(canvas: CGSize) -> ViewTransform {
