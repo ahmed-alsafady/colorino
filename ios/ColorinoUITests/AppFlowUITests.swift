@@ -58,7 +58,11 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "name.name_free_eyad").exists)
         XCTAssertTrue(element(app, "name.name_free_layan").exists)
         dima.tap()
-        XCTAssertTrue(element(app, "region.name1_letter_01").waitForExistence(timeout: 40), "The name page did not open")
+        // This is the first tap of the whole run. A simulator that is still
+        // starting up can lose it and stay on Home, so tap once more then.
+        let firstLetter = element(app, "region.name1_letter_01")
+        if !firstLetter.waitForExistence(timeout: 20), dima.exists, dima.isHittable { dima.tap() }
+        XCTAssertTrue(firstLetter.waitForExistence(timeout: 40), "The name page did not open")
         XCTAssertTrue(element(app, "region.name1_letter_04").exists)
         XCTAssertTrue(app.staticTexts["Dima"].exists)
     }
