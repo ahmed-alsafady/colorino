@@ -44,7 +44,7 @@ struct ColorinoApp: App {
         }
         let settings = SettingsStore()
         _settings = State(initialValue: settings)
-        _sound = State(initialValue: SoundPlayer(settings: settings, muted: launch.mute))
+        _sound = State(initialValue: SoundPlayer(settings: settings))
         _language = State(initialValue: LanguageService(override: launch.language))
         let library = PageLibrary(store: root.map { ArtworkStore(root: $0) })
         _library = State(initialValue: library)
@@ -112,7 +112,6 @@ struct LaunchOptions {
     var celebrationHold = false
     var colorIdeas: Bool?
     var skipParentalGate = false
-    var mute = false
     var openPage: String?
     var tab: AppTab?
     var fakeStore = false
@@ -138,8 +137,6 @@ struct LaunchOptions {
         // Set the parent's color ideas switch: --color-ideas on | off
         colorIdeas = value(after: "--color-ideas").map { $0 == "on" }
         skipParentalGate = arguments.contains("--skip-parental-gate")
-        // Play no sounds, whatever the sound setting says (UI tests): --mute
-        mute = arguments.contains("--mute")
         // Open straight onto a page: --open-page dinosaur_001
         openPage = value(after: "--open-page")
         // Start on a tab: --tab books | draw | art | shop

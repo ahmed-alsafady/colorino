@@ -16,7 +16,7 @@ final class ColoringUITests: XCTestCase {
     @MainActor
     static func launch(_ extra: [String] = [], page: String? = "dinosaur_001", reset: Bool = true, language: String? = "en") -> XCUIApplication {
         let app = XCUIApplication()
-        var args = ["--no-splash", "--mute"]
+        var args = ["--no-splash"]
         if reset { args.append("--reset-artworks") }
         if let language { args += ["--language", language] }
         if let page { args += ["--open-page", page] }
