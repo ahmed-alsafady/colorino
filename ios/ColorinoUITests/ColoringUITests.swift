@@ -13,11 +13,11 @@ final class ColoringUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    @MainActor
     /// Sound is off unless a test needs it (`sound: true`), so a run on a
     /// developer's Mac stays quiet.
     static let quiet = ["-colorino.soundEffects", "NO"]
 
+    @MainActor
     static func launch(_ extra: [String] = [], page: String? = "dinosaur_001", reset: Bool = true, language: String? = "en", sound: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["--no-splash"] + (sound ? [] : quiet)
