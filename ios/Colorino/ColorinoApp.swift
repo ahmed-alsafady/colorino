@@ -1,4 +1,5 @@
 import ArtworkStorage
+import BookMaker
 import ContentCatalog
 import DrawTrace
 import NamePages
@@ -13,6 +14,7 @@ struct ColorinoApp: App {
     @State private var library: PageLibrary
     @State private var names: NamePageLibrary
     @State private var draw: DrawLibrary
+    @State private var books: BookLibrary
     @State private var gate: ParentGate
     @State private var shop: Shop
     @State private var navigator: AppNavigator
@@ -28,8 +30,9 @@ struct ColorinoApp: App {
         let root = try? ArtworkStore.defaultRoot()
         let namesRoot = try? NamePageStore.defaultRoot()
         let drawingsRoot = try? DrawingStore.defaultRoot()
+        let booksRoot = try? BookStore.defaultRoot()
         if launch.resetArtworks {
-            for folder in [root, namesRoot, drawingsRoot].compactMap({ $0 }) {
+            for folder in [root, namesRoot, drawingsRoot, booksRoot].compactMap({ $0 }) {
                 try? FileManager.default.removeItem(at: folder)
             }
         }
@@ -52,17 +55,25 @@ struct ColorinoApp: App {
         _names = State(initialValue: names)
         let draw = DrawLibrary(store: drawingsRoot.map { DrawingStore(root: $0) })
         _draw = State(initialValue: draw)
-        // Name pages, trace pages and the child's drawings are pages too.
-        let refreshExtraPages: () -> Void = { [weak names, weak draw, weak library] in
+        let books = BookLibrary(store: booksRoot.map { BookStore(root: $0) })
+        _books = State(initialValue: books)
+        // Name pages, trace pages, the child's drawings and book pages are pages too.
+        let refreshExtraPages: () -> Void = { [weak names, weak draw, weak books, weak library] in
             guard let library else { return }
-            library.extraPages = (names?.pages ?? [:]).merging(draw?.pages ?? [:]) { first, _ in first }
+            library.extraPages = (names?.pages ?? [:])
+                .merging(draw?.pages ?? [:]) { first, _ in first }
+                .merging(books?.catalogPages ?? [:]) { first, _ in first }
         }
         names.onChange = refreshExtraPages
         draw.onPageBuilt = { [weak library] id in
             library?.pageChanged(id)
             refreshExtraPages()
         }
-        library.extraPages = draw.pages
+        books.onPageChanged = { [weak library] id in
+            library?.pageChanged(id)
+            refreshExtraPages()
+        }
+        library.extraPages = draw.pages.merging(books.catalogPages) { first, _ in first }
         _gate = State(initialValue: ParentGate(alwaysOpen: launch.skipParentalGate))
         let catalog = Catalog.loadBundled()
         self.catalog = catalog
@@ -91,6 +102,7 @@ struct ColorinoApp: App {
                 .environment(library)
                 .environment(names)
                 .environment(draw)
+                .environment(books)
                 .environment(gate)
                 .environment(shop)
                 .environment(navigator)
@@ -208,6 +220,7 @@ struct RootView: View {
     let launch: LaunchOptions
     @Environment(NamePageLibrary.self) private var names
     @Environment(DrawLibrary.self) private var draw
+    @Environment(BookLibrary.self) private var books
     @Environment(PageLibrary.self) private var library
     @Environment(ParentGate.self) private var gate
     @Environment(Shop.self) private var shop
@@ -268,7 +281,7 @@ struct RootView: View {
         .task { await shop.start() }
         .task {
             await names.start()
-            library.extraPages = names.pages.merging(draw.pages) { first, _ in first }
+            library.extraPages = names.pages.merging(draw.pages) { first, _ in first }.merging(books.catalogPages) { first, _ in first }
         }
         .onAppear {
             // Opening animation off in the parent area: no splash view at all,
@@ -309,6 +322,12 @@ private struct RouteDestinations: ViewModifier {
                 DrawingScreen(pageID: id)
             case let .trace(id):
                 TraceScreen(pageID: id)
+            case .myBooks:
+                MyBooksScreen()
+            case let .myBook(id):
+                MyBookScreen(bookID: id)
+            case let .bookPage(id):
+                PageBuilderScreen(pageID: id)
             }
         }
     }

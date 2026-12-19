@@ -38,6 +38,7 @@ struct DrawHomeScreen: View {
             VStack(alignment: .leading, spacing: Brand.Spacing.xl) {
                 TabTitle(text: lang.text("Draw"))
                 drawRow
+                BuildMyBookCard()
                 traceArea
             }
             .padding(.horizontal, metrics.screenPadding)

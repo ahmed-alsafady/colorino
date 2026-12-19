@@ -21,7 +21,9 @@
     "generate:modern": "tsx scripts/generate-modern-pages.ts",
     "generate:name-templates": "tsx scripts/generate-name-templates.ts",
     "generate:trace": "tsx scripts/generate-trace-pages.ts",
-    "generate:drawn-fixtures": "tsx scripts/generate-drawn-fixtures.ts"
+    "generate:drawn-fixtures": "tsx scripts/generate-drawn-fixtures.ts",
+    "generate:book-pieces": "tsx scripts/generate-book-pieces.ts",
+    "generate:book-fixtures": "tsx scripts/generate-book-fixtures.ts"
   },
   "dependencies": {
     "ajv": "^8.20.0",

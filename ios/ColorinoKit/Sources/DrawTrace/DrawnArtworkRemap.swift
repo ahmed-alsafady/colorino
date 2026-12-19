@@ -42,9 +42,9 @@ public enum DrawnArtworkRemap {
 
     /// The artwork for the rebuilt page: fills and strokes moved to the new
     /// regions, the page background kept, and the new version recorded.
-    public static func remap(_ artwork: Artwork, oldLines: [PenLine], newLines: [PenLine], cell: Int, newVersion: Int, now: String) -> Artwork {
-        let old = DrawnRegions.label(oldLines, cell: cell)
-        let new = DrawnRegions.label(newLines, cell: cell)
+    public static func remap(_ artwork: Artwork, oldLines: [PenLine], newLines: [PenLine], cell: Int, newVersion: Int, now: String, gap: Double = DrawnRegions.gap) -> Artwork {
+        let old = DrawnRegions.label(oldLines, cell: cell, gap: gap)
+        let new = DrawnRegions.label(newLines, cell: cell, gap: gap)
         let (newToOld, oldToNew) = overlap(old: old, new: new)
         func number(_ id: String) -> Int? {
             guard id.hasPrefix("shape_") else { return nil }

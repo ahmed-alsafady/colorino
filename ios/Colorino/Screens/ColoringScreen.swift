@@ -156,6 +156,18 @@ struct ColoringPage: View {
                 .accessibilityLabel(lang.text("Draw more"))
                 .accessibilityIdentifier("coloring.drawMore")
             }
+            if model.manifest.illustrationID.hasPrefix("bookpage_") {
+                // A page of the child's own book: back to moving pictures (ADR 018).
+                Button {
+                    model.saveNow()
+                    navigator.replaceTop(with: .bookPage(model.manifest.illustrationID))
+                } label: {
+                    Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
+                }
+                .buttonStyle(StickerButtonStyle(pastel: .lavender))
+                .accessibilityLabel(lang.text("Move pictures"))
+                .accessibilityIdentifier("coloring.movePictures")
+            }
             if offersIdeas {
                 Button {
                     withAnimation(Brand.spring) { showingIdea.toggle() }

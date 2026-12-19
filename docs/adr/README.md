@@ -20,5 +20,6 @@ Short records of significant decisions: context, decision, consequences. A decis
 | [015](015-ipad-layout.md) | iPad layout follows the window's size classes, not the device; larger regular-width sizes; iPad UI tests in CI | Accepted |
 | [016](016-apple-pencil.md) | Apple Pencil colors and wins over fingers; a resting palm never paints; no pressure in v1 | Accepted |
 | [017](017-draw-and-trace.md) | Draw tab: the child's own drawing becomes a page on the device; trace-the-dots pages | Accepted |
+| [018](018-build-my-book.md) | Build My Book: pictures placed on pages become coloring pages; books print whole | Accepted |
 
 Template: [000-template.md](000-template.md).

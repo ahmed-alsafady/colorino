@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "ContentCatalog", targets: ["ContentCatalog"]),
         .library(name: "NamePages", targets: ["NamePages"]),
         .library(name: "DrawTrace", targets: ["DrawTrace"]),
+        .library(name: "BookMaker", targets: ["BookMaker"]),
     ],
     targets: [
         // Pure Swift (Foundation only): artwork model, commands, undo history,
@@ -47,6 +48,10 @@ let package = Package(
         // storing the page, and checking a traced line.
         .target(name: "DrawTrace", dependencies: ["ColoringCore", "SVGProfile", "NamePages"]),
         .testTarget(name: "DrawTraceTests", dependencies: ["DrawTrace", "SVGProfile", "ColoringCore"]),
+        // Build My Book (spec/book-pages-v1.md): the picture library, placed
+        // pictures turned into pen lines, and books on disk.
+        .target(name: "BookMaker", dependencies: ["ColoringCore", "SVGProfile", "DrawTrace"]),
+        .testTarget(name: "BookMakerTests", dependencies: ["BookMaker", "DrawTrace", "SVGProfile", "ColoringCore"]),
     ],
     swiftLanguageModes: [.v6]
 )

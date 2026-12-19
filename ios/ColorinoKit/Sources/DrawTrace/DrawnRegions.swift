@@ -65,10 +65,12 @@ public enum DrawnRegions {
     }
 
     /// The whole of §4: regions of a drawing, with coarser cells while the paths are too big.
-    public static func find(_ lines: [PenLine]) -> (cell: Int, regions: [Region]) {
+    /// `gap` is the extra closing radius (§4.1); book pages use a smaller
+    /// one (spec/book-pages-v1.md §5).
+    public static func find(_ lines: [PenLine], gap: Double = DrawnRegions.gap) -> (cell: Int, regions: [Region]) {
         var result: (cell: Int, regions: [Region]) = (cellSizes[0], [])
         for cell in cellSizes {
-            let grid = label(lines, cell: cell)
+            let grid = label(lines, cell: cell, gap: gap)
             result = (cell, regions(of: grid))
             if result.regions.reduce(0, { $0 + $1.pointCount }) <= maxRegionPoints { break }
         }
@@ -77,7 +79,7 @@ public enum DrawnRegions {
 
     // MARK: §4.1 Blocked cells
 
-    static func blocked(_ lines: [PenLine], cell: Int, cols: Int, rows: Int) -> [Bool] {
+    static func blocked(_ lines: [PenLine], cell: Int, cols: Int, rows: Int, gap: Double = DrawnRegions.gap) -> [Bool] {
         var blocked = [Bool](repeating: false, count: cols * rows)
         let c = Double(cell)
         for line in lines where !line.points.isEmpty {
@@ -136,11 +138,11 @@ public enum DrawnRegions {
 
     // MARK: §4.2–4.3 Labels
 
-    public static func label(_ lines: [PenLine], cell: Int) -> LabelGrid {
+    public static func label(_ lines: [PenLine], cell: Int, gap: Double = DrawnRegions.gap) -> LabelGrid {
         let cols = Int((viewBox.width / Double(cell)).rounded(.up))
         let rows = Int((viewBox.height / Double(cell)).rounded(.up))
         let n = cols * rows
-        let isBlocked = blocked(lines, cell: cell, cols: cols, rows: rows)
+        let isBlocked = blocked(lines, cell: cell, cols: cols, rows: rows, gap: gap)
         let minCells = (minArea + cell * cell - 1) / (cell * cell)
         var labels = [Int32](repeating: -1, count: n)
         var seen = [Bool](repeating: false, count: n)
