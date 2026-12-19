@@ -13,6 +13,8 @@ struct TraceScreen: View {
     @Environment(LanguageService.self) private var lang
     @Environment(SoundPlayer.self) private var sound
     @Environment(SettingsStore.self) private var settings
+    @Environment(ParentGate.self) private var gate
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @LayoutMetrics private var metrics
 
@@ -21,6 +23,9 @@ struct TraceScreen: View {
     @State private var tracing = false
     @State private var linesDone = 0
     @State private var celebrating = false
+    /// When the show-me-how animation of the current line started.
+    @State private var demoStart: Date?
+    @State private var printing = false
 
     private var title: String {
         draw.tracePages.first { $0.id == pageID }?.title.text(for: lang.code) ?? ""
@@ -29,6 +34,23 @@ struct TraceScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             ScreenTopBar(title: title, onBack: { dismiss() }) {
+                Button {
+                    startDemo(force: true)
+                } label: {
+                    Image(systemName: "hand.point.up.left.fill")
+                }
+                .buttonStyle(StickerButtonStyle(pastel: .butter))
+                .disabled(session?.isFinished ?? true)
+                .accessibilityLabel(lang.text("Show me how"))
+                .accessibilityIdentifier("trace.showMe")
+                Button {
+                    gate.request { printing = true }
+                } label: {
+                    Image(systemName: "printer.fill")
+                }
+                .buttonStyle(StickerButtonStyle(pastel: .sky))
+                .accessibilityLabel(lang.text("Print or share"))
+                .accessibilityIdentifier("trace.print")
                 Button {
                     undo()
                 } label: {
@@ -66,7 +88,20 @@ struct TraceScreen: View {
         }
         .sensoryFeedback(trigger: linesDone) { _, now in settings.haptics && now > 0 ? .success : nil }
         .onAppear {
-            if session == nil, let page = draw.tracePage(pageID) { session = TraceSession(page: page) }
+            if session == nil, let page = draw.tracePage(pageID) {
+                session = TraceSession(page: page)
+                startDemo()
+            }
+        }
+        .task(id: demoStart) {
+            // The demo clears itself once it has played.
+            guard let start = demoStart, let line = session?.currentLine else { return }
+            let total = TraceDemo.duration(line) + TraceDemo.fade
+            try? await Task.sleep(for: .seconds(max(0, total - Date().timeIntervalSince(start))))
+            if !Task.isCancelled, demoStart == start { demoStart = nil }
+        }
+        .sheet(isPresented: $printing) {
+            PrintSheetLoader(pageID: pageID, tracePage: session?.page)
         }
     }
 
@@ -101,6 +136,13 @@ struct TraceScreen: View {
                 Path(roundedRect: fit.pageRect, cornerRadius: Brand.Radius.tile)
                     .fill(Color.white)
                 TraceGuideLayer(page: session.page, current: session.current, ink: session.allInk, liveInk: live)
+                if let start = demoStart, let line = session.currentLine {
+                    TimelineView(.animation) { context in
+                        TraceDemo(line: line, elapsed: context.date.timeIntervalSince(start))
+                    }
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                }
                 TouchSurface(handlers: .init(
                     began: { location, _ in began(fit.page(location)) },
                     moved: { locations in moved(locations.map { fit.page($0) }) },
@@ -140,8 +182,18 @@ struct TraceScreen: View {
 
     // MARK: Input
 
+    /// Plays the show-me-how animation for the current line: a finger moves
+    /// from the green start along the line, leaving a trail, then fades.
+    /// Automatic plays are skipped under Reduce Motion; the button always plays.
+    private func startDemo(force: Bool = false) {
+        guard session?.isFinished == false, force || !reduceMotion else { return }
+        demoStart = Date()
+    }
+
     private func began(_ p: Point) {
         guard let session, !session.isFinished, !celebrating else { return }
+        // The child takes over: the demo clears at once.
+        demoStart = nil
         tracing = true
         live = [p]
     }
@@ -170,6 +222,8 @@ struct TraceScreen: View {
             withAnimation { celebrating = true }
         } else {
             sound.play(.twinkle)
+            // Show where the next line starts.
+            startDemo()
         }
     }
 
@@ -182,6 +236,53 @@ struct TraceScreen: View {
     private func openForColoring() {
         celebrating = false
         navigator.replaceTop(with: .page(pageID))
+    }
+}
+
+/// The show-me-how animation (spec/trace-pages-v1.md §5): a finger travels
+/// the line from its start at a steady pace, leaving a soft trail, then the
+/// whole thing fades away.
+struct TraceDemo: View {
+    let line: GuideLine
+    let elapsed: TimeInterval
+
+    /// Page units per second, kept between 1.2 s and 3 s per line.
+    static func duration(_ line: GuideLine) -> TimeInterval {
+        min(3, max(1.2, line.length / 600))
+    }
+
+    static let fade: TimeInterval = 0.6
+
+    var body: some View {
+        Canvas { context, size in
+            let fit = PageFit(size: size)
+            let travel = Self.duration(line)
+            let progress = min(1, max(0, elapsed / travel))
+            let fading = max(0, elapsed - travel) / Self.fade
+            context.opacity = max(0, 1 - fading)
+            // The trail: the line up to the finger.
+            let end = line.length * progress
+            var points: [Point] = []
+            var s = 0.0
+            while s < end {
+                points.append(line.point(at: s))
+                s += 8
+            }
+            points.append(line.point(at: end))
+            let style = StrokeStyle(lineWidth: CGFloat(TraceRules.inkWidth) * fit.scale, lineCap: .round, lineJoin: .round)
+            context.stroke(fit.path(points), with: .color(Brand.teal.opacity(0.55)), style: style)
+            // The finger: a ring where the child's fingertip goes, and a hand beside it.
+            let tip = fit.view(line.point(at: end))
+            let r = 30 * fit.scale
+            context.fill(Path(ellipseIn: CGRect(x: tip.x - r, y: tip.y - r, width: 2 * r, height: 2 * r)), with: .color(Brand.teal.opacity(0.35)))
+            context.stroke(Path(ellipseIn: CGRect(x: tip.x - r, y: tip.y - r, width: 2 * r, height: 2 * r)), with: .color(.white), lineWidth: 3)
+            let hand = context.resolve(Image(systemName: "hand.point.up.left.fill"))
+            let side = max(28, 90 * fit.scale)
+            var shaded = hand
+            shaded.shading = .color(Brand.plum)
+            context.draw(shaded, in: CGRect(x: tip.x - side * 0.1, y: tip.y - side * 0.05, width: side, height: side))
+        }
+        .accessibilityHidden(true)
     }
 }
 

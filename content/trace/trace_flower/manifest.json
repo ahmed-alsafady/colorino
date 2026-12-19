@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_flower",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_flower.svg",
+  "svg_sha256": "971858b2bfd810d89d254f1aa896d07a6cd1a66e63e38831bba886674484e9ec",
+  "title": {
+    "en": "Trace a Flower",
+    "ar": "ارسم الزهرة"
+  },
+  "regions": [
+    {
+      "id": "stem",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Stem",
+        "ar": "الساق"
+      }
+    },
+    {
+      "id": "petals",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8FB1",
+      "label": {
+        "en": "Petals",
+        "ar": "البتلات"
+      }
+    },
+    {
+      "id": "middle",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Middle",
+        "ar": "الوسط"
+      }
+    }
+  ],
+  "suggested_background": "#9BD770",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

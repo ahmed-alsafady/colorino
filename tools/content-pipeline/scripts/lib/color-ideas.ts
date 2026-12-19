@@ -171,6 +171,19 @@ export const COLOR_IDEAS: Record<string, ColorIdeas> = {
   trace_kite: { background: c.sky, regions: { part_1: c.red, part_2: c.yellow, part_3: c.blue, part_4: c.green, bow_1: c.pink, bow_2: c.purple } },
   trace_boat: { background: c.sky, regions: { hull: c.orange, sail: c.white } },
   trace_house_numbers: { background: c.lightGreen, regions: { house: c.yellow, door: c.blue, window: c.sky } },
+  trace_balloon: { background: c.sky, regions: { balloon: c.red, knot: c.red } },
+  trace_ice_cream: { background: c.lightYellow, regions: { cone: c.brown, scoop: c.pink } },
+  trace_flower: { background: c.lightGreen, regions: { stem: c.green, petals: c.pink, middle: c.yellow } },
+  trace_car: { background: c.sky, regions: { body: c.red, wheel_1: c.black, wheel_2: c.black } },
+  trace_cat: { background: c.mint, regions: { ears: c.orange, face: c.orange } },
+  trace_snail: { background: c.lightGreen, regions: { body: c.lightYellow, shell: c.orange } },
+  trace_umbrella: { background: c.sky, regions: { umbrella: c.purple } },
+  trace_rocket: { background: c.darkBlue, regions: { rocket: c.white, window: c.sky } },
+  trace_crown: { background: c.lavender, regions: { crown: c.yellow } },
+  trace_pine_tree: { background: c.sky, regions: { tree: c.green } },
+  trace_fish_numbers: { background: c.sky, regions: { fish: c.orange, eye: c.white } },
+  trace_gem: { background: c.lavender, regions: { top: c.sky, bottom: c.blue } },
+  trace_heart_numbers: { background: c.lightYellow, regions: { heart: c.red } },
 };
 
 /** The manifest fields for one page; empty when the page has no color ideas. */

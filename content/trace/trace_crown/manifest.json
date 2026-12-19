@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_crown",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_crown.svg",
+  "svg_sha256": "f040c253c15f8a59f71ce1e4c43f99b337bd921e0d861e4b02d5943dabad5db0",
+  "title": {
+    "en": "Connect the Crown",
+    "ar": "صِل نقاط التاج"
+  },
+  "regions": [
+    {
+      "id": "crown",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Crown",
+        "ar": "التاج"
+      }
+    }
+  ],
+  "suggested_background": "#B9A7F5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

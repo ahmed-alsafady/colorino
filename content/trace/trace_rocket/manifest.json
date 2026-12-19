@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_rocket",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_rocket.svg",
+  "svg_sha256": "8b8a4b52d211900c36df1d62f50dc842a9297daa7e33bcf50718dc2a3a853dbc",
+  "title": {
+    "en": "Connect the Rocket",
+    "ar": "صِل نقاط الصاروخ"
+  },
+  "regions": [
+    {
+      "id": "rocket",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFFFFF",
+      "label": {
+        "en": "Rocket",
+        "ar": "الصاروخ"
+      }
+    },
+    {
+      "id": "window",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#A9DDF5",
+      "label": {
+        "en": "Window",
+        "ar": "النافذة"
+      }
+    }
+  ],
+  "suggested_background": "#27408B",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

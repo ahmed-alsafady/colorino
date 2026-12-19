@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_snail",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_snail.svg",
+  "svg_sha256": "33a46c48e3cf812e0037af085119638e5c5865a84f1891abc99da8dd4c9bec94",
+  "title": {
+    "en": "Trace a Snail",
+    "ar": "ارسم الحلزون"
+  },
+  "regions": [
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFF1A8",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "shell",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Shell",
+        "ar": "الصدفة"
+      }
+    }
+  ],
+  "suggested_background": "#9BD770",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

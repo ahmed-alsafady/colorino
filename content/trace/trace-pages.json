@@ -34,6 +34,34 @@
       "level": "dots"
     },
     {
+      "page_id": "trace_balloon",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_ice_cream",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_flower",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_car",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_cat",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_snail",
+      "level": "dots"
+    },
+    {
+      "page_id": "trace_umbrella",
+      "level": "dots"
+    },
+    {
       "page_id": "trace_star",
       "level": "numbers"
     },
@@ -47,6 +75,30 @@
     },
     {
       "page_id": "trace_house_numbers",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_rocket",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_crown",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_pine_tree",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_fish_numbers",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_gem",
+      "level": "numbers"
+    },
+    {
+      "page_id": "trace_heart_numbers",
       "level": "numbers"
     },
     {

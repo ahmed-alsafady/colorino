@@ -166,4 +166,19 @@ final class DrawTraceUITests: XCTestCase {
         celebration.tap()
         XCTAssertTrue(element(app, "coloring.print").waitForExistence(timeout: 15), "The traced page did not open for coloring")
     }
+
+    @MainActor
+    func testShowMeHowAndPrintTheDots() throws {
+        let app = ColoringUITests.launch(["--tab", "draw", "--skip-parental-gate"], page: nil)
+        let card = element(app, "draw.trace.trace_ball")
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "No trace pages on the Draw tab")
+        card.tap()
+        XCTAssertTrue(element(app, "trace.canvas").waitForExistence(timeout: 10))
+        let showMe = element(app, "trace.showMe")
+        XCTAssertTrue(showMe.exists, "No show-me-how button")
+        showMe.tap()
+        element(app, "trace.print").tap()
+        XCTAssertTrue(element(app, "share.dots").waitForExistence(timeout: 15), "The print sheet has no dots worksheet")
+        XCTAssertTrue(element(app, "print.dots").exists)
+    }
 }

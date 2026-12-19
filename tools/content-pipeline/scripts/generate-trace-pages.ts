@@ -14,7 +14,7 @@ import path from 'node:path';
 import { TRACE_DIR } from '../src/paths.js';
 import { labelLoops, type LabelGrid } from '../src/drawn/regions.js';
 import { COLOR_IDEAS, CRAYON } from './lib/color-ideas.js';
-import { blob, circle, clipHalfPlane, curve, cw, resample, signedArea, writePage, type Page, type Poly, type Pt } from './lib/draw.js';
+import { arc, blob, circle, clipHalfPlane, curve, cw, resample, signedArea, writePage, type Page, type Poly, type Pt } from './lib/draw.js';
 import { ARABIC_LETTERS, ENGLISH_LETTERS, type Letter } from './lib/trace-letters.js';
 
 const NOTES = 'Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts.';
@@ -290,6 +290,212 @@ const houseNumbers: TracePage = {
 };
 
 // ---------------------------------------------------------------------------
+// More pages (set 2)
+// ---------------------------------------------------------------------------
+
+const balloonShape = blob([[600, 330], [780, 400], [860, 580], [800, 790], [660, 930], [600, 950], [540, 930], [400, 790], [340, 580], [420, 400]]);
+const balloonKnot = sharp([[600, 950], [660, 1030], [540, 1030]]);
+const balloon: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_balloon',
+    title: { en: 'Trace a Balloon', ar: 'ارسم البالون' },
+    regions: [
+      { id: 'balloon', en: 'Balloon', ar: 'البالون', shapes: [balloonShape], noOutline: true },
+      { id: 'knot', en: 'Knot', ar: 'العقدة', shapes: [balloonKnot], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(balloonShape), openGuide(curve([[600, 1030], [540, 1120], [660, 1240], [580, 1360]]))],
+  extras: [[[600, 950], [660, 1030], [540, 1030], [600, 950]]],
+};
+
+const scoop = circle(600, 640, 240);
+const cone = sharp([[380, 760], [820, 760], [600, 1300]]);
+const iceCream: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_ice_cream',
+    title: { en: 'Trace an Ice Cream', ar: 'ارسم الآيس كريم' },
+    regions: [
+      { id: 'cone', en: 'Cone', ar: 'البسكويتة', shapes: [cone], noOutline: true },
+      { id: 'scoop', en: 'Ice cream', ar: 'الآيس كريم', shapes: [scoop], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(scoop), openGuide([[390, 770], [600, 1300], [810, 770]])],
+};
+
+const petals: Poly[] = Array.from({ length: 5 }, (_, i) => {
+  const a = ((-90 + 72 * i) * Math.PI) / 180;
+  return circle(Math.round(600 + 190 * Math.cos(a)), Math.round(640 + 190 * Math.sin(a)), 120);
+});
+const flowerMiddle = circle(600, 640, 110);
+const flower: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_flower',
+    title: { en: 'Trace a Flower', ar: 'ارسم الزهرة' },
+    regions: [
+      { id: 'stem', en: 'Stem', ar: 'الساق', shapes: [sharp([[560, 900], [640, 900], [640, 1320], [560, 1320]])], noOutline: true },
+      { id: 'petals', en: 'Petals', ar: 'البتلات', shapes: petals, noOutline: true },
+      { id: 'middle', en: 'Middle', ar: 'الوسط', shapes: [flowerMiddle], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(flowerMiddle), ...petals.map(closedGuide), openGuide([[600, 1320], [600, 900]])],
+};
+
+const carBody = sharp([[220, 1000], [220, 820], [380, 820], [460, 640], [760, 640], [860, 820], [980, 820], [980, 1000]]);
+const wheelA = circle(390, 1010, 100);
+const wheelB = circle(810, 1010, 100);
+const car: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_car',
+    title: { en: 'Trace a Car', ar: 'ارسم السيارة' },
+    regions: [
+      { id: 'body', en: 'Car', ar: 'السيارة', shapes: [carBody], noOutline: true },
+      { id: 'wheel_1', en: 'Wheel 1', ar: 'العجلة ١', shapes: [wheelA], noOutline: true },
+      { id: 'wheel_2', en: 'Wheel 2', ar: 'العجلة ٢', shapes: [wheelB], noOutline: true },
+    ],
+  },
+  guides: [
+    { points: [[460, 640], [760, 640], [860, 820], [980, 820], [980, 1000], [220, 1000], [220, 820], [380, 820]], closed: true },
+    closedGuide(wheelA),
+    closedGuide(wheelB),
+  ],
+};
+
+const catFace = circle(600, 820, 300);
+const earL = sharp([[340, 660], [360, 380], [540, 540]]);
+const earR = sharp([[660, 540], [840, 380], [860, 660]]);
+const cat: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_cat',
+    title: { en: 'Trace a Cat', ar: 'ارسم القطة' },
+    regions: [
+      { id: 'ears', en: 'Ears', ar: 'الأذنان', shapes: [earL, earR], noOutline: true },
+      { id: 'face', en: 'Face', ar: 'الوجه', shapes: [catFace], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(catFace), openGuide([[352, 640], [360, 380], [530, 545]]), openGuide([[670, 545], [840, 380], [848, 640]])],
+  extras: [
+    [...circle(500, 760, 22), circle(500, 760, 22)[0]!, circle(500, 760, 22)[1]!],
+    [...circle(700, 760, 22), circle(700, 760, 22)[0]!, circle(700, 760, 22)[1]!],
+    curve([[540, 920], [570, 960], [600, 930], [630, 960], [660, 920]]),
+  ],
+};
+
+const snailShell = circle(640, 820, 250);
+const snailBody = blob([[240, 1080], [300, 980], [420, 1000], [700, 1060], [1000, 1060], [1000, 1120], [600, 1140], [300, 1130]]);
+const snail: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_snail',
+    title: { en: 'Trace a Snail', ar: 'ارسم الحلزون' },
+    regions: [
+      { id: 'body', en: 'Body', ar: 'الجسم', shapes: [snailBody], noOutline: true },
+      { id: 'shell', en: 'Shell', ar: 'الصدفة', shapes: [snailShell], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(snailShell), openGuide(curve([[640, 820], [700, 780], [740, 860], [640, 940], [520, 840], [600, 680], [780, 680], [860, 840]]))],
+  extras: [
+    [[300, 990], [260, 900]],
+    [[340, 990], [340, 900]],
+    ...[closedGuide(snailBody).points].map((p) => [...p, p[0]!, p[1]!]),
+  ],
+};
+
+const umbrellaTop = sharp([...arc(600, 820, 400, 180, 360), [1000, 820], [200, 820]]);
+const umbrella: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_umbrella',
+    title: { en: 'Trace an Umbrella', ar: 'ارسم المظلة' },
+    regions: [{ id: 'umbrella', en: 'Umbrella', ar: 'المظلة', shapes: [umbrellaTop], noOutline: true }],
+  },
+  guides: [{ points: [...arc(600, 820, 400, 180, 360), [200, 820]], closed: false }, openGuide(curve([[600, 820], [600, 1180], [560, 1260], [480, 1240], [470, 1180]]))],
+};
+
+const rocketStops: Pt[] = [[600, 300], [730, 520], [730, 1000], [860, 1180], [700, 1120], [600, 1180], [500, 1120], [340, 1180], [470, 1000], [470, 520]];
+const rocket: TracePage = {
+  level: 'numbers',
+  page: {
+    id: 'trace_rocket',
+    title: { en: 'Connect the Rocket', ar: 'صِل نقاط الصاروخ' },
+    regions: [
+      { id: 'rocket', en: 'Rocket', ar: 'الصاروخ', shapes: [sharp(rocketStops)], noOutline: true },
+      { id: 'window', en: 'Window', ar: 'النافذة', shapes: [circle(600, 700, 80)], noOutline: true },
+    ],
+  },
+  guides: [{ points: rocketStops, closed: true }],
+  extras: [[...circle(600, 700, 80), circle(600, 700, 80)[0]!, circle(600, 700, 80)[1]!]],
+};
+
+const crownStops: Pt[] = [[300, 1050], [300, 650], [450, 850], [600, 550], [750, 850], [900, 650], [900, 1050]];
+const crownPage: TracePage = {
+  level: 'numbers',
+  page: {
+    id: 'trace_crown',
+    title: { en: 'Connect the Crown', ar: 'صِل نقاط التاج' },
+    regions: [{ id: 'crown', en: 'Crown', ar: 'التاج', shapes: [sharp(crownStops)], noOutline: true }],
+  },
+  guides: [{ points: crownStops, closed: true }],
+  extras: [[[300, 950], [900, 950]]],
+};
+
+const pineStops: Pt[] = [[600, 340], [800, 640], [700, 640], [880, 950], [650, 950], [650, 1160], [550, 1160], [550, 950], [320, 950], [500, 640], [400, 640]];
+const pine: TracePage = {
+  level: 'numbers',
+  page: {
+    id: 'trace_pine_tree',
+    title: { en: 'Connect the Tree', ar: 'صِل نقاط الشجرة' },
+    regions: [{ id: 'tree', en: 'Tree', ar: 'الشجرة', shapes: [sharp(pineStops)], noOutline: true }],
+  },
+  guides: [{ points: pineStops, closed: true }],
+};
+
+const fishStops: Pt[] = [[300, 800], [480, 620], [760, 640], [900, 520], [900, 1080], [760, 960], [480, 980]];
+const fishNumbers: TracePage = {
+  level: 'numbers',
+  page: {
+    id: 'trace_fish_numbers',
+    title: { en: 'Connect the Fish', ar: 'صِل نقاط السمكة' },
+    regions: [
+      { id: 'fish', en: 'Fish', ar: 'السمكة', shapes: [sharp(fishStops)], noOutline: true },
+      { id: 'eye', en: 'Eye', ar: 'العين', shapes: [circle(440, 780, 50)], noOutline: true },
+    ],
+  },
+  guides: [{ points: fishStops, closed: true }],
+  extras: [[...circle(440, 780, 50), circle(440, 780, 50)[0]!, circle(440, 780, 50)[1]!], [[760, 640], [760, 960]]],
+};
+
+const gemStops: Pt[] = [[400, 550], [800, 550], [950, 750], [600, 1200], [250, 750]];
+const gem: TracePage = {
+  level: 'numbers',
+  page: {
+    id: 'trace_gem',
+    title: { en: 'Connect the Gem', ar: 'صِل نقاط الجوهرة' },
+    regions: [
+      { id: 'top', en: 'Top', ar: 'الأعلى', shapes: [sharp([[400, 550], [800, 550], [950, 750], [250, 750]])], noOutline: true },
+      { id: 'bottom', en: 'Bottom', ar: 'الأسفل', shapes: [sharp([[250, 750], [950, 750], [600, 1200]])], noOutline: true },
+    ],
+  },
+  guides: [{ points: gemStops, closed: true }],
+  extras: [[[250, 750], [950, 750]], [[600, 1200], [500, 750], [400, 550]], [[600, 1200], [700, 750], [800, 550]]],
+};
+
+const heartStops: Pt[] = [[600, 600], [720, 480], [850, 500], [940, 650], [900, 850], [600, 1150], [300, 850], [260, 650], [350, 500], [480, 480]];
+const heartNumbers: TracePage = {
+  level: 'numbers',
+  page: {
+    id: 'trace_heart_numbers',
+    title: { en: 'Connect the Heart', ar: 'صِل نقاط القلب' },
+    regions: [{ id: 'heart', en: 'Heart', ar: 'القلب', shapes: [sharp(heartStops)], noOutline: true }],
+  },
+  guides: [{ points: heartStops, closed: true }],
+};
+
+// ---------------------------------------------------------------------------
 // Letters: trace each stroke in writing order, then color the bubble letter
 // ---------------------------------------------------------------------------
 
@@ -402,7 +608,13 @@ const LETTER_PAGES: TracePage[] = [
   ...ARABIC_LETTERS.map((l, i) => letterPage(l, 'arabic', i)),
 ];
 
-export const TRACE_PAGES: TracePage[] = [ball, heartPage, fish, house, sun, apple, cloud, tree, star, kite, boat, houseNumbers, ...LETTER_PAGES];
+export const TRACE_PAGES: TracePage[] = [
+  ball, heartPage, fish, house, sun, apple, cloud, tree,
+  balloon, iceCream, flower, car, cat, snail, umbrella,
+  star, kite, boat, houseNumbers,
+  rocket, crownPage, pine, fishNumbers, gem, heartNumbers,
+  ...LETTER_PAGES,
+];
 
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 

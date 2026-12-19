@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_pine_tree",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_pine_tree.svg",
+  "svg_sha256": "bcbf029d37bd283222c71acf293e25aae0202b6d7b72f613d06a9ecd51b964f1",
+  "title": {
+    "en": "Connect the Tree",
+    "ar": "صِل نقاط الشجرة"
+  },
+  "regions": [
+    {
+      "id": "tree",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Tree",
+        "ar": "الشجرة"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

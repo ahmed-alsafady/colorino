@@ -1,6 +1,7 @@
 import ArtworkStorage
 import ColoringCore
 import ColoringRender
+import DrawTrace
 import SwiftUI
 import UIKit
 
@@ -24,6 +25,8 @@ enum PrintService {
 /// book's page grid), then shows the print sheet.
 struct PrintSheetLoader: View {
     let pageID: String
+    /// A trace page also offers its dots as a worksheet.
+    var tracePage: TracePage?
     @Environment(PageLibrary.self) private var library
     @State private var model: ColoringModel?
     @State private var failed = false
@@ -31,7 +34,7 @@ struct PrintSheetLoader: View {
     var body: some View {
         Group {
             if let model {
-                PrintSheet(model: model)
+                PrintSheet(model: model, tracePage: tracePage)
             } else if failed {
                 ContentUnavailableView("", systemImage: "exclamationmark.triangle")
             } else {
@@ -52,6 +55,8 @@ struct PrintSheetLoader: View {
 /// child's coloring. Reached only through the parental gate.
 struct PrintSheet: View {
     let model: ColoringModel
+    /// A trace page also offers its dots as a worksheet to trace on paper.
+    var tracePage: TracePage?
     @Environment(LanguageService.self) private var lang
     @Environment(SoundPlayer.self) private var sound
     @Environment(\.dismiss) private var dismiss
@@ -110,12 +115,54 @@ struct PrintSheet: View {
             print: { printPage(.blank) },
             share: { shareURL = model.exportPDF(.blank, language: lang.code) }
         )
+        if let tracePage {
+            TraceWorksheetOption(page: tracePage, title: model.manifest.title.text(for: lang.code)) { url in shareURL = url }
+        }
     }
 
     private func printPage(_ mode: PDFExporter.Mode) {
         guard let data = model.pdfData(mode, language: lang.code) else { return }
         sound.play(.chime)
         PrintService.print(data, jobName: model.manifest.title.text(for: lang.code))
+    }
+}
+
+/// The dots of a trace page on paper, to trace with a pencil.
+private struct TraceWorksheetOption: View {
+    let page: TracePage
+    let title: String
+    let share: (URL?) -> Void
+    @Environment(LanguageService.self) private var lang
+    @Environment(SoundPlayer.self) private var sound
+
+    var body: some View {
+        VStack(spacing: Brand.Spacing.m) {
+            TraceGuideLayer(page: page)
+                .padding(6)
+                .frame(width: 150, height: 200)
+                .background(StickerBackground(fill: .white, edge: Brand.neutralEdge, radius: Brand.Radius.small))
+            Text(lang.text("Dots to trace on paper"))
+                .brandFont(.headline)
+                .foregroundStyle(Brand.plum)
+                .multilineTextAlignment(.center)
+            Button {
+                sound.play(.chime)
+                PrintService.print(TraceWorksheet.pdf(page, title: title), jobName: title)
+            } label: {
+                Label(lang.text("Print"), systemImage: "printer.fill").brandFont(.label)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(!PrintService.isAvailable)
+            .accessibilityIdentifier("print.dots")
+            Button {
+                share(TraceWorksheet.file(page, title: title))
+            } label: {
+                Label(lang.text("Save or share"), systemImage: "square.and.arrow.up").brandFont(.label)
+            }
+            .buttonStyle(PrimaryButtonStyle(fill: .white, edge: Brand.neutralEdge, foreground: Brand.grape))
+            .accessibilityIdentifier("share.dots")
+        }
+        .frame(maxWidth: 260)
     }
 }
 
