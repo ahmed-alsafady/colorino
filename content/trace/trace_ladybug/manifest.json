@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_ladybug",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_ladybug.svg",
+  "svg_sha256": "ae9cda21074a1b408f5d744cf35a8f750960e934a2f899faa1eff277613d755e",
+  "title": {
+    "en": "Trace a Ladybug",
+    "ar": "ارسم الدعسوقة"
+  },
+  "regions": [
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    },
+    {
+      "id": "spots",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#2B2B2B",
+      "label": {
+        "en": "Spots",
+        "ar": "النقاط"
+      }
+    }
+  ],
+  "suggested_background": "#9BD770",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

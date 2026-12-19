@@ -496,6 +496,151 @@ const heartNumbers: TracePage = {
 };
 
 // ---------------------------------------------------------------------------
+// Set 3: more dotted-line pages
+// ---------------------------------------------------------------------------
+
+const mushroomCap = sharp([...arc(600, 780, 360, 180, 360), [960, 780], [240, 780]]);
+const mushroomStem = sharp([[480, 780], [720, 780], [730, 1180], [470, 1180]]);
+const mushroomSpots = [circle(470, 640, 55), circle(640, 540, 60), circle(780, 690, 50)];
+const mushroom: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_mushroom',
+    title: { en: 'Trace a Mushroom', ar: 'ارسم الفطر' },
+    regions: [
+      { id: 'stem', en: 'Stem', ar: 'الساق', shapes: [mushroomStem], noOutline: true },
+      { id: 'cap', en: 'Cap', ar: 'القبعة', shapes: [mushroomCap], noOutline: true },
+      { id: 'spots', en: 'Spots', ar: 'النقاط', shapes: mushroomSpots, noOutline: true },
+    ],
+  },
+  guides: [{ points: [...arc(600, 780, 360, 180, 360), [240, 780]], closed: false }, openGuide([[480, 780], [470, 1180], [730, 1180], [720, 780]])],
+  extras: mushroomSpots.map((s) => [...s, s[0]!, s[1]!]),
+};
+
+const frosting = blob([[380, 880], [360, 760], [460, 660], [560, 580], [620, 440], [690, 570], [800, 650], [850, 760], [820, 880]]);
+const liner = sharp([[380, 880], [820, 880], [740, 1260], [460, 1260]]);
+const cupcake: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_cupcake',
+    title: { en: 'Trace a Cupcake', ar: 'ارسم الكب كيك' },
+    regions: [
+      { id: 'cup', en: 'Cup', ar: 'الكوب', shapes: [liner], noOutline: true },
+      { id: 'frosting', en: 'Frosting', ar: 'الكريمة', shapes: [frosting], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(frosting), openGuide([[390, 890], [460, 1260], [740, 1260], [810, 890]])],
+};
+
+const wings = [circle(430, 640, 170), circle(770, 640, 170), circle(460, 960, 130), circle(740, 960, 130)];
+const bugBody = blob([[600, 520], [645, 620], [645, 1020], [600, 1120], [555, 1020], [555, 620]]);
+const butterfly: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_butterfly',
+    title: { en: 'Trace a Butterfly', ar: 'ارسم الفراشة' },
+    regions: [
+      { id: 'wings', en: 'Wings', ar: 'الأجنحة', shapes: wings, noOutline: true },
+      { id: 'body', en: 'Body', ar: 'الجسم', shapes: [bugBody], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(bugBody), ...wings.map(closedGuide)],
+  extras: [curve([[580, 540], [540, 430], [470, 380]]), curve([[620, 540], [660, 430], [730, 380]])],
+};
+
+const turtleShell = sharp([...arc(600, 960, 340, 180, 360), [940, 960], [260, 960]]);
+const turtleHead = circle(1000, 900, 90);
+const turtleLegs = [circle(400, 1010, 70), circle(800, 1010, 70)];
+const turtle: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_turtle',
+    title: { en: 'Trace a Turtle', ar: 'ارسم السلحفاة' },
+    regions: [
+      { id: 'legs', en: 'Legs', ar: 'الأرجل', shapes: turtleLegs, noOutline: true },
+      { id: 'head', en: 'Head', ar: 'الرأس', shapes: [turtleHead], noOutline: true },
+      { id: 'shell', en: 'Shell', ar: 'الصدفة', shapes: [turtleShell], noOutline: true },
+    ],
+  },
+  guides: [{ points: [...arc(600, 960, 340, 180, 360), [260, 960]], closed: false }, closedGuide(turtleHead), ...turtleLegs.map(closedGuide)],
+  extras: [[...circle(1020, 880, 18), circle(1020, 880, 18)[0]!, circle(1020, 880, 18)[1]!]],
+};
+
+const tulipHead = sharp([[420, 520], [520, 640], [600, 500], [680, 640], [780, 520], [780, 760], [700, 880], [500, 880], [420, 760]]);
+const tulipStem = sharp([[560, 880], [640, 880], [640, 1320], [560, 1320]]);
+const tulipLeaf = blob([[640, 1220], [720, 1100], [860, 1040], [800, 1180]]);
+const tulip: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_tulip',
+    title: { en: 'Trace a Tulip', ar: 'ارسم زهرة التوليب' },
+    regions: [
+      { id: 'stem', en: 'Stem', ar: 'الساق', shapes: [tulipStem], noOutline: true },
+      { id: 'leaf', en: 'Leaf', ar: 'الورقة', shapes: [tulipLeaf], noOutline: true },
+      { id: 'flower', en: 'Flower', ar: 'الزهرة', shapes: [tulipHead], noOutline: true },
+    ],
+  },
+  guides: [closedGuide(tulipHead), openGuide([[600, 880], [600, 1320]]), closedGuide(tulipLeaf)],
+};
+
+const ladybugBody = circle(600, 860, 320);
+const ladybugHead = circle(600, 500, 130);
+const ladybugSpots = [circle(470, 760, 55), circle(730, 760, 55), circle(450, 980, 50), circle(750, 980, 50)];
+const ladybug: TracePage = {
+  level: 'dots',
+  page: {
+    id: 'trace_ladybug',
+    title: { en: 'Trace a Ladybug', ar: 'ارسم الدعسوقة' },
+    regions: [
+      { id: 'head', en: 'Head', ar: 'الرأس', shapes: [ladybugHead], noOutline: true },
+      { id: 'body', en: 'Body', ar: 'الجسم', shapes: [ladybugBody], noOutline: true },
+      { id: 'spots', en: 'Spots', ar: 'النقاط', shapes: ladybugSpots, noOutline: true },
+    ],
+  },
+  guides: [closedGuide(ladybugHead), closedGuide(ladybugBody), openGuide([[600, 560], [600, 1170]])],
+  extras: ladybugSpots.map((s) => [...s, s[0]!, s[1]!]),
+};
+
+// ---------------------------------------------------------------------------
+// Set 3: more join 1-2-3 pages
+// ---------------------------------------------------------------------------
+
+function numbersPage(id: string, en: string, ar: string, region: { id: string; en: string; ar: string }, stops: Pt[], more: { regions?: Page['regions']; extras?: Pt[][] } = {}): TracePage {
+  return {
+    level: 'numbers',
+    page: {
+      id,
+      title: { en, ar },
+      regions: [{ ...region, shapes: [sharp(stops)], noOutline: true }, ...(more.regions ?? [])],
+    },
+    guides: [{ points: stops, closed: true }],
+    ...(more.extras ? { extras: more.extras } : {}),
+  };
+}
+
+const arrowPage = numbersPage('trace_arrow', 'Connect the Arrow', 'صِل نقاط السهم', { id: 'arrow', en: 'Arrow', ar: 'السهم' },
+  [[300, 720], [700, 720], [700, 540], [960, 820], [700, 1100], [700, 920], [300, 920]]);
+const castleDoor: Pt[] = [[520, 1240], [520, 1020], [680, 1020], [680, 1240]];
+const castlePage = numbersPage('trace_castle', 'Connect the Castle', 'صِل نقاط القلعة', { id: 'castle', en: 'Castle', ar: 'القلعة' },
+  [[280, 560], [400, 560], [400, 680], [520, 680], [520, 560], [680, 560], [680, 680], [800, 680], [800, 560], [920, 560], [920, 1240], [280, 1240]],
+  { regions: [{ id: 'door', en: 'Door', ar: 'الباب', shapes: [sharp(castleDoor)], noOutline: true }], extras: [castleDoor] });
+const tentDoor: Pt[] = [[600, 760], [700, 1180], [500, 1180], [600, 760]];
+const tentPage = numbersPage('trace_tent', 'Connect the Tent', 'صِل نقاط الخيمة', { id: 'tent', en: 'Tent', ar: 'الخيمة' },
+  [[600, 360], [780, 760], [960, 1180], [600, 1180], [240, 1180], [420, 760]],
+  { regions: [{ id: 'door', en: 'Door', ar: 'الباب', shapes: [sharp(tentDoor.slice(0, 3))], noOutline: true }], extras: [tentDoor] });
+const foxPage = numbersPage('trace_fox', 'Connect the Fox', 'صِل نقاط الثعلب', { id: 'fox', en: 'Fox', ar: 'الثعلب' },
+  [[300, 400], [480, 600], [720, 600], [900, 400], [880, 760], [600, 1180], [320, 760]],
+  { extras: [
+    [...circle(500, 760, 24), circle(500, 760, 24)[0]!, circle(500, 760, 24)[1]!],
+    [...circle(700, 760, 24), circle(700, 760, 24)[0]!, circle(700, 760, 24)[1]!],
+    [...circle(600, 1080, 36), circle(600, 1080, 36)[0]!, circle(600, 1080, 36)[1]!],
+  ] });
+const cupPage = numbersPage('trace_trophy', 'Connect the Trophy', 'صِل نقاط الكأس', { id: 'trophy', en: 'Trophy', ar: 'الكأس' },
+  [[360, 420], [840, 420], [780, 800], [660, 880], [660, 1040], [800, 1140], [400, 1140], [540, 1040], [540, 880], [420, 800]]);
+const boltPage = numbersPage('trace_lightning', 'Connect the Lightning', 'صِل نقاط البرق', { id: 'bolt', en: 'Lightning', ar: 'البرق' },
+  [[680, 300], [800, 300], [660, 680], [860, 680], [480, 1320], [580, 820], [380, 820]]);
+
+// ---------------------------------------------------------------------------
 // Letters: trace each stroke in writing order, then color the bubble letter
 // ---------------------------------------------------------------------------
 
@@ -611,8 +756,10 @@ const LETTER_PAGES: TracePage[] = [
 export const TRACE_PAGES: TracePage[] = [
   ball, heartPage, fish, house, sun, apple, cloud, tree,
   balloon, iceCream, flower, car, cat, snail, umbrella,
+  mushroom, cupcake, butterfly, turtle, tulip, ladybug,
   star, kite, boat, houseNumbers,
   rocket, crownPage, pine, fishNumbers, gem, heartNumbers,
+  arrowPage, castlePage, tentPage, foxPage, cupPage, boltPage,
   ...LETTER_PAGES,
 ];
 

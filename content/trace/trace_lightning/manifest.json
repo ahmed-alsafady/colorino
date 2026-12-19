@@ -1,0 +1,34 @@
+{
+  "illustration_id": "trace_lightning",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_lightning.svg",
+  "svg_sha256": "018cbc2fe8f1ae1be535557fe3e4bfa2adff8170a272ceeaa7925410bf8b3adf",
+  "title": {
+    "en": "Connect the Lightning",
+    "ar": "صِل نقاط البرق"
+  },
+  "regions": [
+    {
+      "id": "bolt",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FFD93D",
+      "label": {
+        "en": "Lightning",
+        "ar": "البرق"
+      }
+    }
+  ],
+  "suggested_background": "#27408B",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

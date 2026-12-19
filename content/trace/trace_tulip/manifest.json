@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_tulip",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_tulip.svg",
+  "svg_sha256": "964b539ff4208107125ec3a7914e4912823e81cb31b92bb61a3431df81460f17",
+  "title": {
+    "en": "Trace a Tulip",
+    "ar": "ارسم زهرة التوليب"
+  },
+  "regions": [
+    {
+      "id": "stem",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Stem",
+        "ar": "الساق"
+      }
+    },
+    {
+      "id": "leaf",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
+      "label": {
+        "en": "Leaf",
+        "ar": "الورقة"
+      }
+    },
+    {
+      "id": "flower",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#E63946",
+      "label": {
+        "en": "Flower",
+        "ar": "الزهرة"
+      }
+    }
+  ],
+  "suggested_background": "#FFF1A8",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

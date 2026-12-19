@@ -271,27 +271,53 @@ struct ScreenTopBar<Actions: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: Brand.Spacing.m) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.backward")
+        // The title is never squeezed by the buttons: when it does not fit
+        // in full beside them, it moves to its own line under them.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Brand.Spacing.m) {
+                backButton
+                titleText
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(maxWidth: .infinity)
+                actionButtons
             }
-            .buttonStyle(StickerButtonStyle(pastel: .lavender))
-            .accessibilityLabel(lang.text("Back"))
-            .accessibilityIdentifier("nav.back")
-
-            Text(title)
-                .brandFont(.headline)
-                .foregroundStyle(Brand.plum)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("screen.title")
-
-            HStack(spacing: Brand.Spacing.s) { actions() }
+            VStack(spacing: Brand.Spacing.xs) {
+                HStack(spacing: Brand.Spacing.m) {
+                    backButton
+                    Spacer(minLength: 0)
+                    actionButtons
+                }
+                titleText
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
         }
         .padding(.horizontal, Brand.Spacing.m)
         .padding(.top, Brand.Spacing.s)
+    }
+
+    private var backButton: some View {
+        Button(action: onBack) {
+            Image(systemName: "chevron.backward")
+        }
+        .buttonStyle(StickerButtonStyle(pastel: .lavender))
+        .accessibilityLabel(lang.text("Back"))
+        .accessibilityIdentifier("nav.back")
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .brandFont(.headline)
+            .foregroundStyle(Brand.plum)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("screen.title")
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: Brand.Spacing.s) { actions() }
     }
 }
 

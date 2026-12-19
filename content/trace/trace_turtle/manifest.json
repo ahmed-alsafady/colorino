@@ -1,0 +1,52 @@
+{
+  "illustration_id": "trace_turtle",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_turtle.svg",
+  "svg_sha256": "39b8de26509ce8f157f08e73d3ca45772d1046208136c3008a76265e71179b03",
+  "title": {
+    "en": "Trace a Turtle",
+    "ar": "ارسم السلحفاة"
+  },
+  "regions": [
+    {
+      "id": "legs",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
+      "label": {
+        "en": "Legs",
+        "ar": "الأرجل"
+      }
+    },
+    {
+      "id": "head",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#9BD770",
+      "label": {
+        "en": "Head",
+        "ar": "الرأس"
+      }
+    },
+    {
+      "id": "shell",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#3FA34D",
+      "label": {
+        "en": "Shell",
+        "ar": "الصدفة"
+      }
+    }
+  ],
+  "suggested_background": "#A9DDF5",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

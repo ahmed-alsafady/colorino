@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_tent",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_tent.svg",
+  "svg_sha256": "4a133fd525cb0020180a9bd3c5ef6c300b35fb752efa59ce71c10f9bcec2f8fa",
+  "title": {
+    "en": "Connect the Tent",
+    "ar": "صِل نقاط الخيمة"
+  },
+  "regions": [
+    {
+      "id": "tent",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Tent",
+        "ar": "الخيمة"
+      }
+    },
+    {
+      "id": "door",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
+      "label": {
+        "en": "Door",
+        "ar": "الباب"
+      }
+    }
+  ],
+  "suggested_background": "#27408B",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}

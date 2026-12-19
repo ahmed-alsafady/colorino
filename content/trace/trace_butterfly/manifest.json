@@ -1,0 +1,43 @@
+{
+  "illustration_id": "trace_butterfly",
+  "version": 1,
+  "profile_version": 1,
+  "view_box": [
+    0,
+    0,
+    1200,
+    1600
+  ],
+  "svg_file": "trace_butterfly.svg",
+  "svg_sha256": "1cebbc9a55a04ca3dcd6a4b67d686fa9beab925f2bb1a25325e66bcb9ed7823f",
+  "title": {
+    "en": "Trace a Butterfly",
+    "ar": "ارسم الفراشة"
+  },
+  "regions": [
+    {
+      "id": "wings",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#FF8A3D",
+      "label": {
+        "en": "Wings",
+        "ar": "الأجنحة"
+      }
+    },
+    {
+      "id": "body",
+      "default_color": "#FFFFFF",
+      "suggested_color": "#8B5A2B",
+      "label": {
+        "en": "Body",
+        "ar": "الجسم"
+      }
+    }
+  ],
+  "suggested_background": "#A8E6CF",
+  "license": {
+    "owner": "Colorino",
+    "terms": "Original work created for Colorino. All rights reserved.",
+    "notes": "Trace-the-dots page drawn by tools/content-pipeline/scripts/generate-trace-pages.ts."
+  }
+}
